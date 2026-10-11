@@ -1,36 +1,164 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mnemo
 
-## Getting Started
+Mnemo is a small web app for learning LeetCode patterns through memorisation, spaced repetition
+and deliberate practice: pattern notes, template drills, problem attempts, flashcards, timed sprints,
+mock interviews, a mistake log, and a light social layer (friends, feed, leaderboard, challenges).
 
-First, run the development server:
+It is built for an **invite-only group of fewer than 10 friends** and runs entirely on free tiers
+(Vercel Hobby + Supabase Free). There are no paid services and no external API keys.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Stack
+
+- **Next.js 16** (App Router, React 19, TypeScript strict). Note: `src/proxy.ts` replaces `middleware.ts`.
+- **Tailwind CSS v4** + **shadcn/ui**, `next-themes` (dark by default), `lucide-react`
+- **Supabase**: Auth only (GitHub OAuth + email magic link) via `@supabase/ssr`
+- **Postgres** (Supabase) via **Drizzle ORM** + `postgres-js`; migrations with `drizzle-kit`
+- **ts-fsrs** for spaced repetition, **Monaco** editor, **zod** validation
+- **Vitest** (unit tests, DB tests on in-memory PGlite) and **Playwright** (e2e)
+
+Authorisation is deliberately simple: no RLS and no rate limiting. Every server action and loader
+checks the current user in the data layer (`@/lib/auth`).
+
+## Local setup
+
+### 1. Prerequisites
+
+- Node.js 24 LTS (anything Next 16 supports, >= 20.9, works) and npm
+- `npm ci`
+
+### 2. Supabase project
+
+1. Create a free project at [supabase.com](https://supabase.com). Save the database password.
+2. **GitHub sign-in.** On GitHub go to *Settings → Developer settings → OAuth Apps → New OAuth App*:
+   - Homepage URL: `http://localhost:3000` (or your production URL)
+   - Authorization callback URL: `https://<project-ref>.supabase.co/auth/v1/callback`
+   - In Supabase, open *Authentication → Sign In / Providers → GitHub*, enable it and paste the
+     client ID and client secret.
+3. **Email (magic link).** In *Authentication → Sign In / Providers → Email*, make sure it is enabled.
+   Supabase's built-in email sender currently **only delivers to members of your Supabase
+   organization** and is heavily rate-limited, so friends signing in by magic link may not receive the email.
+   GitHub is the dependable sign-in method. For magic links to work for everyone you'd need custom SMTP
+   (a free tier of an email provider, configured in *Authentication → Emails → SMTP settings*). The link must be opened in the same
+   browser where the invite was accepted, because the invite cookie lives there.
+4. **URL configuration.** In *Authentication → URL Configuration*:
+   - Site URL: `http://localhost:3000` for development (switch to the production URL once deployed)
+   - Redirect URLs: `http://localhost:3000/**` and `https://<prod-domain>/**` (wildcards, because the
+     callback can carry a `?next=` parameter)
+
+### 3. Environment
+
+```sh
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Fill in every value; `.env.example` explains where each one comes from. Never commit `.env.local`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 4. Database
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sh
+npm run db:migrate     # apply the migrations in ./drizzle
+npm run db:seed        # load patterns / problems / flashcards content (safe to re-run)
+```
 
-## Learn More
+- After changing `src/db/schema.ts`, run `npm run db:generate` to write a new SQL migration into
+  `./drizzle`. Review it, commit it, then run `npm run db:migrate`.
+- drizzle-kit uses `MIGRATION_DATABASE_URL` if set (session pooler or direct connection, the better
+  choice for DDL), otherwise `DATABASE_URL`.
+- `npm run db:studio` opens Drizzle Studio.
+- **Demo data (local only):** `ALLOW_DEMO_SEED=1 npm run db:seed:demo` creates fake users and
+  activity (PowerShell: `$env:ALLOW_DEMO_SEED="1"; npm run db:seed:demo`). It refuses to run without
+  the flag. Never run it against production.
 
-To learn more about Next.js, take a look at the following resources:
+### 5. Run
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```sh
+npm run dev            # http://localhost:3000
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Sign in first with an email listed in `ADMIN_EMAILS`. Admins don't need an invite.
 
-## Deploy on Vercel
+## Tests and checks
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```sh
+npm run typecheck
+npm run lint
+npm test               # Vitest unit tests (no external services needed)
+npm run test:e2e       # Playwright; needs a configured .env.local, see e2e/README.md
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+CI (`.github/workflows/ci.yml`) runs typecheck, lint, unit tests and a production build with
+placeholder env vars on every push and pull request. Playwright doesn't run in CI because it needs Supabase.
+
+## Deploying (Vercel Hobby)
+
+1. Push to GitHub and import the repo in Vercel (framework preset Next.js; the defaults are fine).
+2. Set these environment variables (Production, and Preview if you use it): `NEXT_PUBLIC_SUPABASE_URL`,
+   `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `DATABASE_URL` (transaction pooler, port 6543), `ADMIN_EMAILS`,
+   and `NEXT_PUBLIC_SITE_URL=https://<project>.vercel.app`. Do **not** set `ALLOW_DEMO_SEED`.
+3. In Supabase *Authentication → URL Configuration*, set the Site URL to the production URL and add
+   `https://<project>.vercel.app/auth/callback` to Redirect URLs. The GitHub OAuth App callback stays
+   the Supabase URL.
+4. Run migrations and the content seed **from your machine** against the production database.
+   Point `DATABASE_URL` / `MIGRATION_DATABASE_URL` at it (for example in a temporary shell
+   environment), then run `npm run db:migrate && npm run db:seed`. Vercel builds never touch the database.
+
+### Keepalive (GitHub Actions)
+
+Supabase Free pauses projects after about a week without activity. `.github/workflows/keepalive.yml`
+runs `select 1` against the database every 3 days.
+
+- Add a repository secret **`DATABASE_URL`** (*Settings → Secrets and variables → Actions → New
+  repository secret*) holding the production connection string.
+- To trigger it manually, go to *Actions → Supabase keepalive → Run workflow*, or run
+  `gh workflow run keepalive.yml`.
+- GitHub **disables scheduled workflows after 60 days without repository activity**. If that happens,
+  re-enable the workflow from the Actions tab. If the project does get paused, restore it from the
+  Supabase dashboard.
+
+## How invites work
+
+- **Admins** are the users whose email is in `ADMIN_EMAILS` (comma-separated, case-insensitive).
+  Admins can always sign in and can open `/admin`.
+- An admin creates an invite at **`/admin/invites`**. That produces a link
+  `NEXT_PUBLIC_SITE_URL/invite/<token>`, which you send to your friend yourself (Mnemo sends no email).
+- Invites are **single-use**, can optionally be **locked to one email address**, and **expire after
+  14 days** by default. Admins can revoke an unused invite.
+- On the invite page your friend signs in with GitHub or a magic link. The auth callback
+  (`/auth/callback`) exchanges the code for a session, then:
+  - an existing member is signed in;
+  - a new user with a valid invite (and the matching email, if the invite is locked) uses up the
+    invite, gets a profile, and goes to `/onboarding`;
+  - an admin gets a profile without needing an invite;
+  - anyone else is signed out and sent to **`/invite-only`**.
+- **Removing members:** an admin removes a member from `/admin`. That member loses access to the
+  app on their next request.
+
+## Free tier limits
+
+These are the limits at the time of writing. They change, so check the providers' pricing pages.
+Mnemo is built to stay well inside them for a handful of users.
+
+- **Vercel Hobby:** personal, **non-commercial** use only. Serverless function duration is capped
+  (seconds up to about a minute, depending on configuration), and bandwidth and function invocations
+  have monthly allowances. Mnemo uses no Vercel Cron and no heavy or long-running functions.
+- **Supabase Free:** about a **500 MB** database, about **5 GB of egress** a month, and **2 free
+  projects** per account. Projects **auto-pause after 7 days of inactivity**, which is why the
+  keepalive workflow exists. The **built-in auth email (SMTP) has a very low hourly rate limit**
+  (only a few emails an hour), so magic links can be throttled. **Use GitHub sign-in as the main
+  method** and keep magic links as a fallback. You can set up custom SMTP later if you need it.
+- **GitHub Actions:** unlimited minutes for public repos, and a monthly free-minute quota for private
+  repos. CI is a single job, and the keepalive runs for a few seconds every 3 days.
+
+## Project workflow
+
+Mnemo is built in stages:
+
+- **Stage 0 (foundation):** schema, auth and invites, the app shell, shared libraries (`@/lib/*`,
+  `@/types`), CI and docs. Its public APIs are documented in [`docs/CONTRACTS.md`](docs/CONTRACTS.md).
+- **6 feature sessions** then build the feature pages in parallel against those contracts.
+
+**File ownership rule:** each session edits only the files it owns (its feature routes and
+`src/features/<feature>/**`). Shared files (`src/db/schema.ts`, `src/lib/**`, shared components,
+auth, navigation, `package.json`) are changed only by the integrator. A feature session that needs
+one of those changed files a request in [`docs/CHANGE_REQUESTS.md`](docs/CHANGE_REQUESTS.md) and
+keeps working against the existing contract.
