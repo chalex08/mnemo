@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { eq, sql } from "drizzle-orm";
-import { activityEvents, flashcards, friendships, patterns, problemPatterns, problems } from "../schema";
-import { createTestDb, createTestUser, type TestDb } from "@/test/db";
+import { eq, inArray, sql } from "drizzle-orm";
+import { activityEvents, authUsers, flashcards, friendships, invites, patterns, problemPatterns, problems, profiles } from "../schema";
+import { createTestDb, createTestUser, makeFriends, type TestDb } from "@/test/db";
 import {
   ContentValidationError,
   flashcardId,
@@ -10,7 +10,7 @@ import {
   type ContentBundle,
 } from "./content-schema";
 import { loadContent, seedContent } from "./content";
-import { DEMO_USER_IDS, demoSeedBlockReason, removeDemo, seedDemo } from "./demo-data";
+import { DEMO_USER_IDS, demoSeedBlockReason, removeDemo, seedDemo, testUserEmailsFromEnv } from "./demo-data";
 
 describe("content files", () => {
   it("content/*.json are valid", async () => {
@@ -131,11 +131,11 @@ describe("seedContent + seedDemo (PGlite)", () => {
     expect(withProblem.rows[0].n).toBe(linked);
   });
 
-  it("demo seed is idempotent and befriends real users", async () => {
+  it("demo seed is idempotent and never befriends real users", async () => {
     const real = await createTestUser(db);
     const first = await seedDemo(db);
     expect(first.users).toBe(2);
-    expect(first.friendships).toBe(3); // demo1-demo2, demo1-real, demo2-real
+    expect(first.friendships).toBe(1); // demo1-demo2 only
     expect(first.activityEvents).toBeGreaterThan(2);
     expect(first.reviewItems).toBeGreaterThan(0);
     expect(first.studySessions).toBe(10);
@@ -147,13 +147,12 @@ describe("seedContent + seedDemo (PGlite)", () => {
       .select()
       .from(friendships)
       .where(sql`${friendships.requesterId} = ${real.userId} or ${friendships.addresseeId} = ${real.userId}`);
-    expect(realFriends).toHaveLength(2);
-    expect(realFriends.every((f) => f.status === "accepted")).toBe(true);
+    expect(realFriends).toHaveLength(0);
 
     const joined = await db.select().from(activityEvents).where(eq(activityEvents.type, "joined"));
     expect(joined).toHaveLength(2);
 
-    expect(await removeDemo(db)).toBe(2);
+    expect(await removeDemo(db)).toEqual({ demoUsers: 2, testProfiles: 0 });
     const left = await db.execute<{ n: number }>(
       sql`select count(*)::int as n from profiles where user_id in (${sql.join(DEMO_USER_IDS.map((id) => sql`${id}`), sql`, `)})`,
     );
@@ -161,13 +160,75 @@ describe("seedContent + seedDemo (PGlite)", () => {
     expect(await rowCount("activity_events")).toBe(0);
   });
 
+  it("demo seed prepares the Playwright test users, and unseed removes them", async () => {
+    const adminId = crypto.randomUUID();
+    const memberId = crypto.randomUUID();
+    await db.insert(authUsers).values([
+      { id: adminId, email: "Admin.Test@Example.com" },
+      { id: memberId, email: "member.test@example.com" },
+    ]);
+    const real = await createTestUser(db);
+    // The member already signed in once: an un-onboarded profile, and a pending request to a real user.
+    await db.insert(profiles).values({ userId: memberId, username: "temp_member", displayName: "M", onboarded: false });
+    await makeFriends(db, memberId, real.userId, "pending");
+
+    const testUsers = testUserEmailsFromEnv({ TEST_ADMIN_EMAIL: "admin.test@example.com", TEST_MEMBER_EMAIL: "member.test@example.com" })!;
+    const first = await seedDemo(db, { testUsers });
+    expect(first.testUsers).toBe(2);
+    expect(first.friendships).toBe(6); // every pair among demo1, demo2, admin, member
+    const testAttempts = await db.execute<{ n: number }>(
+      sql`select count(*)::int as n from attempts where user_id in (${adminId}::uuid, ${memberId}::uuid) group by user_id`,
+    );
+    expect(testAttempts.rows).toHaveLength(2); // a little history for each test user
+
+    const rows = await db.select().from(profiles).where(inArray(profiles.userId, [adminId, memberId]));
+    expect(Object.fromEntries(rows.map((r) => [r.username, r.onboarded]))).toEqual({ test_admin: true, test_member: true });
+
+    const realFriends = await db
+      .select()
+      .from(friendships)
+      .where(sql`${friendships.requesterId} = ${real.userId} or ${friendships.addresseeId} = ${real.userId}`);
+    expect(realFriends.map((f) => f.status)).toEqual(["pending"]); // untouched
+
+    const again = await seedDemo(db, { testUsers });
+    expect(again).toMatchObject({ testUsers: 2, friendships: 0, attempts: 0, activityEvents: 0 });
+    await expect(seedDemo(db, { testUsers: { ...testUsers, member: "nobody@example.com" } })).rejects.toThrow(/TEST_MEMBER_EMAIL/);
+
+    // Unseed: an invite created by the test admin goes; the real user's invite and data stay.
+    const expiresAt = new Date(Date.now() + 86_400_000);
+    await db.insert(invites).values([
+      { token: "by-test-admin", createdBy: adminId, expiresAt },
+      { token: "by-real", createdBy: real.userId, expiresAt },
+    ]);
+    expect(await removeDemo(db, { testUsers })).toEqual({ demoUsers: 2, testProfiles: 2 });
+    expect((await db.select().from(invites)).map((i) => i.token)).toEqual(["by-real"]);
+    const profileIds = (await db.select({ id: profiles.userId }).from(profiles)).map((p) => p.id);
+    expect(profileIds).toContain(real.userId);
+    expect(profileIds).not.toContain(adminId);
+    expect(profileIds).not.toContain(memberId);
+    // The test accounts' auth users (with their passwords) are kept.
+    expect(await db.select().from(authUsers).where(inArray(authUsers.id, [adminId, memberId]))).toHaveLength(2);
+    expect(await rowCount("friendships")).toBe(0);
+    const testRows = await db.execute<{ n: number }>(
+      sql`select (select count(*) from attempts where user_id in (${adminId}::uuid, ${memberId}::uuid))
+             + (select count(*) from activity_events where user_id in (${adminId}::uuid, ${memberId}::uuid))
+             + (select count(*) from review_items where user_id in (${adminId}::uuid, ${memberId}::uuid)) as n`,
+    );
+    expect(Number(testRows.rows[0].n)).toBe(0);
+  });
+
   it("guards against production / remote databases", () => {
     expect(demoSeedBlockReason({ NODE_ENV: "production", DATABASE_URL: "postgres://localhost/x", ALLOW_DEMO_SEED: "1" })).toMatch(/production/);
     expect(demoSeedBlockReason({ DATABASE_URL: "postgres://u:p@localhost:5432/x" })).toBeNull();
     expect(demoSeedBlockReason({ DATABASE_URL: "postgres://u:p@aws-0-ap-southeast-2.pooler.supabase.com:6543/postgres" })).toMatch(/ALLOW_DEMO_SEED/);
+    for (const allow of ["1", "true", "TRUE"]) {
+      expect(
+        demoSeedBlockReason({ DATABASE_URL: "postgres://u:p@aws-0-ap-southeast-2.pooler.supabase.com:6543/postgres", ALLOW_DEMO_SEED: allow }),
+      ).toBeNull();
+    }
     expect(
-      demoSeedBlockReason({ DATABASE_URL: "postgres://u:p@aws-0-ap-southeast-2.pooler.supabase.com:6543/postgres", ALLOW_DEMO_SEED: "1" }),
-    ).toBeNull();
+      demoSeedBlockReason({ DATABASE_URL: "postgres://u:p@aws-0-ap-southeast-2.pooler.supabase.com:6543/postgres", ALLOW_DEMO_SEED: "0" }),
+    ).toMatch(/ALLOW_DEMO_SEED/);
     expect(demoSeedBlockReason({})).toMatch(/not set/);
   });
 });

@@ -529,12 +529,22 @@ The demo seed exists for local testing of social features and must **never run i
 
 | Command | What it does |
 |---|---|
-| `npm run db:seed:demo` | Seeds a local database |
-| `ALLOW_DEMO_SEED=1 npm run db:seed:demo` | Required for any non-local host |
-| `npm run db:seed:demo -- --remove` | Removes the demo users and everything they own |
+| `npm run db:seed:demo` | Seeds a local database (idempotent) |
+| `ALLOW_DEMO_SEED=1 npm run db:seed:demo` | Required for any non-local host (`true` also works; set it in `.env.local` only, never on Vercel) |
+| `npm run db:unseed:demo` | Removes the demo users, the test profiles, and everything they created (same as `db:seed:demo -- --remove`) |
 
-`NODE_ENV=production` always refuses. The demo seed creates `demo_ada` (C++) and `demo_grace` (Python), who are friends
-with everyone, with attempts, drills, review items, study sessions and feed events. Run `db:seed` first.
+`NODE_ENV=production` always refuses. Run `db:seed` first. The demo seed creates:
+
+- `demo_ada` (C++) and `demo_grace` (Python): fake users (no login), with attempts, drills, review items, study sessions
+  and feed events.
+- `test_admin` (C++) and `test_member` (Python): onboarded profiles for the password test accounts
+  (`TEST_ADMIN_EMAIL` / `TEST_MEMBER_EMAIL`, see [Testing](#15-testing)), with a lighter history. Their auth users are
+  looked up by email in `auth.users`; they must already exist. They're skipped if the variables are unset.
+
+Seeded users are accepted friends with **each other only** and are never befriended with real profiles.
+`db:unseed:demo` deletes the demo auth users, the test profiles, and the invites they created. Everything else cascades:
+attempts, activity, reactions, friendships, challenges and so on. Real users' rows aren't touched, and the test
+accounts' Supabase auth users (and passwords) are kept, so re-running `db:seed:demo` restores them.
 
 ## 15. Testing
 
@@ -557,5 +567,35 @@ with everyone, with attempts, drills, review items, study sessions and feed even
 
   Helpers (all take `db` first): `resetDb`, `createTestUser(db, overrides?)`, `makeFriends(db, a, b, status?)`,
   `createTestPattern(db, slug?)`, `createTestProblem(db, slug?)`. `createTestDb()` returns a standalone database.
-- **E2E:** `npm run test:e2e` (Playwright, `e2e/`) needs a running app with real env. See [`e2e/README.md`](../e2e/README.md).
+- **E2E:** `npm run test:e2e` (Playwright, specs in `e2e/`) needs a running app with real env. See [`e2e/README.md`](../e2e/README.md).
+  - **Port:** Playwright starts `npm run dev -- --port $PORT` and tests `http://localhost:$PORT`. `PORT` defaults to
+    3000; set it in the shell or `.env.local` when 3000 is taken (`PORT=3100 npm run test:e2e`). If something is already
+    listening on that port, it's reused. `PLAYWRIGHT_BASE_URL` overrides all of this, but `loginAs` won't work against
+    a production build.
+  - **Signing in — always use `loginAs`; never automate GitHub OAuth or magic links:**
+
+    ```ts
+    import { expect, test } from "@playwright/test";
+    import { loginAs } from "../tests/helpers/auth";
+
+    test("member sees the problems list", async ({ page }) => {
+      await loginAs(page, "member");     // or "admin"; ends on /today, signed in
+      await page.goto("/problems");
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    });
+    ```
+
+    `loginAs(page, role)` (`tests/helpers/auth.ts`) POSTs the credentials to `/auth/password`. That route calls Supabase
+    `signInWithPassword` and sets the session cookies on the page's browser context, then the helper opens `/today`.
+    For two users at once, use two contexts (`browser.newContext()`), each with its own `loginAs`.
+  - **Accounts:** two Supabase auth users created by hand with passwords. Their credentials live only in `.env.local` as
+    `TEST_ADMIN_EMAIL`, `TEST_ADMIN_PASSWORD`, `TEST_MEMBER_EMAIL` and `TEST_MEMBER_PASSWORD`; never print or commit
+    them. `TEST_ADMIN_EMAIL` must also be in `ADMIN_EMAILS`. Run `npm run db:seed:demo` once to give them profiles
+    (`test_admin`, `test_member`), make them friends and add sample activity. Tests share these accounts and run in
+    parallel, so don't assume an empty account: assert on what your test created, and make writes unique (e.g. a
+    timestamp in a name).
+  - **Production guard:** password sign-in is not in the login UI at all, and `/auth/password` returns 404 whenever
+    `NODE_ENV === "production"` (every `next build`, including Vercel). Don't add a password form or another bypass.
+  - The admin pages call `notFound()` after `(app)/loading.tsx` has already streamed a 200, so a 404 page still has
+    status 200. Assert on visible content, not `response.status()`.
 - **CI** runs typecheck, lint, unit tests and build on every push and PR. Keep all four green.

@@ -66,8 +66,9 @@ npm run db:seed        # load patterns / problems / flashcards content (safe to 
   choice for DDL), otherwise `DATABASE_URL`.
 - `npm run db:studio` opens Drizzle Studio.
 - **Demo data (local only):** `ALLOW_DEMO_SEED=1 npm run db:seed:demo` creates fake users and
-  activity (PowerShell: `$env:ALLOW_DEMO_SEED="1"; npm run db:seed:demo`). It refuses to run without
-  the flag. Never run it against production.
+  activity (PowerShell: `$env:ALLOW_DEMO_SEED="1"; npm run db:seed:demo`), plus profiles for the
+  Playwright test accounts. It refuses to run without the flag. Seeded users only befriend each other.
+  `npm run db:unseed:demo` removes them again. Never run it against production.
 
 ### 5. Run
 
