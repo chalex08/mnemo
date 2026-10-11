@@ -1,20 +1,27 @@
-// OWNED BY: Social session — placeholder from Stage 0
+// OWNED BY: Social session
 import type { Metadata } from "next";
-import { RssIcon } from "lucide-react";
 
-import { EmptyState, PageHeader } from "@/components/shared";
+import { PageHeader } from "@/components/shared";
+import { FeedList } from "@/features/social/components/feed";
+import { getFeedPage } from "@/features/social/feed/queries";
+import { getCurrentUser } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Feed" };
 
-export default function FeedPage() {
+export default async function FeedPage() {
+  const user = await getCurrentUser();
+  const { items, nextCursor } = await getFeedPage(user.id, { limit: 20 });
+
   return (
-    <>
-      <PageHeader title="Feed" />
-      <EmptyState
-        icon={RssIcon}
-        title="Coming soon — built in a later stage"
-        description="What your friends have been up to — solved problems, streaks and milestones."
+    <div className="mx-auto w-full max-w-2xl">
+      <PageHeader title="Feed" description="What you and your friends have been up to." />
+      <FeedList
+        initialItems={items}
+        nextCursor={nextCursor}
+        viewerId={user.id}
+        emptyTitle="Your feed is quiet"
+        emptyDescription="Solve a problem, finish a drill or add friends — activity shows up here."
       />
-    </>
+    </div>
   );
 }
