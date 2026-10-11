@@ -16,5 +16,158 @@
     "lists": ["blind75", "neetcode150"],
     "summary": "Measure the longest contiguous stretch of a string in which no character shows up twice.",
     "patterns": ["sliding-window"]
+  },
+  {
+    "slug": "valid-palindrome",
+    "title": "Valid Palindrome",
+    "url": "https://leetcode.com/problems/valid-palindrome/",
+    "difficulty": "easy",
+    "lists": ["blind75", "neetcode150"],
+    "summary": "Decide whether a phrase reads identically in both directions once you ignore letter case and skip everything that isn't a letter or digit.",
+    "patterns": ["two-pointers"]
+  },
+  {
+    "slug": "3sum",
+    "title": "3Sum",
+    "url": "https://leetcode.com/problems/3sum/",
+    "difficulty": "medium",
+    "lists": ["blind75", "neetcode150"],
+    "summary": "Collect every distinct group of three values from an integer list whose total is exactly zero, without reporting the same group twice.",
+    "patterns": ["two-pointers"]
+  },
+  {
+    "slug": "container-with-most-water",
+    "title": "Container With Most Water",
+    "url": "https://leetcode.com/problems/container-with-most-water/",
+    "difficulty": "medium",
+    "lists": ["blind75", "neetcode150"],
+    "summary": "Given a row of vertical bars of varying heights, choose two of them so that, together with the ground, they would hold the greatest amount of liquid.",
+    "patterns": ["two-pointers"]
+  },
+  {
+    "slug": "trapping-rain-water",
+    "title": "Trapping Rain Water",
+    "url": "https://leetcode.com/problems/trapping-rain-water/",
+    "difficulty": "hard",
+    "lists": ["neetcode150"],
+    "summary": "A skyline of unit-width columns gets rained on; work out how many units of water end up held in the dips between taller columns.",
+    "patterns": ["two-pointers"]
+  },
+  {
+    "slug": "remove-nth-node-from-end-of-list",
+    "title": "Remove Nth Node From End of List",
+    "url": "https://leetcode.com/problems/remove-nth-node-from-end-of-list/",
+    "difficulty": "medium",
+    "lists": ["blind75", "neetcode150"],
+    "summary": "Delete the node sitting a given distance from the tail of a singly linked chain, ideally in a single walk, and return the new head.",
+    "patterns": ["two-pointers"]
+  },
+  {
+    "slug": "linked-list-cycle",
+    "title": "Linked List Cycle",
+    "url": "https://leetcode.com/problems/linked-list-cycle/",
+    "difficulty": "easy",
+    "lists": ["blind75", "neetcode150"],
+    "summary": "Report whether following next-links from the head of a linked chain ever loops back to a node already visited.",
+    "patterns": ["two-pointers"]
+  },
+  {
+    "slug": "find-the-duplicate-number",
+    "title": "Find the Duplicate Number",
+    "url": "https://leetcode.com/problems/find-the-duplicate-number/",
+    "difficulty": "medium",
+    "lists": ["neetcode150"],
+    "summary": "An array of n+1 values drawn from 1..n must repeat some value; identify it without modifying the array and with only constant extra memory.",
+    "patterns": ["two-pointers"]
+  },
+  {
+    "slug": "reorder-list",
+    "title": "Reorder List",
+    "url": "https://leetcode.com/problems/reorder-list/",
+    "difficulty": "medium",
+    "lists": ["blind75", "neetcode150"],
+    "summary": "Rearrange a linked chain in place so nodes alternate between the front and the back: first, last, second, second-to-last, and so on.",
+    "patterns": ["two-pointers"]
+  },
+  {
+    "slug": "best-time-to-buy-and-sell-stock",
+    "title": "Best Time to Buy and Sell Stock",
+    "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+    "difficulty": "easy",
+    "lists": ["blind75", "neetcode150"],
+    "summary": "From a sequence of daily prices, find the biggest gain possible from one purchase followed later by one sale, or zero if no gain exists.",
+    "patterns": ["sliding-window"]
+  },
+  {
+    "slug": "longest-repeating-character-replacement",
+    "title": "Longest Repeating Character Replacement",
+    "url": "https://leetcode.com/problems/longest-repeating-character-replacement/",
+    "difficulty": "medium",
+    "lists": ["blind75", "neetcode150"],
+    "summary": "You may overwrite up to k characters of an uppercase string; find the longest run of a single repeated letter you can produce.",
+    "patterns": ["sliding-window"]
+  },
+  {
+    "slug": "permutation-in-string",
+    "title": "Permutation in String",
+    "url": "https://leetcode.com/problems/permutation-in-string/",
+    "difficulty": "medium",
+    "lists": ["neetcode150"],
+    "summary": "Check whether some contiguous piece of a second string uses exactly the same letters, with the same counts, as a first string.",
+    "patterns": ["sliding-window"]
+  },
+  {
+    "slug": "minimum-window-substring",
+    "title": "Minimum Window Substring",
+    "url": "https://leetcode.com/problems/minimum-window-substring/",
+    "difficulty": "hard",
+    "lists": ["blind75", "neetcode150"],
+    "summary": "Find the shortest contiguous stretch of one string that contains every character of another string, counting repeated characters.",
+    "patterns": ["sliding-window"]
+  },
+  {
+    "slug": "sliding-window-maximum",
+    "title": "Sliding Window Maximum",
+    "url": "https://leetcode.com/problems/sliding-window-maximum/",
+    "difficulty": "hard",
+    "lists": ["neetcode150"],
+    "summary": "As a fixed-width frame slides one step at a time across an integer array, report the largest value inside the frame at each position.",
+    "patterns": ["sliding-window"]
+  },
+  {
+    "slug": "sort-colors",
+    "title": "Sort Colors",
+    "url": "https://leetcode.com/problems/sort-colors/",
+    "difficulty": "medium",
+    "lists": [],
+    "summary": "An array holds only the values 0, 1 and 2; sort it in place in one pass without calling a library sort.",
+    "patterns": ["two-pointers"]
+  },
+  {
+    "slug": "merge-sorted-array",
+    "title": "Merge Sorted Array",
+    "url": "https://leetcode.com/problems/merge-sorted-array/",
+    "difficulty": "easy",
+    "lists": [],
+    "summary": "Combine two ascending arrays into the first one, which has spare slots at its end, so the result stays in ascending order.",
+    "patterns": ["two-pointers"]
+  },
+  {
+    "slug": "minimum-size-subarray-sum",
+    "title": "Minimum Size Subarray Sum",
+    "url": "https://leetcode.com/problems/minimum-size-subarray-sum/",
+    "difficulty": "medium",
+    "lists": [],
+    "summary": "Among contiguous runs of positive integers whose total reaches at least a target, find the length of the shortest one, or 0 if none qualifies.",
+    "patterns": ["sliding-window"]
+  },
+  {
+    "slug": "boats-to-save-people",
+    "title": "Boats to Save People",
+    "url": "https://leetcode.com/problems/boats-to-save-people/",
+    "difficulty": "medium",
+    "lists": [],
+    "summary": "Each boat carries at most two people and has a weight cap; given everyone's weight, find the fewest boats needed to carry them all.",
+    "patterns": ["two-pointers"]
   }
 ]
