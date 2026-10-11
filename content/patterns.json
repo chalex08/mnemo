@@ -1,0 +1,61 @@
+[
+  {
+    "slug": "two-pointers",
+    "name": "Two Pointers",
+    "category": "Arrays & Strings",
+    "orderIndex": 10,
+    "summary": "Walk two indices through a sequence (usually from both ends toward each other) so every step discards part of the search space. Turns many O(n^2) pair searches on sorted data into a single O(n) pass.",
+    "triggers": [
+      "Input array is sorted (or sorting it is cheap and allowed)",
+      "Looking for a pair or triple that meets a target sum/difference",
+      "In-place work: reverse, partition, or remove items without extra memory",
+      "Comparing a string with its mirror (palindrome checks)"
+    ],
+    "templateCpp": "// Pair with target sum in a sorted array; returns indices or {-1, -1}.\npair<int, int> twoPointers(const vector<int>& a, int target) {\n    int lo = 0, hi = (int)a.size() - 1;\n    while (lo < hi) {\n        long long sum = (long long)a[lo] + a[hi];\n        if (sum == target) return {lo, hi};\n        if (sum < target) ++lo;   // need a bigger sum\n        else --hi;                // need a smaller sum\n    }\n    return {-1, -1};\n}\n",
+    "templatePython": "def two_pointers(a: list[int], target: int) -> tuple[int, int]:\n    \"\"\"Pair with target sum in a sorted list; returns indices or (-1, -1).\"\"\"\n    lo, hi = 0, len(a) - 1\n    while lo < hi:\n        s = a[lo] + a[hi]\n        if s == target:\n            return lo, hi\n        if s < target:\n            lo += 1  # need a bigger sum\n        else:\n            hi -= 1  # need a smaller sum\n    return -1, -1\n",
+    "timeComplexity": "O(n) after sorting (O(n log n) if you must sort first)",
+    "spaceComplexity": "O(1)",
+    "pitfallsCommon": [
+      "Using lo <= hi when the two pointers must be distinct elements",
+      "Forgetting to skip duplicates when the answer must list unique tuples",
+      "Applying it to unsorted input, where moving a pointer does not change the sum monotonically"
+    ],
+    "pitfallsCpp": [
+      "a.size() - 1 underflows to a huge unsigned value on an empty vector; cast to int first",
+      "int overflow when adding two large values; widen to long long"
+    ],
+    "pitfallsPython": [
+      "Returning 0-based indices when the problem asks for 1-based ones"
+    ],
+    "notesMd": "Variants: **opposite ends** (pair sums, container with most water), **same direction / fast-slow** (remove duplicates in place, cycle detection on linked lists), and **k-sum** (fix one element, two-pointer the rest)."
+  },
+  {
+    "slug": "sliding-window",
+    "name": "Sliding Window",
+    "category": "Arrays & Strings",
+    "orderIndex": 20,
+    "summary": "Maintain a contiguous window [left, right] plus a running summary of its contents. Grow the right edge each step and shrink from the left while the window breaks the constraint, so each element enters and leaves at most once.",
+    "triggers": [
+      "Longest / shortest contiguous subarray or substring satisfying a condition",
+      "Constraint on counts inside a range (at most k distinct, no repeats, sum <= k)",
+      "Fixed-size window statistics (max sum of k consecutive items)",
+      "Brute force would re-scan overlapping ranges"
+    ],
+    "templateCpp": "// Longest window where the constraint holds (variable-size window).\nint longestValidWindow(const string& s) {\n    unordered_map<char, int> count;\n    int best = 0, left = 0;\n    for (int right = 0; right < (int)s.size(); ++right) {\n        count[s[right]]++;\n        // Shrink until the window is valid again (here: no repeated character).\n        while (count[s[right]] > 1) {\n            count[s[left]]--;\n            ++left;\n        }\n        best = max(best, right - left + 1);\n    }\n    return best;\n}\n",
+    "templatePython": "from collections import defaultdict\n\n\ndef longest_valid_window(s: str) -> int:\n    \"\"\"Longest window where the constraint holds (variable-size window).\"\"\"\n    count: defaultdict[str, int] = defaultdict(int)\n    best = left = 0\n    for right, ch in enumerate(s):\n        count[ch] += 1\n        # Shrink until the window is valid again (here: no repeated character).\n        while count[ch] > 1:\n            count[s[left]] -= 1\n            left += 1\n        best = max(best, right - left + 1)\n    return best\n",
+    "timeComplexity": "O(n): each index is added and removed at most once",
+    "spaceComplexity": "O(k) for the window bookkeeping (k = distinct values tracked)",
+    "pitfallsCommon": [
+      "Updating the answer before the window is valid again",
+      "Off-by-one in window length: it is right - left + 1",
+      "Using a shrinking window on sums when values can be negative (shrinking no longer helps)"
+    ],
+    "pitfallsCpp": [
+      "operator[] on unordered_map inserts zero entries; use count()/find() when you only want to read"
+    ],
+    "pitfallsPython": [
+      "Mutating a dict while iterating over it when pruning zero counts"
+    ],
+    "notesMd": "Fixed-size windows add the new element and drop the one that fell off in the same step. Variable-size windows use a `while` loop to shrink. For \"at most k\" problems, \"exactly k\" = atMost(k) - atMost(k - 1)."
+  }
+]

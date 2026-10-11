@@ -1,0 +1,23 @@
+[
+  {
+    "key": "syntax-cpp-sort-descending",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: sort a vector<int> v in descending order (one line).",
+    "back": "sort(v.begin(), v.end(), greater<int>());\n// or: sort(v.rbegin(), v.rend());"
+  },
+  {
+    "key": "syntax-python-max-heap",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: heapq is a min-heap. How do you use it as a max-heap of ints?",
+    "back": "Push negated values and negate again on pop:\nheapq.heappush(h, -x)\nlargest = -heapq.heappop(h)"
+  },
+  {
+    "key": "trigger-sorted-pair-sum",
+    "deck": "trigger",
+    "front": "You need a pair with a given sum and the array is sorted. Which pattern, and why does it work?",
+    "back": "Two pointers from both ends: sum too small -> move left forward, too big -> move right back. Sortedness means each move rules out a whole row of candidate pairs.",
+    "pattern": "two-pointers"
+  }
+]

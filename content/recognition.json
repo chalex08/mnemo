@@ -1,0 +1,17 @@
+[
+  {
+    "key": "recog-max-k-consecutive-sum",
+    "summary": "You get a list of daily step counts and a number k. Report the highest total over any k days in a row.",
+    "pattern": "sliding-window",
+    "dataStructure": "Running sum over a fixed-size window",
+    "complexity": "O(n) time, O(1) space"
+  },
+  {
+    "key": "recog-sorted-pair-target",
+    "summary": "Gift prices are listed from cheapest to most expensive. Pick two different gifts whose prices add up exactly to your voucher balance.",
+    "pattern": "two-pointers",
+    "dataStructure": "Two indices moving inward from both ends",
+    "complexity": "O(n) time, O(1) space",
+    "problem": "two-sum-ii-input-array-is-sorted"
+  }
+]

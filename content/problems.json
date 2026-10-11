@@ -1,0 +1,20 @@
+[
+  {
+    "slug": "two-sum-ii-input-array-is-sorted",
+    "title": "Two Sum II - Input Array Is Sorted",
+    "url": "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/",
+    "difficulty": "medium",
+    "lists": ["neetcode150"],
+    "summary": "Numbers arrive already in ascending order; report the 1-based positions of the two entries that add up to a goal value, using only constant extra memory.",
+    "patterns": ["two-pointers"]
+  },
+  {
+    "slug": "longest-substring-without-repeating-characters",
+    "title": "Longest Substring Without Repeating Characters",
+    "url": "https://leetcode.com/problems/longest-substring-without-repeating-characters/",
+    "difficulty": "medium",
+    "lists": ["blind75", "neetcode150"],
+    "summary": "Measure the longest contiguous stretch of a string in which no character shows up twice.",
+    "patterns": ["sliding-window"]
+  }
+]
