@@ -68,6 +68,47 @@ Example (commented out — copy the shape, not the content):
   `syntax.<pair-key>.python` (e.g. `syntax.heap-max.cpp`). `content/validate.ts` checks that both sides
   exist with the matching `language`. Once the column lands, the seeder can derive it with
   `/^syntax\.(.+)\.(cpp|python)$/.exec(key)?.[1] ?? null`, so no keys have to change (and keys must never change).
+
+### CR-PAT-1: Batch read helpers for template review items in `@/lib/srs`
+- Date: 2026-10-12
+- Session / feature: Session 1 — Patterns & drills
+- File(s): src/lib/srs/index.ts
+- Requested change: add two read-only helpers:
+  - `getReviewItemsByType(userId: string, itemType: ReviewItemType, opts?: { refIds?: string[]; language?: Language }): Promise<ReviewItem[]>`
+    — all of a user's items of one type (optionally limited to some refs/language), one query.
+  - `getUserIdsWithMatureItem(userIds: string[], itemType: LanguageItemType, refId: string, minIntervalDays = 21): Promise<{ userId: string; language: Language }[]>`
+    — which of the given users have a card in the Review state with `scheduled_days >= minIntervalDays`.
+- Reason: `/patterns` shows mastery per pattern × language and the pattern page shows "Friends who've
+  mastered this". With only `getReviewItem` that's 2 queries per pattern (and one per friend). Until this
+  lands, `src/features/patterns/srs-adapter.ts` does these two read-only selects on `review_items` directly
+  (no writes; scheduling still goes only through `ensureReviewItem` / `recordReview`). Swapping the adapter's
+  bodies for the lib calls is a 10-line change.
+- Urgency: soon (local read-only adapter in place)
+- Status: open
+- Resolution:
+
+### CR-PAT-2: Drop dead pooled DB connections (`idle_timeout`) in `src/db/index.ts`
+- Date: 2026-10-12
+- Session / feature: Session 1 — Patterns & drills
+- File(s): src/db/index.ts
+- Requested change: `postgres(url, { prepare: false, max: 5, idle_timeout: 20, max_lifetime: 60 * 30, connect_timeout: 10 })`.
+- Reason: while running e2e against the shared Supabase transaction pooler, a long-lived `next dev` process
+  ended up with every DB-backed request hanging (requests of 30s–2min, then all auth pages timing out) while
+  non-DB routes and fresh connections from a script answered in ~20ms. postgres-js with no `idle_timeout` keeps
+  idle sockets forever; when the pooler drops them, queries wait on dead sockets. Closing idle connections
+  after 20s (the postgres-js recommendation for serverless/poolers) avoids this. Restarting the dev server was the workaround.
+- Urgency: soon
+- Status: open
+- Resolution:
+
+### CR-PAT-3: Record the drill mode on `template_drills`
+- Date: 2026-10-12
+- Session / feature: Session 1 — Patterns & drills
+- File(s): src/db/schema.ts (+ migration)
+- Requested change: add `source_language language null` to `template_drills` (null = written from memory;
+  set = translate drill from that language).
+- Reason: translate drills are saved as normal drills for the target language (per spec), so history can't
+  show which drills were translations. Nothing depends on it today; the history would show a "Translated from C++" tag.
 - Urgency: nice-to-have
 - Status: open
 - Resolution:
