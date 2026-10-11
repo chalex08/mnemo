@@ -57,5 +57,633 @@
       "Mutating a dict while iterating over it when pruning zero counts"
     ],
     "notesMd": "Fixed-size windows add the new element and drop the one that fell off in the same step. Variable-size windows use a `while` loop to shrink. For \"at most k\" problems, \"exactly k\" = atMost(k) - atMost(k - 1)."
+  },
+  {
+    "slug": "hash-map-counting",
+    "name": "Hash Map Counting & Lookup",
+    "category": "Arrays & Strings",
+    "orderIndex": 30,
+    "summary": "Trade memory for time by keeping a hash map of what you have already seen: counts, last positions, or values waiting for a partner. Each new element asks the map an O(1) question instead of rescanning everything before it.",
+    "triggers": [
+      "Need to know whether (or how often) a value appeared earlier",
+      "Pair or complement questions on unsorted input (x + y = target, x - y = k)",
+      "Frequency comparisons: anagrams, majority element, first unique item",
+      "Grouping items that share a computed key (sorted letters, digit signature)"
+    ],
+    "templateCpp": "// Count pairs i < j with a[i] + a[j] == target using a running frequency map.\nlong long countPairs(const vector<int>& a, int target) {\n    unordered_map<long long, int> freq;  // value -> times seen so far\n    long long pairs = 0;\n    for (int x : a) {\n        auto it = freq.find((long long)target - x);\n        if (it != freq.end()) pairs += it->second;  // pair x with every earlier match\n        freq[x]++;  // add after querying so x never pairs with itself\n    }\n    return pairs;\n}\n",
+    "templatePython": "from collections import defaultdict\n\n\ndef count_pairs(a: list[int], target: int) -> int:\n    \"\"\"Count pairs i < j with a[i] + a[j] == target using a running frequency map.\"\"\"\n    freq: defaultdict[int, int] = defaultdict(int)  # value -> times seen so far\n    pairs = 0\n    for x in a:\n        pairs += freq.get(target - x, 0)  # pair x with every earlier match\n        freq[x] += 1  # add after querying so x never pairs with itself\n    return pairs\n",
+    "timeComplexity": "O(n) average (hash operations are O(1) expected)",
+    "spaceComplexity": "O(n) for the map",
+    "pitfallsCommon": [
+      "Inserting the current element before querying, so it pairs with itself",
+      "Storing only a boolean when the question needs counts or indices",
+      "Reaching for a hash map when the input is small-range (a fixed array of 26 or 128 counters is faster)"
+    ],
+    "pitfallsCpp": [
+      "freq[key] on a lookup silently inserts a zero entry; use find() or count() to read",
+      "target - x can overflow int at the extremes; compute it in long long",
+      "unordered_map has no std::hash for pair<int, int>; encode the key or use map"
+    ],
+    "pitfallsPython": [
+      "Indexing a defaultdict to read also inserts the key; use .get() when you only want to look",
+      "Lists are unhashable; convert to a tuple (or a string) before using one as a key"
+    ],
+    "notesMd": "`Counter(s) == Counter(t)` is the one-line anagram check. For grouping, build a canonical key per item (e.g. `tuple(sorted(word))`) and append to `groups[key]`."
+  },
+  {
+    "slug": "prefix-sum",
+    "name": "Prefix Sum",
+    "category": "Arrays & Strings",
+    "orderIndex": 40,
+    "summary": "Precompute running totals so pre[i] holds the sum of the first i elements. Any contiguous range sum then becomes one subtraction, turning repeated O(n) scans into O(1) queries after an O(n) build.",
+    "triggers": [
+      "Many range-sum (or range-count) queries on a static array",
+      "Count subarrays whose sum equals / is divisible by k",
+      "Values can be negative, so a shrinking sliding window does not work",
+      "Balance problems: equal numbers of 0s and 1s, pivot index"
+    ],
+    "templateCpp": "// Build prefix sums once, then answer any range-sum query in O(1).\nvector<long long> buildPrefix(const vector<int>& a) {\n    vector<long long> pre(a.size() + 1, 0);  // pre[i] = sum of a[0..i-1]\n    for (size_t i = 0; i < a.size(); ++i) {\n        pre[i + 1] = pre[i] + a[i];\n    }\n    return pre;\n}\n\n// Sum of a[l..r], inclusive.\nlong long rangeSum(const vector<long long>& pre, int l, int r) {\n    return pre[r + 1] - pre[l];\n}\n",
+    "templatePython": "def build_prefix(a: list[int]) -> list[int]:\n    \"\"\"Build prefix sums once, then answer any range-sum query in O(1).\"\"\"\n    pre = [0] * (len(a) + 1)  # pre[i] = sum of a[0..i-1]\n    for i, x in enumerate(a):\n        pre[i + 1] = pre[i] + x\n    return pre\n\n\ndef range_sum(pre: list[int], l: int, r: int) -> int:\n    \"\"\"Sum of a[l..r], inclusive.\"\"\"\n    return pre[r + 1] - pre[l]\n",
+    "timeComplexity": "O(n) to build, O(1) per query",
+    "spaceComplexity": "O(n) for the prefix array",
+    "pitfallsCommon": [
+      "Off-by-one: with a leading 0, sum(l..r) is pre[r + 1] - pre[l], not pre[r] - pre[l]",
+      "Forgetting to seed the count map with {0: 1} in subarray-sum-equals-k, which misses subarrays starting at index 0",
+      "Rebuilding the prefix array inside the query loop"
+    ],
+    "pitfallsCpp": [
+      "Prefix totals overflow int quickly; store them as long long",
+      "With negative sums, % in C++ can return a negative remainder; normalise with ((x % k) + k) % k"
+    ],
+    "pitfallsPython": [
+      "itertools.accumulate omits the leading 0; prepend it with accumulate(a, initial=0)"
+    ],
+    "notesMd": "Combine with a hash map for **subarray sum equals k**: count earlier prefixes equal to `prefix - k`. The 2D version is `pre[i+1][j+1] = a[i][j] + pre[i][j+1] + pre[i+1][j] - pre[i][j]` (inclusion-exclusion)."
+  },
+  {
+    "slug": "binary-search",
+    "name": "Binary Search",
+    "category": "Searching",
+    "orderIndex": 50,
+    "summary": "Halve the search range each step by testing the middle against a monotonic condition. Works on sorted arrays and, more powerfully, on any answer space where a yes/no check flips exactly once from false to true.",
+    "triggers": [
+      "Sorted (or rotated sorted) input and a target to locate",
+      "First / last position where something becomes true",
+      "Minimise the maximum (or maximise the minimum) of something",
+      "Constraints hint at O(log n) or O(n log V) where V is a value range"
+    ],
+    "templateCpp": "// First index i with a[i] >= target (a.size() if none); a must be sorted.\nint lowerBound(const vector<int>& a, int target) {\n    int lo = 0, hi = (int)a.size();  // answer lies in [lo, hi]\n    while (lo < hi) {\n        int mid = lo + (hi - lo) / 2;  // avoids overflow of lo + hi\n        if (a[mid] >= target) {\n            hi = mid;  // mid could be the answer\n        } else {\n            lo = mid + 1;  // answer is right of mid\n        }\n    }\n    return lo;\n}\n",
+    "templatePython": "def lower_bound(a: list[int], target: int) -> int:\n    \"\"\"First index i with a[i] >= target (len(a) if none); a must be sorted.\"\"\"\n    lo, hi = 0, len(a)  # answer lies in [lo, hi]\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if a[mid] >= target:\n            hi = mid  # mid could be the answer\n        else:\n            lo = mid + 1  # answer is right of mid\n    return lo\n",
+    "timeComplexity": "O(log n) probes (times the cost of each check when searching an answer space)",
+    "spaceComplexity": "O(1)",
+    "pitfallsCommon": [
+      "Mixing loop styles: `lo < hi` with `hi = mid` and `lo <= hi` with `hi = mid - 1` are different templates",
+      "Setting lo = mid with mid rounded down, which loops forever when hi = lo + 1",
+      "Using it when the condition is not monotonic, so halving discards the answer"
+    ],
+    "pitfallsCpp": [
+      "(lo + hi) / 2 overflows when both are near INT_MAX; use lo + (hi - lo) / 2",
+      "std::lower_bound / upper_bound return iterators; subtract begin() for an index"
+    ],
+    "pitfallsPython": [
+      "bisect.bisect_left is this exact template; bisect.bisect (bisect_right) gives the first index > target",
+      "On huge answer ranges, use integer // division, not / which produces floats"
+    ],
+    "notesMd": "**Binary search on the answer:** replace `a[mid] >= target` with `feasible(mid)` and search over the value range `[lo, hi]` (e.g. ship capacity, eating speed). The loop returns the smallest value where `feasible` is true."
+  },
+  {
+    "slug": "fast-slow-pointers",
+    "name": "Fast & Slow Pointers",
+    "category": "Linked Lists",
+    "orderIndex": 60,
+    "summary": "Move two pointers through a linked structure at different speeds, typically one step and two steps. If there is a cycle they must meet inside it; if not, the fast one reaches the end while the slow one sits at the middle.",
+    "triggers": [
+      "Detect a cycle in a linked list (or in a function x -> f(x))",
+      "Find the start of a cycle or its length",
+      "Find the middle of a linked list in one pass",
+      "O(1) extra memory is required, ruling out a visited set"
+    ],
+    "templateCpp": "// Floyd's cycle detection: node where the cycle starts, or nullptr if none.\n// Assumes struct ListNode { int val; ListNode* next; };\nListNode* detectCycle(ListNode* head) {\n    ListNode* slow = head;\n    ListNode* fast = head;\n    while (fast && fast->next) {\n        slow = slow->next;        // 1 step\n        fast = fast->next->next;  // 2 steps\n        if (slow == fast) {\n            // Restart one pointer at head; moving both 1 step, they meet at the cycle start.\n            ListNode* p = head;\n            while (p != slow) {\n                p = p->next;\n                slow = slow->next;\n            }\n            return p;\n        }\n    }\n    return nullptr;\n}\n",
+    "templatePython": "def detect_cycle(head: ListNode | None) -> ListNode | None:\n    \"\"\"Floyd's cycle detection: node where the cycle starts, or None if none.\"\"\"\n    slow = fast = head\n    while fast and fast.next:\n        slow = slow.next  # 1 step\n        fast = fast.next.next  # 2 steps\n        if slow is fast:\n            # Restart one pointer at head; moving both 1 step, they meet at the cycle start.\n            p = head\n            while p is not slow:\n                p = p.next\n                slow = slow.next\n            return p\n    return None\n",
+    "timeComplexity": "O(n)",
+    "spaceComplexity": "O(1)",
+    "pitfallsCommon": [
+      "Checking only fast->next (or only fast) in the loop condition and dereferencing null",
+      "Comparing node values instead of node identity",
+      "For the middle node, the loop condition decides whether you get the first or second middle on even lengths"
+    ],
+    "pitfallsCpp": [
+      "Declaring `ListNode* slow, fast;` makes fast a ListNode, not a pointer; write the * on each name"
+    ],
+    "pitfallsPython": [
+      "Use `is` / `is not` for node identity; `==` may call a custom __eq__"
+    ],
+    "notesMd": "The same idea finds a duplicate in an array whose values are indices (treat `i -> a[i]` as a linked list). For the **middle**, stop when `fast` falls off the end and return `slow`."
+  },
+  {
+    "slug": "linked-list-reversal",
+    "name": "In-place Linked List Reversal",
+    "category": "Linked Lists",
+    "orderIndex": 70,
+    "summary": "Walk the list once, flipping each node's next pointer to point at the node before it. Three references (prev, curr, next) are enough, so the reversal needs no extra memory and is the building block for many list rewiring problems.",
+    "triggers": [
+      "Reverse a whole list, a sub-range, or groups of k nodes",
+      "Check whether a list is a palindrome in O(1) extra space",
+      "Reorder or interleave nodes (e.g. first, last, second, second-to-last)",
+      "Add numbers stored as linked lists most-significant digit first"
+    ],
+    "templateCpp": "// Reverse a singly linked list in place; returns the new head.\nListNode* reverseList(ListNode* head) {\n    ListNode* prev = nullptr;\n    ListNode* curr = head;\n    while (curr) {\n        ListNode* next = curr->next;  // save before overwriting\n        curr->next = prev;            // flip the link\n        prev = curr;\n        curr = next;\n    }\n    return prev;  // old tail is the new head\n}\n",
+    "templatePython": "def reverse_list(head: ListNode | None) -> ListNode | None:\n    \"\"\"Reverse a singly linked list in place; returns the new head.\"\"\"\n    prev = None\n    curr = head\n    while curr:\n        nxt = curr.next  # save before overwriting\n        curr.next = prev  # flip the link\n        prev = curr\n        curr = nxt\n    return prev  # old tail is the new head\n",
+    "timeComplexity": "O(n)",
+    "spaceComplexity": "O(1) iterative (the recursive version uses O(n) stack)",
+    "pitfallsCommon": [
+      "Overwriting curr->next before saving it, which loses the rest of the list",
+      "Returning head (now the tail) instead of prev",
+      "In sub-range reversal, forgetting to reconnect the node before the range and the node after it"
+    ],
+    "pitfallsCpp": [
+      "Use nullptr, not NULL or 0, so overloads and auto deduce a pointer type"
+    ],
+    "pitfallsPython": [
+      "Tuple assignment like `curr.next, prev, curr = prev, curr, curr.next` evaluates targets left to right; reordering the targets breaks it",
+      "Naming a variable `next` shadows the built-in next()"
+    ],
+    "notesMd": "A **dummy head** node (`dummy.next = head`) removes special cases when the head itself may change. For reverse-between-m-and-n, walk to the node before m, reverse n - m + 1 nodes, then stitch both ends."
+  },
+  {
+    "slug": "monotonic-stack",
+    "name": "Monotonic Stack",
+    "category": "Stacks & Queues",
+    "orderIndex": 80,
+    "summary": "Keep a stack whose values stay sorted (all increasing or all decreasing). When a new element breaks the order, every element it pops has just found its answer, such as its next greater value, so each index is pushed and popped once.",
+    "triggers": [
+      "Next / previous greater or smaller element for every position",
+      "How many days until a warmer temperature, stock span",
+      "Largest rectangle in a histogram, trapping rain water",
+      "Remove k digits or duplicate letters to get the smallest result"
+    ],
+    "templateCpp": "// For each index, the index of the next strictly greater element (-1 if none).\nvector<int> nextGreater(const vector<int>& a) {\n    int n = a.size();\n    vector<int> ans(n, -1);\n    vector<int> st;  // indices; their values decrease from bottom to top\n    for (int i = 0; i < n; ++i) {\n        // a[i] is the answer for every smaller value waiting on the stack\n        while (!st.empty() && a[st.back()] < a[i]) {\n            ans[st.back()] = i;\n            st.pop_back();\n        }\n        st.push_back(i);\n    }\n    return ans;\n}\n",
+    "templatePython": "def next_greater(a: list[int]) -> list[int]:\n    \"\"\"For each index, the index of the next strictly greater element (-1 if none).\"\"\"\n    n = len(a)\n    ans = [-1] * n\n    st: list[int] = []  # indices; their values decrease from bottom to top\n    for i in range(n):\n        # a[i] is the answer for every smaller value waiting on the stack\n        while st and a[st[-1]] < a[i]:\n            ans[st.pop()] = i\n        st.append(i)\n    return ans\n",
+    "timeComplexity": "O(n): each index is pushed and popped at most once",
+    "spaceComplexity": "O(n) for the stack",
+    "pitfallsCommon": [
+      "Storing values instead of indices when you need distances or positions",
+      "Using < vs <= wrongly, which changes how equal values are handled",
+      "Forgetting the elements left on the stack at the end (they have no answer, or need a sentinel pass)"
+    ],
+    "pitfallsCpp": [
+      "Calling top() or back() on an empty stack/vector is undefined behaviour; check empty() first"
+    ],
+    "pitfallsPython": [
+      "list.pop(0) is O(n); a stack only ever uses pop() from the end"
+    ],
+    "notesMd": "Pick the order by the question: **decreasing** stack finds the next *greater*, **increasing** stack finds the next *smaller*. Iterating right to left instead gives the *previous* greater/smaller. Circular arrays: loop `2n` times using `i % n`."
+  },
+  {
+    "slug": "merge-intervals",
+    "name": "Merge Intervals",
+    "category": "Arrays & Strings",
+    "orderIndex": 90,
+    "summary": "Sort intervals by start so that any overlapping ones become neighbours, then sweep once, either extending the last kept interval or starting a new one. The sort is what makes a single left-to-right pass enough.",
+    "triggers": [
+      "Input is a list of [start, end] ranges, meetings, or bookings",
+      "Merge overlaps, insert a new range, or find free gaps",
+      "Ask whether any two ranges conflict",
+      "Minimum rooms / resources needed at once (sweep start and end events)"
+    ],
+    "templateCpp": "// Merge overlapping [start, end] intervals; result is sorted by start.\nvector<vector<int>> mergeIntervals(vector<vector<int>> iv) {\n    sort(iv.begin(), iv.end());  // by start, then end\n    vector<vector<int>> out;\n    for (const auto& cur : iv) {\n        if (out.empty() || out.back()[1] < cur[0]) {\n            out.push_back(cur);  // gap: start a new interval\n        } else {\n            out.back()[1] = max(out.back()[1], cur[1]);  // overlap: extend\n        }\n    }\n    return out;\n}\n",
+    "templatePython": "def merge_intervals(iv: list[list[int]]) -> list[list[int]]:\n    \"\"\"Merge overlapping [start, end] intervals; result is sorted by start.\"\"\"\n    out: list[list[int]] = []\n    for start, end in sorted(iv):  # by start, then end\n        if not out or out[-1][1] < start:\n            out.append([start, end])  # gap: start a new interval\n        else:\n            out[-1][1] = max(out[-1][1], end)  # overlap: extend\n    return out\n",
+    "timeComplexity": "O(n log n) for the sort, O(n) for the sweep",
+    "spaceComplexity": "O(n) for the output (plus the sort's own memory)",
+    "pitfallsCommon": [
+      "Setting the merged end to cur.end instead of max(last.end, cur.end) when one interval contains another",
+      "Not deciding whether touching intervals ([1, 2] and [2, 3]) count as overlapping",
+      "Forgetting to sort first"
+    ],
+    "pitfallsCpp": [
+      "Taking `auto& last = out.back()` and then push_back-ing can invalidate the reference"
+    ],
+    "pitfallsPython": [
+      "Appending the input sublist itself aliases it; mutating out[-1] then edits the caller's data, so append a copy"
+    ],
+    "notesMd": "For **meeting rooms II**, split into sorted start and end times (or a min-heap of end times) and count how many are open at once. For **insert interval**, copy everything that ends before the new one, merge the overlaps, then copy the rest."
+  },
+  {
+    "slug": "heap-top-k",
+    "name": "Heap / Top K",
+    "category": "Heaps",
+    "orderIndex": 100,
+    "summary": "Keep a priority queue of at most k items so the best k seen so far are always available and the worst of them sits on top, ready to be evicted. Gives top-k, k-th largest, and k-way merge answers without fully sorting.",
+    "triggers": [
+      "K largest / smallest / most frequent / closest items",
+      "K-th largest element in a stream",
+      "Merge k sorted lists or arrays",
+      "Repeatedly take the current best item (schedule, simulate, running median)"
+    ],
+    "templateCpp": "// k largest values using a size-k min-heap (returned in ascending order).\nvector<int> topK(const vector<int>& a, int k) {\n    priority_queue<int, vector<int>, greater<int>> heap;  // min-heap\n    for (int x : a) {\n        heap.push(x);\n        if ((int)heap.size() > k) heap.pop();  // evict the smallest\n    }\n    vector<int> out;\n    while (!heap.empty()) {\n        out.push_back(heap.top());\n        heap.pop();\n    }\n    return out;\n}\n",
+    "templatePython": "import heapq\n\n\ndef top_k(a: list[int], k: int) -> list[int]:\n    \"\"\"k largest values using a size-k min-heap (returned in ascending order).\"\"\"\n    heap: list[int] = []  # heapq is always a min-heap\n    for x in a:\n        heapq.heappush(heap, x)\n        if len(heap) > k:\n            heapq.heappop(heap)  # evict the smallest\n    out = []\n    while heap:\n        out.append(heapq.heappop(heap))\n    return out\n",
+    "timeComplexity": "O(n log k)",
+    "spaceComplexity": "O(k) for the heap",
+    "pitfallsCommon": [
+      "Using a max-heap of all n items when a size-k min-heap is enough (O(n log n) vs O(n log k))",
+      "Getting the heap direction backwards: to keep the k largest, the top must be the smallest of them"
+    ],
+    "pitfallsCpp": [
+      "priority_queue is a max-heap by default; pass greater<T> for a min-heap",
+      "A custom comparator returns true when a should sit BELOW b, which reads backwards compared with sort"
+    ],
+    "pitfallsPython": [
+      "heapq is min-only; push negated values (or (-priority, item) tuples) for max-heap behaviour",
+      "Tuples with equal priorities compare the next field, which fails for uncomparable objects; add a counter tie-breaker",
+      "heapq.nlargest(k, a) exists and is fine for one-off use"
+    ],
+    "notesMd": "For **top k frequent**, count with a hash map, then heap the (count, value) pairs. For **k-way merge**, seed the heap with the head of each list and push the successor of whatever you pop."
+  },
+  {
+    "slug": "tree-dfs",
+    "name": "Tree DFS",
+    "category": "Trees",
+    "orderIndex": 110,
+    "summary": "Recurse into the left and right subtrees, combine what they return, and hand a single value back to the parent. When the answer is a path that bends at a node, update a shared best value along the way while returning only the straight part.",
+    "triggers": [
+      "Height, depth, size, or balance of a binary tree",
+      "Path sums or longest path (diameter, max path sum)",
+      "Validate a BST or compare two trees",
+      "The answer at a node depends on answers from its children"
+    ],
+    "templateCpp": "// Post-order DFS that returns a value upward and updates a global answer.\n// Example: diameter of a binary tree (longest path, counted in edges).\nint diameter(TreeNode* root) {\n    int best = 0;\n    // returns the height (in nodes) of the subtree rooted at node\n    function<int(TreeNode*)> dfs = [&](TreeNode* node) -> int {\n        if (!node) return 0;\n        int left = dfs(node->left);\n        int right = dfs(node->right);\n        best = max(best, left + right);  // path that bends at node\n        return 1 + max(left, right);     // parent may extend only one side\n    };\n    dfs(root);\n    return best;\n}\n",
+    "templatePython": "def diameter(root: TreeNode | None) -> int:\n    \"\"\"Post-order DFS that returns a value upward and updates a global answer.\"\"\"\n    best = 0\n\n    def dfs(node: TreeNode | None) -> int:\n        # returns the height (in nodes) of the subtree rooted at node\n        nonlocal best\n        if not node:\n            return 0\n        left = dfs(node.left)\n        right = dfs(node.right)\n        best = max(best, left + right)  # path that bends at node\n        return 1 + max(left, right)  # parent may extend only one side\n\n    dfs(root)\n    return best\n",
+    "timeComplexity": "O(n): each node is visited once",
+    "spaceComplexity": "O(h) recursion stack (h = height, up to n for a skewed tree)",
+    "pitfallsCommon": [
+      "Returning the bent path (left + right) to the parent instead of one branch",
+      "Mixing up height counted in nodes vs edges",
+      "Validating a BST by comparing only with direct children instead of passing down min/max bounds"
+    ],
+    "pitfallsCpp": [
+      "A recursive lambda must be wrapped in std::function (or take itself as a parameter); plain auto cannot refer to itself",
+      "Deep skewed trees can overflow the default stack; switch to an explicit stack"
+    ],
+    "pitfallsPython": [
+      "Assigning to an outer variable inside the nested function needs nonlocal, otherwise it raises UnboundLocalError",
+      "The default recursion limit (about 1000) breaks on deep trees; raise it with sys.setrecursionlimit or iterate"
+    ],
+    "notesMd": "Orders: **pre-order** (node, then children) to pass info down, **post-order** (children, then node) to aggregate up, **in-order** on a BST visits values in sorted order."
+  },
+  {
+    "slug": "tree-bfs",
+    "name": "Tree BFS (Level Order)",
+    "category": "Trees",
+    "orderIndex": 120,
+    "summary": "Process the tree one level at a time with a queue. Snapshot the queue size at the start of each round so you know exactly which nodes belong to the current depth before their children are added.",
+    "triggers": [
+      "Anything per level: level averages, largest per row, zigzag order",
+      "Right side view or left side view of a tree",
+      "Minimum depth, or the first node at the shallowest level that matches",
+      "Connect each node to its neighbour on the same level"
+    ],
+    "templateCpp": "// Level-order traversal: node values grouped by depth.\nvector<vector<int>> levelOrder(TreeNode* root) {\n    vector<vector<int>> levels;\n    if (!root) return levels;\n    queue<TreeNode*> q;\n    q.push(root);\n    while (!q.empty()) {\n        int size = q.size();  // nodes on the current level\n        vector<int> level;\n        for (int i = 0; i < size; ++i) {\n            TreeNode* node = q.front();\n            q.pop();\n            level.push_back(node->val);\n            if (node->left) q.push(node->left);\n            if (node->right) q.push(node->right);\n        }\n        levels.push_back(level);\n    }\n    return levels;\n}\n",
+    "templatePython": "from collections import deque\n\n\ndef level_order(root: TreeNode | None) -> list[list[int]]:\n    \"\"\"Level-order traversal: node values grouped by depth.\"\"\"\n    levels: list[list[int]] = []\n    if not root:\n        return levels\n    q = deque([root])\n    while q:\n        size = len(q)  # nodes on the current level\n        level = []\n        for _ in range(size):\n            node = q.popleft()\n            level.append(node.val)\n            if node.left:\n                q.append(node.left)\n            if node.right:\n                q.append(node.right)\n        levels.append(level)\n    return levels\n",
+    "timeComplexity": "O(n)",
+    "spaceComplexity": "O(w) for the queue (w = widest level, up to n/2)",
+    "pitfallsCommon": [
+      "Reading the queue size inside the loop condition, where it changes as children are pushed",
+      "Pushing null children and then dereferencing them",
+      "Forgetting the empty-tree case"
+    ],
+    "pitfallsCpp": [
+      "queue::pop() returns void; read front() first, then pop()"
+    ],
+    "pitfallsPython": [
+      "list.pop(0) is O(n); use collections.deque and popleft()"
+    ],
+    "notesMd": "**Right side view** = last value of each level. **Minimum depth** = the level of the first leaf you dequeue, which is why BFS beats DFS there."
+  },
+  {
+    "slug": "trie",
+    "name": "Trie (Prefix Tree)",
+    "category": "Trees",
+    "orderIndex": 130,
+    "summary": "Store strings character by character along tree edges so words sharing a prefix share a path. Insert and lookup cost O(length of the word) no matter how many words are stored, and prefix queries come for free.",
+    "triggers": [
+      "Autocomplete or \"does any word start with this prefix\" queries",
+      "Many lookups against a fixed dictionary of words",
+      "Word search on a grid with a whole list of target words",
+      "Longest common prefix, or maximum XOR of pairs (binary trie)"
+    ],
+    "templateCpp": "// Prefix tree over lowercase words: insert, exact search, prefix search.\nstruct Trie {\n    struct Node {\n        array<Node*, 26> child{};  // all nullptr initially\n        bool isEnd = false;\n    };\n    Node* root = new Node();\n\n    void insert(const string& word) {\n        Node* cur = root;\n        for (char c : word) {\n            int i = c - 'a';\n            if (!cur->child[i]) cur->child[i] = new Node();\n            cur = cur->child[i];\n        }\n        cur->isEnd = true;  // a word ends here\n    }\n\n    // Follows s from the root; nullptr if the path falls off the trie.\n    Node* find(const string& s) const {\n        Node* cur = root;\n        for (char c : s) {\n            cur = cur->child[c - 'a'];\n            if (!cur) return nullptr;\n        }\n        return cur;\n    }\n\n    bool search(const string& word) const { Node* n = find(word); return n && n->isEnd; }\n    bool startsWith(const string& prefix) const { return find(prefix) != nullptr; }\n};\n",
+    "templatePython": "class TrieNode:\n    def __init__(self) -> None:\n        self.child: dict[str, TrieNode] = {}\n        self.is_end = False\n\n\nclass Trie:\n    \"\"\"Prefix tree over words: insert, exact search, prefix search.\"\"\"\n\n    def __init__(self) -> None:\n        self.root = TrieNode()\n\n    def insert(self, word: str) -> None:\n        cur = self.root\n        for c in word:\n            if c not in cur.child:\n                cur.child[c] = TrieNode()\n            cur = cur.child[c]\n        cur.is_end = True  # a word ends here\n\n    def find(self, s: str) -> TrieNode | None:\n        # Follows s from the root; None if the path falls off the trie.\n        cur = self.root\n        for c in s:\n            cur = cur.child.get(c)\n            if cur is None:\n                return None\n        return cur\n\n    def search(self, word: str) -> bool:\n        node = self.find(word)\n        return node is not None and node.is_end\n\n    def starts_with(self, prefix: str) -> bool:\n        return self.find(prefix) is not None\n",
+    "timeComplexity": "O(L) per insert or query (L = word length)",
+    "spaceComplexity": "O(total characters stored x alphabet size) in the worst case",
+    "pitfallsCommon": [
+      "Forgetting the end-of-word flag, so a prefix like \"app\" is reported as a stored word after inserting \"apple\"",
+      "Assuming lowercase a-z when the input can contain other characters"
+    ],
+    "pitfallsCpp": [
+      "Without the {} initialiser, a raw Node* array holds garbage pointers",
+      "Nodes allocated with new are never freed here; fine for interviews, but use unique_ptr or a node pool in real code"
+    ],
+    "pitfallsPython": [
+      "A mutable default like `def __init__(self, child={})` shares one dict across every node",
+      "Reading `cur.child[c]` for a missing character raises KeyError; use `in` or `.get()`"
+    ],
+    "notesMd": "For **word search II**, insert all words, then DFS the grid while walking the trie in lockstep, pruning as soon as the path leaves the trie. Storing the full word at its end node avoids rebuilding it from the path."
+  },
+  {
+    "slug": "backtracking",
+    "name": "Backtracking",
+    "category": "Backtracking",
+    "orderIndex": 140,
+    "summary": "Build candidates one choice at a time, recurse to explore the rest, then undo the choice before trying the next one. It is a depth-first walk of the decision tree, with pruning to skip branches that cannot lead to a valid answer.",
+    "triggers": [
+      "Generate all subsets, permutations, or combinations",
+      "\"Return all\" valid arrangements (N-Queens, sudoku, palindrome partitions)",
+      "Combination sum: pick items (with or without reuse) to hit a target",
+      "Small n (roughly 20 or less) with exponential output"
+    ],
+    "templateCpp": "// All subsets via choose / explore / un-choose.\nvector<vector<int>> subsets(const vector<int>& nums) {\n    vector<vector<int>> out;\n    vector<int> path;\n    function<void(int)> backtrack = [&](int start) {\n        out.push_back(path);  // every partial path is a valid subset\n        for (int i = start; i < (int)nums.size(); ++i) {\n            path.push_back(nums[i]);  // choose\n            backtrack(i + 1);         // explore\n            path.pop_back();          // un-choose\n        }\n    };\n    backtrack(0);\n    return out;\n}\n",
+    "templatePython": "def subsets(nums: list[int]) -> list[list[int]]:\n    \"\"\"All subsets via choose / explore / un-choose.\"\"\"\n    out: list[list[int]] = []\n    path: list[int] = []\n\n    def backtrack(start: int) -> None:\n        out.append(path[:])  # every partial path is a valid subset (copy it!)\n        for i in range(start, len(nums)):\n            path.append(nums[i])  # choose\n            backtrack(i + 1)  # explore\n            path.pop()  # un-choose\n\n    backtrack(0)\n    return out\n",
+    "timeComplexity": "O(2^n * n) for subsets, O(n! * n) for permutations",
+    "spaceComplexity": "O(n) recursion depth, plus the output",
+    "pitfallsCommon": [
+      "Forgetting to undo the choice, so state leaks into sibling branches",
+      "Passing i instead of i + 1 (or vice versa): i allows reusing the same element, i + 1 does not",
+      "Producing duplicate results from duplicate inputs; sort and skip nums[i] == nums[i - 1] when i > start"
+    ],
+    "pitfallsCpp": [
+      "Capturing path by value in the lambda copies it on every call; capture by reference with [&]"
+    ],
+    "pitfallsPython": [
+      "out.append(path) stores a reference to the same list, which ends up empty; append path[:] or list(path)"
+    ],
+    "notesMd": "Templates differ only in the loop: **subsets/combinations** loop from `start`, **permutations** loop over all items with a `used[]` array, **combination sum** recurses with `i` to allow reuse. Prune early (e.g. stop when the running sum exceeds the target on sorted input)."
+  },
+  {
+    "slug": "graph-dfs",
+    "name": "Graph DFS / Flood Fill",
+    "category": "Graphs",
+    "orderIndex": 150,
+    "summary": "From a starting cell or node, recursively visit every unvisited neighbour, marking each as seen so it is processed once. Running it from every unvisited start counts or labels connected components, such as islands on a grid.",
+    "triggers": [
+      "Grid of land/water, colours, or walls: count or size regions",
+      "Number of connected components in an undirected graph",
+      "Can every node be reached? Clone a graph, detect a cycle",
+      "Mark cells connected to the border (surrounded regions, ocean flow)"
+    ],
+    "templateCpp": "// Count connected regions of '1' cells in a grid (4-directional moves).\nint countIslands(vector<vector<char>>& grid) {\n    if (grid.empty()) return 0;\n    int rows = grid.size(), cols = grid[0].size();\n    function<void(int, int)> dfs = [&](int r, int c) {\n        if (r < 0 || r >= rows || c < 0 || c >= cols || grid[r][c] != '1') return;\n        grid[r][c] = '0';  // mark visited by sinking the cell\n        dfs(r + 1, c);\n        dfs(r - 1, c);\n        dfs(r, c + 1);\n        dfs(r, c - 1);\n    };\n    int islands = 0;\n    for (int r = 0; r < rows; ++r) {\n        for (int c = 0; c < cols; ++c) {\n            if (grid[r][c] == '1') {\n                ++islands;  // new region found; flood it\n                dfs(r, c);\n            }\n        }\n    }\n    return islands;\n}\n",
+    "templatePython": "def count_islands(grid: list[list[str]]) -> int:\n    \"\"\"Count connected regions of '1' cells in a grid (4-directional moves).\"\"\"\n    if not grid:\n        return 0\n    rows, cols = len(grid), len(grid[0])\n\n    def dfs(r: int, c: int) -> None:\n        if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] != \"1\":\n            return\n        grid[r][c] = \"0\"  # mark visited by sinking the cell\n        dfs(r + 1, c)\n        dfs(r - 1, c)\n        dfs(r, c + 1)\n        dfs(r, c - 1)\n\n    islands = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == \"1\":\n                islands += 1  # new region found; flood it\n                dfs(r, c)\n    return islands\n",
+    "timeComplexity": "O(rows x cols) for a grid, O(V + E) for a general graph",
+    "spaceComplexity": "O(rows x cols) recursion depth in the worst case",
+    "pitfallsCommon": [
+      "Marking a cell visited after recursing instead of before, which revisits it endlessly",
+      "Checking bounds after indexing into the grid",
+      "Mutating the input grid when the caller still needs it; use a separate visited array then"
+    ],
+    "pitfallsCpp": [
+      "Large grids (e.g. 1000 x 1000 of land) can overflow the call stack; use an explicit stack or BFS",
+      "Grids given as vector<vector<char>> compare against '1', not the int 1"
+    ],
+    "pitfallsPython": [
+      "Recursion depth exceeds the default limit on big grids; call sys.setrecursionlimit or use an explicit stack",
+      "Grid cells are strings \"1\"/\"0\" in many problems, not ints"
+    ],
+    "notesMd": "Use a direction list like `dirs = [(1, 0), (-1, 0), (0, 1), (0, -1)]` to avoid repeating the four calls. For general graphs, replace the grid checks with a `visited` set over adjacency lists."
+  },
+  {
+    "slug": "graph-bfs",
+    "name": "Graph BFS (Shortest Path)",
+    "category": "Graphs",
+    "orderIndex": 160,
+    "summary": "Explore outward from a source in rings using a queue, so nodes are reached in order of how many edges away they are. The first time a node is discovered is via a shortest path, which makes BFS the tool for fewest-steps questions on unweighted graphs and grids.",
+    "triggers": [
+      "Fewest moves, steps, or transformations (word ladder, knight moves)",
+      "Shortest path in an unweighted graph or grid",
+      "Spread from several sources at once (rotting oranges, distance to nearest gate)",
+      "Explore level by level, or stop at the first state that matches"
+    ],
+    "templateCpp": "// Fewest edges from src to every node in an unweighted graph (-1 = unreachable).\nvector<int> bfsDistances(const vector<vector<int>>& adj, int src) {\n    vector<int> dist(adj.size(), -1);\n    queue<int> q;\n    dist[src] = 0;  // mark visited when enqueued, not when popped\n    q.push(src);\n    while (!q.empty()) {\n        int u = q.front();\n        q.pop();\n        for (int v : adj[u]) {\n            if (dist[v] == -1) {\n                dist[v] = dist[u] + 1;\n                q.push(v);\n            }\n        }\n    }\n    return dist;\n}\n",
+    "templatePython": "from collections import deque\n\n\ndef bfs_distances(adj: list[list[int]], src: int) -> list[int]:\n    \"\"\"Fewest edges from src to every node in an unweighted graph (-1 = unreachable).\"\"\"\n    dist = [-1] * len(adj)\n    q = deque()\n    dist[src] = 0  # mark visited when enqueued, not when popped\n    q.append(src)\n    while q:\n        u = q.popleft()\n        for v in adj[u]:\n            if dist[v] == -1:\n                dist[v] = dist[u] + 1\n                q.append(v)\n    return dist\n",
+    "timeComplexity": "O(V + E)",
+    "spaceComplexity": "O(V) for the queue and distances",
+    "pitfallsCommon": [
+      "Marking nodes visited when popped instead of when pushed, so they are queued many times",
+      "Using BFS for weighted edges, where fewest edges is not the cheapest path (use Dijkstra or 0-1 BFS)",
+      "For multi-source problems, enqueue every source with distance 0 before the loop starts"
+    ],
+    "pitfallsCpp": [
+      "queue::pop() returns void; read front() before popping"
+    ],
+    "pitfallsPython": [
+      "A plain list with pop(0) makes BFS O(V^2); use collections.deque"
+    ],
+    "notesMd": "On a grid, nodes are `(r, c)` pairs and neighbours come from a direction list. To reconstruct the path, store `parent[v] = u` when discovering `v` and walk back from the target."
+  },
+  {
+    "slug": "topological-sort",
+    "name": "Topological Sort",
+    "category": "Graphs",
+    "orderIndex": 170,
+    "summary": "Order the nodes of a directed graph so every edge points forward. Kahn's algorithm repeatedly takes a node with no remaining prerequisites and removes its outgoing edges; if some nodes are never freed, the graph has a cycle.",
+    "triggers": [
+      "Tasks with prerequisites or dependencies (course schedule, build order)",
+      "Can all tasks be finished? (cycle detection in a directed graph)",
+      "Recover an ordering from pairwise before/after rules (alien dictionary)",
+      "DP over a DAG in dependency order (longest path)"
+    ],
+    "templateCpp": "// Kahn's algorithm: a topological order of nodes 0..n-1, or {} if there is a cycle.\nvector<int> topoSort(int n, const vector<pair<int, int>>& edges) {\n    vector<vector<int>> adj(n);\n    vector<int> indeg(n, 0);\n    for (auto [u, v] : edges) {  // u -> v means u must come before v\n        adj[u].push_back(v);\n        indeg[v]++;\n    }\n    queue<int> q;\n    for (int i = 0; i < n; ++i) {\n        if (indeg[i] == 0) q.push(i);  // no prerequisites\n    }\n    vector<int> order;\n    while (!q.empty()) {\n        int u = q.front();\n        q.pop();\n        order.push_back(u);\n        for (int v : adj[u]) {\n            if (--indeg[v] == 0) q.push(v);  // last prerequisite done\n        }\n    }\n    if ((int)order.size() < n) return {};  // leftover nodes sit on a cycle\n    return order;\n}\n",
+    "templatePython": "from collections import deque\n\n\ndef topo_sort(n: int, edges: list[tuple[int, int]]) -> list[int]:\n    \"\"\"Kahn's algorithm: a topological order of nodes 0..n-1, or [] if there is a cycle.\"\"\"\n    adj: list[list[int]] = [[] for _ in range(n)]\n    indeg = [0] * n\n    for u, v in edges:  # u -> v means u must come before v\n        adj[u].append(v)\n        indeg[v] += 1\n    q = deque(i for i in range(n) if indeg[i] == 0)  # no prerequisites\n    order = []\n    while q:\n        u = q.popleft()\n        order.append(u)\n        for v in adj[u]:\n            indeg[v] -= 1\n            if indeg[v] == 0:\n                q.append(v)  # last prerequisite done\n    if len(order) < n:\n        return []  # leftover nodes sit on a cycle\n    return order\n",
+    "timeComplexity": "O(V + E)",
+    "spaceComplexity": "O(V + E) for the adjacency list",
+    "pitfallsCommon": [
+      "Reversing the edge direction (e.g. [course, prereq] pairs mean prereq -> course)",
+      "Forgetting nodes with no edges at all; they still belong in the order",
+      "Not checking order.size() < n, which silently hides a cycle"
+    ],
+    "pitfallsCpp": [
+      "Structured bindings like `auto [u, v]` need C++17"
+    ],
+    "pitfallsPython": [
+      "[[]] * n creates n references to ONE list; build adjacency lists with a comprehension"
+    ],
+    "notesMd": "DFS alternative: post-order finishing times reversed give a topological order, with a three-colour state (**unvisited / visiting / done**) to detect cycles. Swap the queue for a min-heap to get the lexicographically smallest order."
+  },
+  {
+    "slug": "union-find",
+    "name": "Union-Find (Disjoint Set)",
+    "category": "Graphs",
+    "orderIndex": 180,
+    "summary": "Track which elements belong to the same group with a parent array where each group is a tree identified by its root. Path compression and union by size keep the trees almost flat, so merging groups and asking \"same group?\" are effectively constant time.",
+    "triggers": [
+      "Edges arrive one at a time and you need connectivity after each",
+      "Count connected components, or detect a redundant edge (cycle in an undirected graph)",
+      "Group items by an equivalence relation (accounts merge, similar strings)",
+      "Kruskal's minimum spanning tree"
+    ],
+    "templateCpp": "// Disjoint set union with path halving and union by size.\nstruct DSU {\n    vector<int> parent, sz;\n    DSU(int n) : parent(n), sz(n, 1) {\n        iota(parent.begin(), parent.end(), 0);  // each node is its own root\n    }\n    int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];  // path halving\n            x = parent[x];\n        }\n        return x;\n    }\n    bool unite(int a, int b) {\n        a = find(a);\n        b = find(b);\n        if (a == b) return false;  // already in the same set\n        if (sz[a] < sz[b]) swap(a, b);\n        parent[b] = a;  // attach the smaller tree under the larger\n        sz[a] += sz[b];\n        return true;\n    }\n};\n",
+    "templatePython": "class DSU:\n    \"\"\"Disjoint set union with path halving and union by size.\"\"\"\n\n    def __init__(self, n: int) -> None:\n        self.parent = list(range(n))  # each node is its own root\n        self.sz = [1] * n\n\n    def find(self, x: int) -> int:\n        while self.parent[x] != x:\n            self.parent[x] = self.parent[self.parent[x]]  # path halving\n            x = self.parent[x]\n        return x\n\n    def unite(self, a: int, b: int) -> bool:\n        a, b = self.find(a), self.find(b)\n        if a == b:\n            return False  # already in the same set\n        if self.sz[a] < self.sz[b]:\n            a, b = b, a\n        self.parent[b] = a  # attach the smaller tree under the larger\n        self.sz[a] += self.sz[b]\n        return True\n",
+    "timeComplexity": "O(alpha(n)) amortised per operation (inverse Ackermann, effectively constant)",
+    "spaceComplexity": "O(n)",
+    "pitfallsCommon": [
+      "Linking a to b directly instead of linking their roots find(a) and find(b)",
+      "Comparing parent[a] == parent[b] to test connectivity; compare find(a) == find(b)",
+      "Forgetting to decrement the component count only when unite actually merges"
+    ],
+    "pitfallsCpp": [
+      "union is a C++ keyword, so the merge method needs another name (unite, join)",
+      "A recursive find with path compression can overflow the stack on long chains before compression kicks in"
+    ],
+    "pitfallsPython": [
+      "A recursive find hits the recursion limit on long chains; the iterative loop avoids it"
+    ],
+    "notesMd": "Keep a `components` counter starting at `n` and decrement it whenever `unite` returns `true`. When nodes are arbitrary keys (strings, coordinates), map them to indices first or use a dict for `parent`."
+  },
+  {
+    "slug": "dijkstra",
+    "name": "Dijkstra's Shortest Path",
+    "category": "Graphs",
+    "orderIndex": 190,
+    "summary": "Grow shortest distances outward from a source by always settling the closest unsettled node next, using a min-heap keyed on tentative distance. Correct whenever every edge weight is non-negative.",
+    "triggers": [
+      "Cheapest / fastest route with weighted, non-negative edges",
+      "Network delay: time for a signal to reach every node",
+      "Grid where each move has a cost (minimum effort path)",
+      "Shortest path where states carry extra info (fuel, stops used)"
+    ],
+    "templateCpp": "// Shortest distances from src; adj[u] = list of (v, weight), weights >= 0.\nvector<long long> dijkstra(const vector<vector<pair<int, int>>>& adj, int src) {\n    vector<long long> dist(adj.size(), LLONG_MAX);\n    // min-heap of (distance, node); greater<> flips the default max-heap\n    priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<>> pq;\n    dist[src] = 0;\n    pq.push({0, src});\n    while (!pq.empty()) {\n        auto [d, u] = pq.top();\n        pq.pop();\n        if (d > dist[u]) continue;  // stale entry; u was already settled\n        for (auto [v, w] : adj[u]) {\n            if (d + w < dist[v]) {  // relax edge u -> v\n                dist[v] = d + w;\n                pq.push({dist[v], v});\n            }\n        }\n    }\n    return dist;\n}\n",
+    "templatePython": "import heapq\nimport math\n\n\ndef dijkstra(adj: list[list[tuple[int, int]]], src: int) -> list[float]:\n    \"\"\"Shortest distances from src; adj[u] = list of (v, weight), weights >= 0.\"\"\"\n    dist = [math.inf] * len(adj)\n    pq = [(0, src)]  # min-heap of (distance, node)\n    dist[src] = 0\n    while pq:\n        d, u = heapq.heappop(pq)\n        if d > dist[u]:\n            continue  # stale entry; u was already settled\n        for v, w in adj[u]:\n            if d + w < dist[v]:  # relax edge u -> v\n                dist[v] = d + w\n                heapq.heappush(pq, (dist[v], v))\n    return dist\n",
+    "timeComplexity": "O((V + E) log V) with a binary heap",
+    "spaceComplexity": "O(V + E)",
+    "pitfallsCommon": [
+      "Running it with negative edge weights (use Bellman-Ford instead)",
+      "Skipping the stale-entry check, which re-expands nodes and can blow up the running time",
+      "Pushing (node, dist) instead of (dist, node), so the heap orders by node id"
+    ],
+    "pitfallsCpp": [
+      "priority_queue is a max-heap by default; without greater<> you pop the farthest node first",
+      "Using INT_MAX as infinity and then adding a weight to it overflows"
+    ],
+    "pitfallsPython": [
+      "heapq has no decrease-key; push a new entry and skip stale ones on pop",
+      "math.inf is a float, so unreachable distances need converting (e.g. to -1) if the answer must be an int"
+    ],
+    "notesMd": "When weights are only 0 or 1, a **0-1 BFS** with a deque is simpler and O(V + E). With an extra constraint (at most k stops), put that counter in the heap state or use Bellman-Ford limited to k + 1 rounds."
+  },
+  {
+    "slug": "greedy",
+    "name": "Greedy",
+    "category": "Other",
+    "orderIndex": 200,
+    "summary": "Make the locally best choice at each step and never revisit it, relying on an exchange argument that some optimal answer agrees with that choice. Usually it comes down to sorting by the right key and doing one pass.",
+    "triggers": [
+      "Maximise the number of tasks or intervals you can fit",
+      "Reach the end / minimum jumps, gas station circuits",
+      "Assign resources to requests (cookies to children, boats for people)",
+      "A sort followed by one pass seems to work and you can argue why"
+    ],
+    "templateCpp": "// Max number of non-overlapping intervals: always keep the one that ends first.\nint maxNonOverlapping(vector<pair<int, int>> iv) {\n    sort(iv.begin(), iv.end(), [](const auto& a, const auto& b) {\n        return a.second < b.second;  // by end time\n    });\n    int count = 0;\n    long long lastEnd = LLONG_MIN;\n    for (auto [s, e] : iv) {\n        if (s >= lastEnd) {  // fits after everything chosen so far\n            ++count;\n            lastEnd = e;\n        }\n    }\n    return count;\n}\n",
+    "templatePython": "import math\n\n\ndef max_non_overlapping(iv: list[tuple[int, int]]) -> int:\n    \"\"\"Max number of non-overlapping intervals: always keep the one that ends first.\"\"\"\n    iv = sorted(iv, key=lambda p: p[1])  # by end time\n    count = 0\n    last_end = -math.inf\n    for s, e in iv:\n        if s >= last_end:  # fits after everything chosen so far\n            count += 1\n            last_end = e\n    return count\n",
+    "timeComplexity": "O(n log n) for the sort, O(n) for the pass",
+    "spaceComplexity": "O(1) beyond the sort",
+    "pitfallsCommon": [
+      "Sorting by start time instead of end time for interval scheduling",
+      "Trusting a greedy rule without a proof or counterexample check; many problems that look greedy need DP (e.g. coin change with arbitrary coins)"
+    ],
+    "pitfallsCpp": [
+      "A sort comparator must be a strict weak ordering; using <= instead of < is undefined behaviour"
+    ],
+    "pitfallsPython": [
+      "list.sort() returns None; use sorted() when you want the result as an expression"
+    ],
+    "notesMd": "**Minimum removals to make intervals non-overlapping** = n - maxNonOverlapping. For **jump game**, track the farthest index reachable so far and fail if `i` ever exceeds it."
+  },
+  {
+    "slug": "dp-1d",
+    "name": "1D Dynamic Programming",
+    "category": "Dynamic Programming",
+    "orderIndex": 210,
+    "summary": "Define dp[i] as the best answer for the first i items, write a recurrence from a few earlier states, and fill the table left to right. Overlapping subproblems are solved once each instead of exponentially many times.",
+    "triggers": [
+      "Count the ways to reach a step, or decode a string",
+      "Best total when choices at neighbouring positions conflict (house robber)",
+      "Longest increasing subsequence, word break, coin change",
+      "Brute-force recursion recomputes the same suffix or prefix over and over"
+    ],
+    "templateCpp": "// Max sum of non-adjacent elements: dp[i] = max(skip a[i-1], take a[i-1]).\nlong long maxNonAdjacentSum(const vector<int>& a) {\n    int n = a.size();\n    vector<long long> dp(n + 1, 0);  // dp[i] = best using the first i elements\n    for (int i = 1; i <= n; ++i) {\n        long long skip = dp[i - 1];\n        long long take = a[i - 1] + (i >= 2 ? dp[i - 2] : 0);\n        dp[i] = max(skip, take);\n    }\n    return dp[n];\n}\n",
+    "templatePython": "def max_non_adjacent_sum(a: list[int]) -> int:\n    \"\"\"Max sum of non-adjacent elements: dp[i] = max(skip a[i-1], take a[i-1]).\"\"\"\n    n = len(a)\n    dp = [0] * (n + 1)  # dp[i] = best using the first i elements\n    for i in range(1, n + 1):\n        skip = dp[i - 1]\n        take = a[i - 1] + (dp[i - 2] if i >= 2 else 0)\n        dp[i] = max(skip, take)\n    return dp[n]\n",
+    "timeComplexity": "O(n) states x O(transitions per state); O(n) here",
+    "spaceComplexity": "O(n), or O(1) keeping only the last two states",
+    "pitfallsCommon": [
+      "Not writing down what dp[i] means before coding the recurrence",
+      "Mixing 0-based array indices with 1-based dp indices (dp[i] uses a[i - 1])",
+      "Wrong base cases, e.g. dp[0] = 1 for counting problems but 0 for sum problems"
+    ],
+    "pitfallsCpp": [
+      "Counting ways overflows int fast; use long long or take the required modulo every step"
+    ],
+    "pitfallsPython": [
+      "@functools.cache on a recursive top-down solution can still hit the recursion limit for large n"
+    ],
+    "notesMd": "Recipe: **state** (what dp[i] means), **transition**, **base case**, **answer location**, then **optimise space**. When dp[i] only reads dp[i-1] and dp[i-2], two rolling variables replace the array."
+  },
+  {
+    "slug": "dp-2d",
+    "name": "2D Dynamic Programming",
+    "category": "Dynamic Programming",
+    "orderIndex": 220,
+    "summary": "Use a table dp[i][j] over two indices, usually prefixes of two strings or positions in a grid, where each cell is computed from its top, left, and top-left neighbours. Covers LCS, edit distance, unique paths, and 0/1 knapsack.",
+    "triggers": [
+      "Two strings compared position by position (LCS, edit distance, interleaving)",
+      "Counting or optimising paths through a grid moving right/down",
+      "Pick items under a capacity limit (0/1 knapsack, partition equal subset sum)",
+      "A 1D state is not enough because the answer depends on two moving positions"
+    ],
+    "templateCpp": "// Longest common subsequence: dp[i][j] = LCS of a[0..i) and b[0..j).\nint lcs(const string& a, const string& b) {\n    int n = a.size(), m = b.size();\n    vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));  // row/col 0 = empty prefix\n    for (int i = 1; i <= n; ++i) {\n        for (int j = 1; j <= m; ++j) {\n            if (a[i - 1] == b[j - 1]) {\n                dp[i][j] = dp[i - 1][j - 1] + 1;  // extend the common part\n            } else {\n                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);  // drop a char from one side\n            }\n        }\n    }\n    return dp[n][m];\n}\n",
+    "templatePython": "def lcs(a: str, b: str) -> int:\n    \"\"\"Longest common subsequence: dp[i][j] = LCS of a[0..i) and b[0..j).\"\"\"\n    n, m = len(a), len(b)\n    dp = [[0] * (m + 1) for _ in range(n + 1)]  # row/col 0 = empty prefix\n    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            if a[i - 1] == b[j - 1]:\n                dp[i][j] = dp[i - 1][j - 1] + 1  # extend the common part\n            else:\n                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])  # drop a char from one side\n    return dp[n][m]\n",
+    "timeComplexity": "O(n x m)",
+    "spaceComplexity": "O(n x m), or O(m) keeping only the previous row",
+    "pitfallsCommon": [
+      "Forgetting the extra empty-prefix row and column, then special-casing index 0 everywhere",
+      "In 0/1 knapsack with a 1D array, looping capacity upward reuses an item; loop it downward",
+      "Rolling to one row but overwriting dp[j - 1] before the diagonal value was read"
+    ],
+    "pitfallsCpp": [
+      "vector<vector<int>> of 10^4 x 10^4 is 400 MB; roll rows when only the previous one is needed"
+    ],
+    "pitfallsPython": [
+      "[[0] * (m + 1)] * (n + 1) repeats the SAME row object; build rows with a comprehension"
+    ],
+    "notesMd": "**Edit distance** uses the same grid with `dp[i][j] = 1 + min(insert, delete, replace)` on a mismatch. **0/1 knapsack**: `dp[c] = max(dp[c], dp[c - w] + v)` with `c` looping from capacity down to `w`."
+  },
+  {
+    "slug": "bit-manipulation",
+    "name": "Bit Manipulation",
+    "category": "Other",
+    "orderIndex": 230,
+    "summary": "Treat integers as arrays of bits and use AND, OR, XOR and shifts to test, set, or cancel them in O(1). Bitmasks also encode subsets of a small set, so iterating 0..2^n - 1 visits every subset.",
+    "triggers": [
+      "Every value appears twice except one (XOR cancels pairs)",
+      "Count set bits, check power of two, reverse bits",
+      "Enumerate all subsets of a small set (n up to about 20)",
+      "Bitmask DP where the state is \"which items are used\""
+    ],
+    "templateCpp": "// Enumerate every subset of a (n up to ~20) as a bitmask; bit i set = a[i] chosen.\nvector<long long> allSubsetSums(const vector<int>& a) {\n    int n = a.size();\n    vector<long long> sums;\n    for (int mask = 0; mask < (1 << n); ++mask) {\n        long long s = 0;\n        for (int i = 0; i < n; ++i) {\n            if (mask & (1 << i)) s += a[i];  // is bit i set?\n        }\n        sums.push_back(s);\n    }\n    return sums;\n}\n",
+    "templatePython": "def all_subset_sums(a: list[int]) -> list[int]:\n    \"\"\"Enumerate every subset of a (n up to ~20) as a bitmask; bit i set = a[i] chosen.\"\"\"\n    n = len(a)\n    sums = []\n    for mask in range(1 << n):\n        s = 0\n        for i in range(n):\n            if mask & (1 << i):  # is bit i set?\n                s += a[i]\n        sums.append(s)\n    return sums\n",
+    "timeComplexity": "O(2^n * n) for subset enumeration; O(1) per bit trick",
+    "spaceComplexity": "O(2^n) for the output here, O(1) for most bit tricks",
+    "pitfallsCommon": [
+      "Shifting by n or more bits when n can reach the word size; size masks to the problem limits",
+      "Off-by-one in masks: n bits need range [0, 1 << n), not <= 1 << n"
+    ],
+    "pitfallsCpp": [
+      "`x & 1 == 0` parses as `x & (1 == 0)` because == binds tighter than &; write `(x & 1) == 0`",
+      "1 << 31 overflows int and 1 << 40 is undefined; use 1LL << i for wide masks",
+      "Right-shifting a negative signed int is implementation-defined before C++20; use unsigned for bit twiddling",
+      "__builtin_popcount takes unsigned int; use __builtin_popcountll (or std::popcount in C++20) for 64-bit"
+    ],
+    "pitfallsPython": [
+      "Python ints are unbounded, so ~x is -x - 1 and negative numbers have infinitely many leading 1s; mask with & 0xFFFFFFFF to emulate 32 bits",
+      "bin(x).count(\"1\") works, and int.bit_count() is faster on Python 3.10+"
+    ],
+    "notesMd": "Core tricks: `x & (x - 1)` clears the lowest set bit (power of two iff the result is 0), `x & -x` isolates it, and `a ^ a == 0` so XOR-ing everything leaves the unpaired value."
   }
 ]
