@@ -110,5 +110,29 @@ Example (commented out — copy the shape, not the content):
 - Reason: translate drills are saved as normal drills for the target language (per spec), so history can't
   show which drills were translations. Nothing depends on it today; the history would show a "Translated from C++" tag.
 - Urgency: nice-to-have
+
+### CR-101: Add `recharts` dependency
+- Date: 2026-10-12
+- Session / feature: Session 2 — Problems & mistakes (feature 10, mistake log)
+- File(s): package.json, package-lock.json
+- Requested change: add `recharts` (^3.x) to `dependencies`.
+- Reason: the mistake-log spec asks for recharts charts (counts by category / by pattern over time with a
+  language split). It isn't installed and parallel sessions can't touch `package.json`.
+- Urgency: soon — workaround in place: lightweight SVG/CSS charts in `src/features/mistakes/charts/`
+  driven by the same `getMistakeStats()` data shape, so they can be swapped for recharts later.
+- Status: open
+- Resolution:
+
+### CR-102: Bulk read of a user's review items in `@/lib/srs`
+- Date: 2026-10-12
+- Session / feature: Session 2 — Problems & mistakes (feature 3, problem tracker)
+- File(s): src/lib/srs/index.ts
+- Requested change: `getReviewItems(userId, opts?: { types?: ReviewItemType[]; language?: Language; refIds?: string[] }): Promise<ReviewItem[]>`
+  — every review item (due or not) matching the filter, in one query, no creation.
+- Reason: the /problems table shows a per-language status for every problem. Only `getDueItems` (due items)
+  and `getReviewItem` (one item, N+1) exist, so "mastered" can't use FSRS stability/state without N+1 queries
+  or reading `review_items` directly (which the contract forbids).
+- Urgency: nice-to-have — workaround in place: "due" comes from `getDueItems(userId, { types: ["problem"], limit: 1000 })`
+  and "mastered" is derived from attempts (latest two attempts in that language solved clean and not due).
 - Status: open
 - Resolution:
