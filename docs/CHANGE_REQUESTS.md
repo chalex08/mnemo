@@ -53,3 +53,21 @@ Example (commented out — copy the shape, not the content):
 - Status: open
 - Resolution:
 -->
+
+### CR-002: `pairKey` for cross-language syntax flashcards
+- Date: 2026-10-12
+- Session / feature: Content session (owner of /content)
+- File(s): src/db/seed/content-schema.ts, src/db/seed/content.ts, src/db/schema.ts (+ migration)
+- Requested change: add nullable `pair_key text` to `flashcards` (index on it), an optional
+  `pairKey: slug.nullable().default(null)` to `flashcardContentSchema`, and write it in `seedContent`.
+  Two seeded syntax cards that share a `pairKey` ask the same operation in C++ and Python, so the
+  flashcards UI can show "see the Python version" or quiz both sides together.
+- Reason: the seed schema is a zod `strictObject`, so an extra `pair_key` field in flashcards.json makes
+  `npm run db:seed` and the CI content test fail. It can't simply be ignored.
+- Workaround in place: the pair is encoded in the card key instead: `syntax.<pair-key>.cpp` and
+  `syntax.<pair-key>.python` (e.g. `syntax.heap-max.cpp`). `content/validate.ts` checks that both sides
+  exist with the matching `language`. Once the column lands, the seeder can derive it with
+  `/^syntax\.(.+)\.(cpp|python)$/.exec(key)?.[1] ?? null`, so no keys have to change (and keys must never change).
+- Urgency: nice-to-have
+- Status: open
+- Resolution:

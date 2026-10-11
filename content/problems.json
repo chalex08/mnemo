@@ -1,20 +1,2083 @@
 [
   {
+    "slug": "contains-duplicate",
+    "title": "Contains Duplicate",
+    "url": "https://leetcode.com/problems/contains-duplicate/",
+    "difficulty": "easy",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Decide whether any value appears more than once in a list of integers.",
+    "patterns": [
+      "arrays-hashing"
+    ]
+  },
+  {
+    "slug": "valid-anagram",
+    "title": "Valid Anagram",
+    "url": "https://leetcode.com/problems/valid-anagram/",
+    "difficulty": "easy",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Given two strings, tell whether one is a rearrangement of the other's letters, using exactly the same character counts.",
+    "patterns": [
+      "arrays-hashing"
+    ]
+  },
+  {
+    "slug": "two-sum",
+    "title": "Two Sum",
+    "url": "https://leetcode.com/problems/two-sum/",
+    "difficulty": "easy",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "In an unsorted list, locate the indices of the one pair of entries whose sum equals a requested total.",
+    "patterns": [
+      "arrays-hashing"
+    ]
+  },
+  {
+    "slug": "group-anagrams",
+    "title": "Group Anagrams",
+    "url": "https://leetcode.com/problems/group-anagrams/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Bucket a collection of words so that words made of the same multiset of letters end up together.",
+    "patterns": [
+      "arrays-hashing"
+    ]
+  },
+  {
+    "slug": "top-k-frequent-elements",
+    "title": "Top K Frequent Elements",
+    "url": "https://leetcode.com/problems/top-k-frequent-elements/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Return the k values that occur most often in an integer list, ideally faster than a full sort by frequency.",
+    "patterns": [
+      "arrays-hashing",
+      "heap-top-k"
+    ]
+  },
+  {
+    "slug": "encode-and-decode-strings",
+    "title": "Encode and Decode Strings",
+    "url": "https://leetcode.com/problems/encode-and-decode-strings/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Design a pair of functions that pack a list of arbitrary strings into one string and unpack it losslessly, even when the strings contain any characters.",
+    "patterns": [
+      "arrays-hashing"
+    ]
+  },
+  {
+    "slug": "product-of-array-except-self",
+    "title": "Product of Array Except Self",
+    "url": "https://leetcode.com/problems/product-of-array-except-self/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "For each position, output the product of every other element, without using division and in linear time.",
+    "patterns": [
+      "prefix-sums",
+      "arrays-hashing"
+    ]
+  },
+  {
+    "slug": "valid-sudoku",
+    "title": "Valid Sudoku",
+    "url": "https://leetcode.com/problems/valid-sudoku/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Check a partially filled 9x9 puzzle board for rule violations: no digit may repeat within a row, a column, or a 3x3 box.",
+    "patterns": [
+      "arrays-hashing"
+    ]
+  },
+  {
+    "slug": "longest-consecutive-sequence",
+    "title": "Longest Consecutive Sequence",
+    "url": "https://leetcode.com/problems/longest-consecutive-sequence/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "From an unordered set of integers, find the length of the longest run of values that increase by one, in linear time.",
+    "patterns": [
+      "arrays-hashing"
+    ]
+  },
+  {
+    "slug": "valid-palindrome",
+    "title": "Valid Palindrome",
+    "url": "https://leetcode.com/problems/valid-palindrome/",
+    "difficulty": "easy",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Ignoring case and anything that is not a letter or digit, decide whether a phrase reads identically in both directions.",
+    "patterns": [
+      "two-pointers"
+    ]
+  },
+  {
     "slug": "two-sum-ii-input-array-is-sorted",
     "title": "Two Sum II - Input Array Is Sorted",
     "url": "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/",
     "difficulty": "medium",
-    "lists": ["neetcode150"],
+    "lists": [
+      "neetcode150"
+    ],
     "summary": "Numbers arrive already in ascending order; report the 1-based positions of the two entries that add up to a goal value, using only constant extra memory.",
-    "patterns": ["two-pointers"]
+    "patterns": [
+      "two-pointers"
+    ]
+  },
+  {
+    "slug": "3sum",
+    "title": "3Sum",
+    "url": "https://leetcode.com/problems/3sum/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "List every distinct triple of values from an array that sums to zero, with no repeated triples in the output.",
+    "patterns": [
+      "two-pointers"
+    ]
+  },
+  {
+    "slug": "container-with-most-water",
+    "title": "Container With Most Water",
+    "url": "https://leetcode.com/problems/container-with-most-water/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Pick two vertical lines from a row of heights so that the rectangle they bound (limited by the shorter line) holds the largest area.",
+    "patterns": [
+      "two-pointers",
+      "greedy"
+    ]
+  },
+  {
+    "slug": "trapping-rain-water",
+    "title": "Trapping Rain Water",
+    "url": "https://leetcode.com/problems/trapping-rain-water/",
+    "difficulty": "hard",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Treat a list of bar heights as terrain and compute how much water would pool between the bars after rain.",
+    "patterns": [
+      "two-pointers",
+      "monotonic-stack",
+      "prefix-sums"
+    ]
+  },
+  {
+    "slug": "best-time-to-buy-and-sell-stock",
+    "title": "Best Time to Buy and Sell Stock",
+    "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+    "difficulty": "easy",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Given daily prices, choose one day to buy and a later day to sell to maximize profit, or report zero if no gain is possible.",
+    "patterns": [
+      "sliding-window",
+      "greedy"
+    ]
   },
   {
     "slug": "longest-substring-without-repeating-characters",
     "title": "Longest Substring Without Repeating Characters",
     "url": "https://leetcode.com/problems/longest-substring-without-repeating-characters/",
     "difficulty": "medium",
-    "lists": ["blind75", "neetcode150"],
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
     "summary": "Measure the longest contiguous stretch of a string in which no character shows up twice.",
-    "patterns": ["sliding-window"]
+    "patterns": [
+      "sliding-window"
+    ]
+  },
+  {
+    "slug": "longest-repeating-character-replacement",
+    "title": "Longest Repeating Character Replacement",
+    "url": "https://leetcode.com/problems/longest-repeating-character-replacement/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "You may overwrite up to k characters of an uppercase string; find the longest substring that can be made into a single repeated letter.",
+    "patterns": [
+      "sliding-window"
+    ]
+  },
+  {
+    "slug": "permutation-in-string",
+    "title": "Permutation in String",
+    "url": "https://leetcode.com/problems/permutation-in-string/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Determine whether some contiguous piece of a second string is a rearrangement of the first string.",
+    "patterns": [
+      "sliding-window-fixed",
+      "arrays-hashing"
+    ]
+  },
+  {
+    "slug": "minimum-window-substring",
+    "title": "Minimum Window Substring",
+    "url": "https://leetcode.com/problems/minimum-window-substring/",
+    "difficulty": "hard",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Find the shortest substring of a text that contains every character of a pattern, counting duplicates.",
+    "patterns": [
+      "sliding-window",
+      "arrays-hashing"
+    ]
+  },
+  {
+    "slug": "sliding-window-maximum",
+    "title": "Sliding Window Maximum",
+    "url": "https://leetcode.com/problems/sliding-window-maximum/",
+    "difficulty": "hard",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "As a window of fixed width moves across an array one step at a time, report the largest value inside it at each position.",
+    "patterns": [
+      "sliding-window-fixed",
+      "monotonic-stack"
+    ]
+  },
+  {
+    "slug": "valid-parentheses",
+    "title": "Valid Parentheses",
+    "url": "https://leetcode.com/problems/valid-parentheses/",
+    "difficulty": "easy",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Check whether a string of round, square and curly brackets is properly nested and every opener is closed by its matching type.",
+    "patterns": [
+      "stack"
+    ]
+  },
+  {
+    "slug": "min-stack",
+    "title": "Min Stack",
+    "url": "https://leetcode.com/problems/min-stack/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Build a stack that supports push, pop, top, and retrieving the current minimum, each in constant time.",
+    "patterns": [
+      "stack"
+    ]
+  },
+  {
+    "slug": "evaluate-reverse-polish-notation",
+    "title": "Evaluate Reverse Polish Notation",
+    "url": "https://leetcode.com/problems/evaluate-reverse-polish-notation/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Compute the value of an arithmetic expression written in postfix form, where integer division truncates toward zero.",
+    "patterns": [
+      "stack"
+    ]
+  },
+  {
+    "slug": "generate-parentheses",
+    "title": "Generate Parentheses",
+    "url": "https://leetcode.com/problems/generate-parentheses/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Produce every well-formed bracket string that uses a given number of open/close pairs.",
+    "patterns": [
+      "backtracking",
+      "stack"
+    ]
+  },
+  {
+    "slug": "daily-temperatures",
+    "title": "Daily Temperatures",
+    "url": "https://leetcode.com/problems/daily-temperatures/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "For each day in a temperature series, say how many days you must wait until a strictly warmer one, or zero if it never comes.",
+    "patterns": [
+      "monotonic-stack"
+    ]
+  },
+  {
+    "slug": "car-fleet",
+    "title": "Car Fleet",
+    "url": "https://leetcode.com/problems/car-fleet/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Cars at different positions and speeds drive to the same destination and cannot pass each other; count how many groups arrive together.",
+    "patterns": [
+      "monotonic-stack",
+      "stack"
+    ]
+  },
+  {
+    "slug": "largest-rectangle-in-histogram",
+    "title": "Largest Rectangle in Histogram",
+    "url": "https://leetcode.com/problems/largest-rectangle-in-histogram/",
+    "difficulty": "hard",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Among all rectangles that fit under a bar chart of unit-width columns, find the one with the biggest area.",
+    "patterns": [
+      "monotonic-stack"
+    ]
+  },
+  {
+    "slug": "binary-search",
+    "title": "Binary Search",
+    "url": "https://leetcode.com/problems/binary-search/",
+    "difficulty": "easy",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Return the position of a target in an ascending array of distinct numbers, or -1, in logarithmic time.",
+    "patterns": [
+      "binary-search"
+    ]
+  },
+  {
+    "slug": "search-a-2d-matrix",
+    "title": "Search a 2D Matrix",
+    "url": "https://leetcode.com/problems/search-a-2d-matrix/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "A grid is sorted so that reading it row by row gives one ascending sequence; decide whether a value is present in logarithmic time.",
+    "patterns": [
+      "binary-search"
+    ]
+  },
+  {
+    "slug": "koko-eating-bananas",
+    "title": "Koko Eating Bananas",
+    "url": "https://leetcode.com/problems/koko-eating-bananas/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Find the slowest constant hourly eating rate that lets someone finish several piles of food within a deadline, one pile per hour at most.",
+    "patterns": [
+      "binary-search-on-answer"
+    ]
+  },
+  {
+    "slug": "find-minimum-in-rotated-sorted-array",
+    "title": "Find Minimum in Rotated Sorted Array",
+    "url": "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "A sorted array of distinct values was cyclically shifted by an unknown amount; locate its smallest element in logarithmic time.",
+    "patterns": [
+      "binary-search"
+    ]
+  },
+  {
+    "slug": "search-in-rotated-sorted-array",
+    "title": "Search in Rotated Sorted Array",
+    "url": "https://leetcode.com/problems/search-in-rotated-sorted-array/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Look up a target in an ascending array that has been rotated at an unknown pivot, returning its index or -1 in logarithmic time.",
+    "patterns": [
+      "binary-search"
+    ]
+  },
+  {
+    "slug": "time-based-key-value-store",
+    "title": "Time Based Key-Value Store",
+    "url": "https://leetcode.com/problems/time-based-key-value-store/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Design a map where each key keeps values stamped with increasing times, and lookups return the latest value at or before a queried time.",
+    "patterns": [
+      "binary-search",
+      "arrays-hashing"
+    ]
+  },
+  {
+    "slug": "median-of-two-sorted-arrays",
+    "title": "Median of Two Sorted Arrays",
+    "url": "https://leetcode.com/problems/median-of-two-sorted-arrays/",
+    "difficulty": "hard",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Compute the median of the combined contents of two sorted arrays in time logarithmic in their sizes, without merging them.",
+    "patterns": [
+      "binary-search"
+    ]
+  },
+  {
+    "slug": "reverse-linked-list",
+    "title": "Reverse Linked List",
+    "url": "https://leetcode.com/problems/reverse-linked-list/",
+    "difficulty": "easy",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Flip the direction of a singly linked list and return its new head.",
+    "patterns": [
+      "linked-list"
+    ]
+  },
+  {
+    "slug": "merge-two-sorted-lists",
+    "title": "Merge Two Sorted Lists",
+    "url": "https://leetcode.com/problems/merge-two-sorted-lists/",
+    "difficulty": "easy",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Splice two ascending linked lists into one ascending list by relinking their existing nodes.",
+    "patterns": [
+      "linked-list"
+    ]
+  },
+  {
+    "slug": "reorder-list",
+    "title": "Reorder List",
+    "url": "https://leetcode.com/problems/reorder-list/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Rearrange a linked list in place so nodes alternate between the front and the back: first, last, second, second-to-last, and so on.",
+    "patterns": [
+      "linked-list"
+    ]
+  },
+  {
+    "slug": "remove-nth-node-from-end-of-list",
+    "title": "Remove Nth Node From End of List",
+    "url": "https://leetcode.com/problems/remove-nth-node-from-end-of-list/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Delete the node a given distance from the tail of a singly linked list, ideally in a single pass.",
+    "patterns": [
+      "linked-list",
+      "two-pointers"
+    ]
+  },
+  {
+    "slug": "copy-list-with-random-pointer",
+    "title": "Copy List with Random Pointer",
+    "url": "https://leetcode.com/problems/copy-list-with-random-pointer/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Deep-clone a linked list whose nodes also carry an extra pointer to any node (or null), preserving that structure in the copy.",
+    "patterns": [
+      "linked-list",
+      "arrays-hashing"
+    ]
+  },
+  {
+    "slug": "add-two-numbers",
+    "title": "Add Two Numbers",
+    "url": "https://leetcode.com/problems/add-two-numbers/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Two non-negative integers are stored as linked lists of digits, least significant first; build the list representing their sum.",
+    "patterns": [
+      "linked-list",
+      "math-geometry"
+    ]
+  },
+  {
+    "slug": "linked-list-cycle",
+    "title": "Linked List Cycle",
+    "url": "https://leetcode.com/problems/linked-list-cycle/",
+    "difficulty": "easy",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Detect whether following next pointers from the head of a linked list ever loops back to an earlier node.",
+    "patterns": [
+      "linked-list"
+    ]
+  },
+  {
+    "slug": "find-the-duplicate-number",
+    "title": "Find the Duplicate Number",
+    "url": "https://leetcode.com/problems/find-the-duplicate-number/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "An array holds n+1 values drawn from 1..n, so one value repeats; find it without modifying the array and with constant extra space.",
+    "patterns": [
+      "linked-list",
+      "binary-search-on-answer"
+    ]
+  },
+  {
+    "slug": "lru-cache",
+    "title": "LRU Cache",
+    "url": "https://leetcode.com/problems/lru-cache/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Implement a fixed-capacity cache with constant-time get and put that evicts the least recently used entry when full.",
+    "patterns": [
+      "linked-list",
+      "arrays-hashing"
+    ]
+  },
+  {
+    "slug": "merge-k-sorted-lists",
+    "title": "Merge k Sorted Lists",
+    "url": "https://leetcode.com/problems/merge-k-sorted-lists/",
+    "difficulty": "hard",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Combine many ascending linked lists into a single ascending list efficiently.",
+    "patterns": [
+      "heap-top-k",
+      "linked-list"
+    ]
+  },
+  {
+    "slug": "reverse-nodes-in-k-group",
+    "title": "Reverse Nodes in k-Group",
+    "url": "https://leetcode.com/problems/reverse-nodes-in-k-group/",
+    "difficulty": "hard",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Reverse a linked list in consecutive blocks of a fixed size, leaving any short leftover block at the end untouched.",
+    "patterns": [
+      "linked-list"
+    ]
+  },
+  {
+    "slug": "invert-binary-tree",
+    "title": "Invert Binary Tree",
+    "url": "https://leetcode.com/problems/invert-binary-tree/",
+    "difficulty": "easy",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Mirror a binary tree by swapping the left and right children of every node.",
+    "patterns": [
+      "tree-dfs"
+    ]
+  },
+  {
+    "slug": "maximum-depth-of-binary-tree",
+    "title": "Maximum Depth of Binary Tree",
+    "url": "https://leetcode.com/problems/maximum-depth-of-binary-tree/",
+    "difficulty": "easy",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Count the nodes on the longest root-to-leaf path of a binary tree.",
+    "patterns": [
+      "tree-dfs",
+      "tree-bfs"
+    ]
+  },
+  {
+    "slug": "diameter-of-binary-tree",
+    "title": "Diameter of Binary Tree",
+    "url": "https://leetcode.com/problems/diameter-of-binary-tree/",
+    "difficulty": "easy",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Find the number of edges on the longest path between any two nodes of a binary tree; the path need not touch the root.",
+    "patterns": [
+      "tree-dfs"
+    ]
+  },
+  {
+    "slug": "balanced-binary-tree",
+    "title": "Balanced Binary Tree",
+    "url": "https://leetcode.com/problems/balanced-binary-tree/",
+    "difficulty": "easy",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Check that at every node of a binary tree, the heights of the two subtrees differ by at most one.",
+    "patterns": [
+      "tree-dfs"
+    ]
+  },
+  {
+    "slug": "same-tree",
+    "title": "Same Tree",
+    "url": "https://leetcode.com/problems/same-tree/",
+    "difficulty": "easy",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Decide whether two binary trees have identical shape and identical values at every corresponding node.",
+    "patterns": [
+      "tree-dfs"
+    ]
+  },
+  {
+    "slug": "subtree-of-another-tree",
+    "title": "Subtree of Another Tree",
+    "url": "https://leetcode.com/problems/subtree-of-another-tree/",
+    "difficulty": "easy",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Determine whether a smaller binary tree appears, node for node, as a complete subtree somewhere inside a larger one.",
+    "patterns": [
+      "tree-dfs"
+    ]
+  },
+  {
+    "slug": "lowest-common-ancestor-of-a-binary-search-tree",
+    "title": "Lowest Common Ancestor of a Binary Search Tree",
+    "url": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "In a binary search tree, find the deepest node that has both of two given nodes in its subtree, using the ordering to steer.",
+    "patterns": [
+      "bst"
+    ]
+  },
+  {
+    "slug": "binary-tree-level-order-traversal",
+    "title": "Binary Tree Level Order Traversal",
+    "url": "https://leetcode.com/problems/binary-tree-level-order-traversal/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Return a binary tree's values grouped by depth, each group listed left to right.",
+    "patterns": [
+      "tree-bfs"
+    ]
+  },
+  {
+    "slug": "binary-tree-right-side-view",
+    "title": "Binary Tree Right Side View",
+    "url": "https://leetcode.com/problems/binary-tree-right-side-view/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Report the node you would see at each depth when looking at a binary tree from its right side, top to bottom.",
+    "patterns": [
+      "tree-bfs",
+      "tree-dfs"
+    ]
+  },
+  {
+    "slug": "count-good-nodes-in-binary-tree",
+    "title": "Count Good Nodes in Binary Tree",
+    "url": "https://leetcode.com/problems/count-good-nodes-in-binary-tree/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Count nodes whose value is at least as large as every value on the path from the root down to them.",
+    "patterns": [
+      "tree-dfs"
+    ]
+  },
+  {
+    "slug": "validate-binary-search-tree",
+    "title": "Validate Binary Search Tree",
+    "url": "https://leetcode.com/problems/validate-binary-search-tree/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Verify that a binary tree obeys the strict search-tree ordering everywhere, not just between parents and their direct children.",
+    "patterns": [
+      "bst",
+      "tree-dfs"
+    ]
+  },
+  {
+    "slug": "kth-smallest-element-in-a-bst",
+    "title": "Kth Smallest Element in a BST",
+    "url": "https://leetcode.com/problems/kth-smallest-element-in-a-bst/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Return the value that would be k-th in ascending order among all keys of a binary search tree.",
+    "patterns": [
+      "bst",
+      "tree-dfs"
+    ]
+  },
+  {
+    "slug": "construct-binary-tree-from-preorder-and-inorder-traversal",
+    "title": "Construct Binary Tree from Preorder and Inorder Traversal",
+    "url": "https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Rebuild a binary tree with unique values from two traversal orders: root-first and left-root-right.",
+    "patterns": [
+      "tree-dfs",
+      "arrays-hashing"
+    ]
+  },
+  {
+    "slug": "binary-tree-maximum-path-sum",
+    "title": "Binary Tree Maximum Path Sum",
+    "url": "https://leetcode.com/problems/binary-tree-maximum-path-sum/",
+    "difficulty": "hard",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Find the largest total of node values along any connected path in a binary tree, where values may be negative and the path can start and end anywhere.",
+    "patterns": [
+      "tree-dfs"
+    ]
+  },
+  {
+    "slug": "serialize-and-deserialize-binary-tree",
+    "title": "Serialize and Deserialize Binary Tree",
+    "url": "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/",
+    "difficulty": "hard",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Design a reversible text encoding for binary trees: one function flattens a tree into a string and another rebuilds the identical tree.",
+    "patterns": [
+      "tree-dfs",
+      "tree-bfs"
+    ]
+  },
+  {
+    "slug": "implement-trie-prefix-tree",
+    "title": "Implement Trie (Prefix Tree)",
+    "url": "https://leetcode.com/problems/implement-trie-prefix-tree/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Build a prefix tree supporting word insertion, exact-word lookup, and a check for whether any stored word starts with a given prefix.",
+    "patterns": [
+      "trie"
+    ]
+  },
+  {
+    "slug": "design-add-and-search-words-data-structure",
+    "title": "Design Add and Search Words Data Structure",
+    "url": "https://leetcode.com/problems/design-add-and-search-words-data-structure/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Store words and answer queries in which a wildcard character can stand for any single letter.",
+    "patterns": [
+      "trie",
+      "backtracking"
+    ]
+  },
+  {
+    "slug": "word-search-ii",
+    "title": "Word Search II",
+    "url": "https://leetcode.com/problems/word-search-ii/",
+    "difficulty": "hard",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Given a letter grid and a dictionary, report every dictionary word that can be traced through adjacent cells without reusing a cell.",
+    "patterns": [
+      "trie",
+      "backtracking"
+    ]
+  },
+  {
+    "slug": "kth-largest-element-in-a-stream",
+    "title": "Kth Largest Element in a Stream",
+    "url": "https://leetcode.com/problems/kth-largest-element-in-a-stream/",
+    "difficulty": "easy",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Maintain a running structure that, after each new number arrives, reports the k-th largest value seen so far.",
+    "patterns": [
+      "heap-top-k"
+    ]
+  },
+  {
+    "slug": "last-stone-weight",
+    "title": "Last Stone Weight",
+    "url": "https://leetcode.com/problems/last-stone-weight/",
+    "difficulty": "easy",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Repeatedly smash the two heaviest stones together, keeping only their weight difference, and report what remains at the end.",
+    "patterns": [
+      "heap-top-k"
+    ]
+  },
+  {
+    "slug": "k-closest-points-to-origin",
+    "title": "K Closest Points to Origin",
+    "url": "https://leetcode.com/problems/k-closest-points-to-origin/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "From a set of 2D points, select the k nearest to the origin by Euclidean distance.",
+    "patterns": [
+      "heap-top-k"
+    ]
+  },
+  {
+    "slug": "kth-largest-element-in-an-array",
+    "title": "Kth Largest Element in an Array",
+    "url": "https://leetcode.com/problems/kth-largest-element-in-an-array/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Return the value that would sit in position k when an unsorted array is ordered from largest to smallest, preferably without a full sort.",
+    "patterns": [
+      "heap-top-k"
+    ]
+  },
+  {
+    "slug": "task-scheduler",
+    "title": "Task Scheduler",
+    "url": "https://leetcode.com/problems/task-scheduler/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Tasks of several types must be run with a mandatory cooldown between repeats of the same type; find the fewest time slots needed, counting idle slots.",
+    "patterns": [
+      "heap-top-k",
+      "greedy"
+    ]
+  },
+  {
+    "slug": "design-twitter",
+    "title": "Design Twitter",
+    "url": "https://leetcode.com/problems/design-twitter/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Model a tiny social feed: users post, follow and unfollow, and can fetch the most recent posts from themselves and everyone they follow.",
+    "patterns": [
+      "heap-top-k",
+      "arrays-hashing"
+    ]
+  },
+  {
+    "slug": "find-median-from-data-stream",
+    "title": "Find Median from Data Stream",
+    "url": "https://leetcode.com/problems/find-median-from-data-stream/",
+    "difficulty": "hard",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Support adding numbers one at a time and querying the median of everything added so far, both efficiently.",
+    "patterns": [
+      "heap-top-k"
+    ]
+  },
+  {
+    "slug": "subsets",
+    "title": "Subsets",
+    "url": "https://leetcode.com/problems/subsets/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Generate the full power set of a collection of distinct integers.",
+    "patterns": [
+      "backtracking"
+    ]
+  },
+  {
+    "slug": "combination-sum",
+    "title": "Combination Sum",
+    "url": "https://leetcode.com/problems/combination-sum/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Find every multiset of candidate numbers, each usable any number of times, whose total equals a target.",
+    "patterns": [
+      "backtracking"
+    ]
+  },
+  {
+    "slug": "permutations",
+    "title": "Permutations",
+    "url": "https://leetcode.com/problems/permutations/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "List every possible ordering of a collection of distinct integers.",
+    "patterns": [
+      "backtracking"
+    ]
+  },
+  {
+    "slug": "subsets-ii",
+    "title": "Subsets II",
+    "url": "https://leetcode.com/problems/subsets-ii/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Enumerate all subsets of a collection that may contain repeated values, without emitting the same subset twice.",
+    "patterns": [
+      "backtracking"
+    ]
+  },
+  {
+    "slug": "combination-sum-ii",
+    "title": "Combination Sum II",
+    "url": "https://leetcode.com/problems/combination-sum-ii/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Choose groups of candidates that hit a target total, using each candidate at most once and avoiding duplicate groups despite repeated values.",
+    "patterns": [
+      "backtracking"
+    ]
+  },
+  {
+    "slug": "word-search",
+    "title": "Word Search",
+    "url": "https://leetcode.com/problems/word-search/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Decide whether a word can be spelled by walking between horizontally or vertically adjacent cells of a letter grid, never revisiting a cell.",
+    "patterns": [
+      "backtracking",
+      "graph-traversal"
+    ]
+  },
+  {
+    "slug": "palindrome-partitioning",
+    "title": "Palindrome Partitioning",
+    "url": "https://leetcode.com/problems/palindrome-partitioning/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Return every way to cut a string into pieces such that each piece reads the same forwards and backwards.",
+    "patterns": [
+      "backtracking"
+    ]
+  },
+  {
+    "slug": "letter-combinations-of-a-phone-number",
+    "title": "Letter Combinations of a Phone Number",
+    "url": "https://leetcode.com/problems/letter-combinations-of-a-phone-number/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Using the letters printed on old phone keypad digits, list every string a given digit sequence could spell.",
+    "patterns": [
+      "backtracking"
+    ]
+  },
+  {
+    "slug": "n-queens",
+    "title": "N-Queens",
+    "url": "https://leetcode.com/problems/n-queens/",
+    "difficulty": "hard",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Place n chess queens on an n-by-n board so that none attacks another, and output every such arrangement.",
+    "patterns": [
+      "backtracking"
+    ]
+  },
+  {
+    "slug": "number-of-islands",
+    "title": "Number of Islands",
+    "url": "https://leetcode.com/problems/number-of-islands/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Count the separate groups of land cells in a grid, where land connects only through up, down, left and right neighbors.",
+    "patterns": [
+      "graph-traversal",
+      "union-find"
+    ]
+  },
+  {
+    "slug": "max-area-of-island",
+    "title": "Max Area of Island",
+    "url": "https://leetcode.com/problems/max-area-of-island/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "In a binary grid, find the size of the biggest four-directionally connected region of ones.",
+    "patterns": [
+      "graph-traversal"
+    ]
+  },
+  {
+    "slug": "clone-graph",
+    "title": "Clone Graph",
+    "url": "https://leetcode.com/problems/clone-graph/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Produce a deep copy of a connected undirected graph given a reference to one of its nodes.",
+    "patterns": [
+      "graph-traversal",
+      "arrays-hashing"
+    ]
+  },
+  {
+    "slug": "walls-and-gates",
+    "title": "Walls and Gates",
+    "url": "https://leetcode.com/problems/walls-and-gates/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Fill each empty room in a grid with its step distance to the closest gate, leaving walls alone and unreachable rooms unchanged.",
+    "patterns": [
+      "graph-traversal"
+    ]
+  },
+  {
+    "slug": "rotting-oranges",
+    "title": "Rotting Oranges",
+    "url": "https://leetcode.com/problems/rotting-oranges/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Rot spreads each minute from bad fruit to adjacent fresh fruit in a grid; compute how long until none is fresh, or -1 if some never rot.",
+    "patterns": [
+      "graph-traversal"
+    ]
+  },
+  {
+    "slug": "pacific-atlantic-water-flow",
+    "title": "Pacific Atlantic Water Flow",
+    "url": "https://leetcode.com/problems/pacific-atlantic-water-flow/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "On a height map bordered by two oceans on opposite sides, find the cells from which water can flow downhill or level to both oceans.",
+    "patterns": [
+      "graph-traversal"
+    ]
+  },
+  {
+    "slug": "surrounded-regions",
+    "title": "Surrounded Regions",
+    "url": "https://leetcode.com/problems/surrounded-regions/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Capture every region of 'O' cells in a board that is fully enclosed by 'X', leaving regions touching the border untouched.",
+    "patterns": [
+      "graph-traversal",
+      "union-find"
+    ]
+  },
+  {
+    "slug": "course-schedule",
+    "title": "Course Schedule",
+    "url": "https://leetcode.com/problems/course-schedule/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Given prerequisite pairs between courses, decide whether it is possible to finish them all, i.e. whether the dependency graph is acyclic.",
+    "patterns": [
+      "topological-sort",
+      "graph-traversal"
+    ]
+  },
+  {
+    "slug": "course-schedule-ii",
+    "title": "Course Schedule II",
+    "url": "https://leetcode.com/problems/course-schedule-ii/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Produce any valid order to take courses that respects every prerequisite, or an empty list when a cycle makes it impossible.",
+    "patterns": [
+      "topological-sort"
+    ]
+  },
+  {
+    "slug": "graph-valid-tree",
+    "title": "Graph Valid Tree",
+    "url": "https://leetcode.com/problems/graph-valid-tree/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Given a node count and undirected edges, decide whether they form a single connected structure with no cycles.",
+    "patterns": [
+      "union-find",
+      "graph-traversal"
+    ]
+  },
+  {
+    "slug": "number-of-connected-components-in-an-undirected-graph",
+    "title": "Number of Connected Components in an Undirected Graph",
+    "url": "https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Count how many disconnected pieces an undirected graph splits into, given its node count and edge list.",
+    "patterns": [
+      "union-find",
+      "graph-traversal"
+    ]
+  },
+  {
+    "slug": "redundant-connection",
+    "title": "Redundant Connection",
+    "url": "https://leetcode.com/problems/redundant-connection/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "A tree had one extra edge added, creating a cycle; identify the edge (the last such one in input order) whose removal restores a tree.",
+    "patterns": [
+      "union-find"
+    ]
+  },
+  {
+    "slug": "word-ladder",
+    "title": "Word Ladder",
+    "url": "https://leetcode.com/problems/word-ladder/",
+    "difficulty": "hard",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Find the length of the shortest chain from a start word to an end word, changing one letter per step and passing only through dictionary words.",
+    "patterns": [
+      "graph-traversal"
+    ]
+  },
+  {
+    "slug": "reconstruct-itinerary",
+    "title": "Reconstruct Itinerary",
+    "url": "https://leetcode.com/problems/reconstruct-itinerary/",
+    "difficulty": "hard",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Use every flight ticket exactly once to rebuild a trip starting from a fixed airport, choosing the lexicographically smallest route when several work.",
+    "patterns": [
+      "graph-traversal"
+    ]
+  },
+  {
+    "slug": "min-cost-to-connect-all-points",
+    "title": "Min Cost to Connect All Points",
+    "url": "https://leetcode.com/problems/min-cost-to-connect-all-points/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Link a set of 2D points into one network with minimum total Manhattan-distance wiring, i.e. build a minimum spanning tree.",
+    "patterns": [
+      "dijkstra",
+      "union-find"
+    ]
+  },
+  {
+    "slug": "network-delay-time",
+    "title": "Network Delay Time",
+    "url": "https://leetcode.com/problems/network-delay-time/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "A signal leaves one node of a weighted directed network; compute when the last node receives it, or -1 if some node is unreachable.",
+    "patterns": [
+      "dijkstra"
+    ]
+  },
+  {
+    "slug": "swim-in-rising-water",
+    "title": "Swim in Rising Water",
+    "url": "https://leetcode.com/problems/swim-in-rising-water/",
+    "difficulty": "hard",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "In a grid of elevations under rising water, find the earliest time a path exists from the top-left to the bottom-right corner.",
+    "patterns": [
+      "dijkstra",
+      "binary-search-on-answer"
+    ]
+  },
+  {
+    "slug": "alien-dictionary",
+    "title": "Alien Dictionary",
+    "url": "https://leetcode.com/problems/alien-dictionary/",
+    "difficulty": "hard",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Infer a valid letter ordering for an unknown alphabet from a list of words already sorted in that alphabet, or report that none is consistent.",
+    "patterns": [
+      "topological-sort"
+    ]
+  },
+  {
+    "slug": "cheapest-flights-within-k-stops",
+    "title": "Cheapest Flights Within K Stops",
+    "url": "https://leetcode.com/problems/cheapest-flights-within-k-stops/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Find the lowest fare between two cities in a priced flight network when the route may include only a limited number of layovers.",
+    "patterns": [
+      "dijkstra",
+      "dp-2d"
+    ]
+  },
+  {
+    "slug": "climbing-stairs",
+    "title": "Climbing Stairs",
+    "url": "https://leetcode.com/problems/climbing-stairs/",
+    "difficulty": "easy",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Count the distinct ways to reach the top of a staircase when each move climbs either one or two steps.",
+    "patterns": [
+      "dp-1d"
+    ]
+  },
+  {
+    "slug": "min-cost-climbing-stairs",
+    "title": "Min Cost Climbing Stairs",
+    "url": "https://leetcode.com/problems/min-cost-climbing-stairs/",
+    "difficulty": "easy",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Each stair has a fee paid when you step on it and you may advance one or two stairs at a time; minimize the total fee to get past the top.",
+    "patterns": [
+      "dp-1d"
+    ]
+  },
+  {
+    "slug": "house-robber",
+    "title": "House Robber",
+    "url": "https://leetcode.com/problems/house-robber/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Pick a subset of values from a row with no two neighbors chosen, maximizing the sum.",
+    "patterns": [
+      "dp-1d"
+    ]
+  },
+  {
+    "slug": "house-robber-ii",
+    "title": "House Robber II",
+    "url": "https://leetcode.com/problems/house-robber-ii/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Same no-two-adjacent selection as the classic robber puzzle, but the houses form a circle so the first and last are also neighbors.",
+    "patterns": [
+      "dp-1d"
+    ]
+  },
+  {
+    "slug": "longest-palindromic-substring",
+    "title": "Longest Palindromic Substring",
+    "url": "https://leetcode.com/problems/longest-palindromic-substring/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Return the longest contiguous piece of a string that is a palindrome.",
+    "patterns": [
+      "dp-2d",
+      "two-pointers"
+    ]
+  },
+  {
+    "slug": "palindromic-substrings",
+    "title": "Palindromic Substrings",
+    "url": "https://leetcode.com/problems/palindromic-substrings/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Count how many contiguous substrings of a string are palindromes, counting identical substrings at different positions separately.",
+    "patterns": [
+      "dp-2d",
+      "two-pointers"
+    ]
+  },
+  {
+    "slug": "decode-ways",
+    "title": "Decode Ways",
+    "url": "https://leetcode.com/problems/decode-ways/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Digits encode letters with A=1 through Z=26; count the number of ways a digit string can be split back into letters.",
+    "patterns": [
+      "dp-1d"
+    ]
+  },
+  {
+    "slug": "coin-change",
+    "title": "Coin Change",
+    "url": "https://leetcode.com/problems/coin-change/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "With unlimited coins of several denominations, find the fewest coins that make an exact amount, or -1 if impossible.",
+    "patterns": [
+      "dp-knapsack-subsequence"
+    ]
+  },
+  {
+    "slug": "maximum-product-subarray",
+    "title": "Maximum Product Subarray",
+    "url": "https://leetcode.com/problems/maximum-product-subarray/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Find the contiguous slice of an integer array with the largest product; negative numbers and zeros make this trickier than the sum version.",
+    "patterns": [
+      "dp-1d"
+    ]
+  },
+  {
+    "slug": "word-break",
+    "title": "Word Break",
+    "url": "https://leetcode.com/problems/word-break/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Decide whether a string can be cut into a sequence of pieces that all belong to a given word list, reusing words freely.",
+    "patterns": [
+      "dp-knapsack-subsequence"
+    ]
+  },
+  {
+    "slug": "longest-increasing-subsequence",
+    "title": "Longest Increasing Subsequence",
+    "url": "https://leetcode.com/problems/longest-increasing-subsequence/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Find the length of the longest strictly rising sequence obtainable by deleting elements from an array while keeping order.",
+    "patterns": [
+      "dp-knapsack-subsequence",
+      "binary-search"
+    ]
+  },
+  {
+    "slug": "partition-equal-subset-sum",
+    "title": "Partition Equal Subset Sum",
+    "url": "https://leetcode.com/problems/partition-equal-subset-sum/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Decide whether a multiset of positive integers can be divided into two groups with equal totals.",
+    "patterns": [
+      "dp-knapsack-subsequence"
+    ]
+  },
+  {
+    "slug": "unique-paths",
+    "title": "Unique Paths",
+    "url": "https://leetcode.com/problems/unique-paths/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Count the routes from the top-left to the bottom-right of a grid when you may only step right or down.",
+    "patterns": [
+      "dp-2d"
+    ]
+  },
+  {
+    "slug": "longest-common-subsequence",
+    "title": "Longest Common Subsequence",
+    "url": "https://leetcode.com/problems/longest-common-subsequence/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Find the length of the longest sequence of characters that appears, in order but not necessarily contiguously, in both of two strings.",
+    "patterns": [
+      "dp-knapsack-subsequence",
+      "dp-2d"
+    ]
+  },
+  {
+    "slug": "best-time-to-buy-and-sell-stock-with-cooldown",
+    "title": "Best Time to Buy and Sell Stock with Cooldown",
+    "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Maximize trading profit over a price series with unlimited buy/sell rounds, where you must sit out one day after every sale.",
+    "patterns": [
+      "dp-1d",
+      "dp-2d"
+    ]
+  },
+  {
+    "slug": "coin-change-ii",
+    "title": "Coin Change II",
+    "url": "https://leetcode.com/problems/coin-change-ii/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Count the distinct combinations (order irrelevant) of unlimited coins from several denominations that total an exact amount.",
+    "patterns": [
+      "dp-knapsack-subsequence"
+    ]
+  },
+  {
+    "slug": "target-sum",
+    "title": "Target Sum",
+    "url": "https://leetcode.com/problems/target-sum/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Attach a plus or minus sign to every number in a list and count how many sign assignments make the expression equal a goal.",
+    "patterns": [
+      "dp-knapsack-subsequence"
+    ]
+  },
+  {
+    "slug": "interleaving-string",
+    "title": "Interleaving String",
+    "url": "https://leetcode.com/problems/interleaving-string/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Check whether a third string can be formed by merging two other strings while preserving the internal character order of each.",
+    "patterns": [
+      "dp-2d"
+    ]
+  },
+  {
+    "slug": "longest-increasing-path-in-a-matrix",
+    "title": "Longest Increasing Path in a Matrix",
+    "url": "https://leetcode.com/problems/longest-increasing-path-in-a-matrix/",
+    "difficulty": "hard",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "In a grid of integers, find the length of the longest path that moves between orthogonal neighbors with strictly increasing values.",
+    "patterns": [
+      "dp-2d",
+      "graph-traversal"
+    ]
+  },
+  {
+    "slug": "distinct-subsequences",
+    "title": "Distinct Subsequences",
+    "url": "https://leetcode.com/problems/distinct-subsequences/",
+    "difficulty": "hard",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Count how many different ways characters can be deleted from one string so that what remains equals a second string.",
+    "patterns": [
+      "dp-knapsack-subsequence"
+    ]
+  },
+  {
+    "slug": "edit-distance",
+    "title": "Edit Distance",
+    "url": "https://leetcode.com/problems/edit-distance/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Compute the minimum number of single-character insertions, deletions, and substitutions needed to turn one word into another.",
+    "patterns": [
+      "dp-knapsack-subsequence"
+    ]
+  },
+  {
+    "slug": "burst-balloons",
+    "title": "Burst Balloons",
+    "url": "https://leetcode.com/problems/burst-balloons/",
+    "difficulty": "hard",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Popping a balloon earns the product of its value and its current neighbors' values; choose a popping order that maximizes total earnings.",
+    "patterns": [
+      "dp-2d"
+    ]
+  },
+  {
+    "slug": "regular-expression-matching",
+    "title": "Regular Expression Matching",
+    "url": "https://leetcode.com/problems/regular-expression-matching/",
+    "difficulty": "hard",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Implement full-string matching for a tiny pattern language with a single-character wildcard and a zero-or-more repetition operator.",
+    "patterns": [
+      "dp-knapsack-subsequence",
+      "dp-2d"
+    ]
+  },
+  {
+    "slug": "maximum-subarray",
+    "title": "Maximum Subarray",
+    "url": "https://leetcode.com/problems/maximum-subarray/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Find the largest possible sum of a non-empty contiguous block within an integer array.",
+    "patterns": [
+      "greedy",
+      "dp-1d"
+    ]
+  },
+  {
+    "slug": "jump-game",
+    "title": "Jump Game",
+    "url": "https://leetcode.com/problems/jump-game/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Each array entry gives the maximum distance you can leap forward from it; decide whether the last index is reachable from the first.",
+    "patterns": [
+      "greedy"
+    ]
+  },
+  {
+    "slug": "jump-game-ii",
+    "title": "Jump Game II",
+    "url": "https://leetcode.com/problems/jump-game-ii/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "With entries giving the farthest leap from each position, find the fewest jumps needed to reach the end, which is guaranteed reachable.",
+    "patterns": [
+      "greedy"
+    ]
+  },
+  {
+    "slug": "gas-station",
+    "title": "Gas Station",
+    "url": "https://leetcode.com/problems/gas-station/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Stations on a loop each offer fuel and charge a travel cost to the next; find the unique start from which a full lap is possible, or -1.",
+    "patterns": [
+      "greedy"
+    ]
+  },
+  {
+    "slug": "hand-of-straights",
+    "title": "Hand of Straights",
+    "url": "https://leetcode.com/problems/hand-of-straights/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Decide whether a hand of numbered cards can be split entirely into groups of a fixed size, each made of consecutive values.",
+    "patterns": [
+      "greedy",
+      "arrays-hashing"
+    ]
+  },
+  {
+    "slug": "merge-triplets-to-form-target-triplet",
+    "title": "Merge Triplets to Form Target Triplet",
+    "url": "https://leetcode.com/problems/merge-triplets-to-form-target-triplet/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Merging two triples keeps the component-wise maximum; decide whether some sequence of merges can produce an exact target triple.",
+    "patterns": [
+      "greedy"
+    ]
+  },
+  {
+    "slug": "partition-labels",
+    "title": "Partition Labels",
+    "url": "https://leetcode.com/problems/partition-labels/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Cut a string into as many pieces as possible so that every letter is confined to a single piece, returning the piece lengths.",
+    "patterns": [
+      "greedy",
+      "intervals"
+    ]
+  },
+  {
+    "slug": "valid-parenthesis-string",
+    "title": "Valid Parenthesis String",
+    "url": "https://leetcode.com/problems/valid-parenthesis-string/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Decide whether a bracket string can be balanced when each star may act as an open bracket, a close bracket, or nothing.",
+    "patterns": [
+      "greedy",
+      "stack"
+    ]
+  },
+  {
+    "slug": "insert-interval",
+    "title": "Insert Interval",
+    "url": "https://leetcode.com/problems/insert-interval/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Add a new range into a sorted list of disjoint ranges, merging any overlaps so the result stays sorted and disjoint.",
+    "patterns": [
+      "intervals"
+    ]
+  },
+  {
+    "slug": "merge-intervals",
+    "title": "Merge Intervals",
+    "url": "https://leetcode.com/problems/merge-intervals/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Collapse a collection of possibly overlapping ranges into the minimal set of non-overlapping ones covering the same points.",
+    "patterns": [
+      "intervals"
+    ]
+  },
+  {
+    "slug": "non-overlapping-intervals",
+    "title": "Non-overlapping Intervals",
+    "url": "https://leetcode.com/problems/non-overlapping-intervals/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Find the smallest number of ranges to discard so the remaining ones never overlap.",
+    "patterns": [
+      "intervals",
+      "greedy"
+    ]
+  },
+  {
+    "slug": "meeting-rooms",
+    "title": "Meeting Rooms",
+    "url": "https://leetcode.com/problems/meeting-rooms/",
+    "difficulty": "easy",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Given meeting time ranges, decide whether one person could attend every meeting without any conflict.",
+    "patterns": [
+      "intervals"
+    ]
+  },
+  {
+    "slug": "meeting-rooms-ii",
+    "title": "Meeting Rooms II",
+    "url": "https://leetcode.com/problems/meeting-rooms-ii/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Determine the minimum number of rooms required to host a set of meetings whose time ranges may overlap.",
+    "patterns": [
+      "intervals",
+      "heap-top-k"
+    ]
+  },
+  {
+    "slug": "minimum-interval-to-include-each-query",
+    "title": "Minimum Interval to Include Each Query",
+    "url": "https://leetcode.com/problems/minimum-interval-to-include-each-query/",
+    "difficulty": "hard",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "For each query point, report the length of the shortest range that contains it, or -1 if no range covers it.",
+    "patterns": [
+      "intervals",
+      "heap-top-k"
+    ]
+  },
+  {
+    "slug": "rotate-image",
+    "title": "Rotate Image",
+    "url": "https://leetcode.com/problems/rotate-image/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Turn a square matrix a quarter-turn clockwise in place, without allocating a second matrix.",
+    "patterns": [
+      "math-geometry"
+    ]
+  },
+  {
+    "slug": "spiral-matrix",
+    "title": "Spiral Matrix",
+    "url": "https://leetcode.com/problems/spiral-matrix/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Read out all elements of a rectangular matrix by circling inward clockwise from the top-left corner.",
+    "patterns": [
+      "math-geometry"
+    ]
+  },
+  {
+    "slug": "set-matrix-zeroes",
+    "title": "Set Matrix Zeroes",
+    "url": "https://leetcode.com/problems/set-matrix-zeroes/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Wherever a matrix contains a zero, blank out that entire row and column, ideally in place with constant extra memory.",
+    "patterns": [
+      "math-geometry"
+    ]
+  },
+  {
+    "slug": "happy-number",
+    "title": "Happy Number",
+    "url": "https://leetcode.com/problems/happy-number/",
+    "difficulty": "easy",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Repeatedly replace a number by the sum of the squares of its digits; decide whether this process reaches one or cycles forever.",
+    "patterns": [
+      "math-geometry",
+      "linked-list"
+    ]
+  },
+  {
+    "slug": "plus-one",
+    "title": "Plus One",
+    "url": "https://leetcode.com/problems/plus-one/",
+    "difficulty": "easy",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "A non-negative integer is given as an array of decimal digits; return the digit array for that number incremented by one.",
+    "patterns": [
+      "math-geometry"
+    ]
+  },
+  {
+    "slug": "powx-n",
+    "title": "Pow(x, n)",
+    "url": "https://leetcode.com/problems/powx-n/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Raise a floating-point base to an integer power, possibly negative, in logarithmic time via repeated squaring.",
+    "patterns": [
+      "math-geometry"
+    ]
+  },
+  {
+    "slug": "multiply-strings",
+    "title": "Multiply Strings",
+    "url": "https://leetcode.com/problems/multiply-strings/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Multiply two non-negative integers given as decimal strings and return the product as a string, without converting to built-in big numbers.",
+    "patterns": [
+      "math-geometry"
+    ]
+  },
+  {
+    "slug": "detect-squares",
+    "title": "Detect Squares",
+    "url": "https://leetcode.com/problems/detect-squares/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Design a structure that records 2D points (duplicates allowed) and counts how many axis-aligned squares a query point would complete.",
+    "patterns": [
+      "math-geometry",
+      "arrays-hashing"
+    ]
+  },
+  {
+    "slug": "single-number",
+    "title": "Single Number",
+    "url": "https://leetcode.com/problems/single-number/",
+    "difficulty": "easy",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Every value in an array occurs twice except one; find the loner in linear time and constant space.",
+    "patterns": [
+      "bit-manipulation"
+    ]
+  },
+  {
+    "slug": "number-of-1-bits",
+    "title": "Number of 1 Bits",
+    "url": "https://leetcode.com/problems/number-of-1-bits/",
+    "difficulty": "easy",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Count the set bits in the binary representation of an unsigned integer.",
+    "patterns": [
+      "bit-manipulation"
+    ]
+  },
+  {
+    "slug": "counting-bits",
+    "title": "Counting Bits",
+    "url": "https://leetcode.com/problems/counting-bits/",
+    "difficulty": "easy",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "For every integer from zero up to n, report how many ones appear in its binary form, ideally reusing earlier results.",
+    "patterns": [
+      "bit-manipulation",
+      "dp-1d"
+    ]
+  },
+  {
+    "slug": "reverse-bits",
+    "title": "Reverse Bits",
+    "url": "https://leetcode.com/problems/reverse-bits/",
+    "difficulty": "easy",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Mirror the bit order of a 32-bit unsigned integer so the lowest bit becomes the highest.",
+    "patterns": [
+      "bit-manipulation"
+    ]
+  },
+  {
+    "slug": "missing-number",
+    "title": "Missing Number",
+    "url": "https://leetcode.com/problems/missing-number/",
+    "difficulty": "easy",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "An array contains all but one value from the range 0..n, each once; identify the absent value using constant extra space.",
+    "patterns": [
+      "bit-manipulation",
+      "math-geometry"
+    ]
+  },
+  {
+    "slug": "sum-of-two-integers",
+    "title": "Sum of Two Integers",
+    "url": "https://leetcode.com/problems/sum-of-two-integers/",
+    "difficulty": "medium",
+    "lists": [
+      "blind75",
+      "neetcode150"
+    ],
+    "summary": "Add two integers without using the plus or minus operators, relying on bitwise operations for the sum and carry.",
+    "patterns": [
+      "bit-manipulation"
+    ]
+  },
+  {
+    "slug": "reverse-integer",
+    "title": "Reverse Integer",
+    "url": "https://leetcode.com/problems/reverse-integer/",
+    "difficulty": "medium",
+    "lists": [
+      "neetcode150"
+    ],
+    "summary": "Reverse the decimal digits of a signed 32-bit integer, returning zero if the result would fall outside the 32-bit range.",
+    "patterns": [
+      "math-geometry"
+    ]
   }
 ]

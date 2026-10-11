@@ -1,17 +1,38 @@
 [
   {
-    "key": "syntax-cpp-sort-descending",
-    "deck": "syntax",
-    "language": "cpp",
-    "front": "C++: sort a vector<int> v in descending order (one line).",
-    "back": "sort(v.begin(), v.end(), greater<int>());\n// or: sort(v.rbegin(), v.rend());"
+    "key": "trigger-seen-before-lookup",
+    "deck": "trigger",
+    "front": "For each element you must instantly know whether a matching value (complement, duplicate) appeared earlier.",
+    "back": "Arrays & Hashing: a hash set/map turns the 'have I seen X?' question into an O(1) average lookup, giving one O(n) pass.",
+    "pattern": "arrays-hashing"
   },
   {
-    "key": "syntax-python-max-heap",
-    "deck": "syntax",
-    "language": "python",
-    "front": "Python: heapq is a min-heap. How do you use it as a max-heap of ints?",
-    "back": "Push negated values and negate again on pop:\nheapq.heappush(h, -x)\nlargest = -heapq.heappop(h)"
+    "key": "trigger-group-by-signature",
+    "deck": "trigger",
+    "front": "Items must be bucketed by a shared canonical form, e.g. words that are rearrangements of each other.",
+    "back": "Arrays & Hashing: compute a canonical key (sorted string or char counts) and group in a hash map keyed by it.",
+    "pattern": "arrays-hashing"
+  },
+  {
+    "key": "trigger-many-range-queries",
+    "deck": "trigger",
+    "front": "Many queries ask for the sum of an arbitrary subarray [l, r] of a static array.",
+    "back": "Prefix Sums: precompute P[i] = sum of the first i items once, then each query is P[r+1] - P[l] in O(1).",
+    "pattern": "prefix-sums"
+  },
+  {
+    "key": "trigger-range-updates-final-read",
+    "deck": "trigger",
+    "front": "Many range increments, then one final read of every value.",
+    "back": "Difference Array: add at the range start and subtract just after its end, then one prefix-sum pass materializes all values in O(n + q).",
+    "pattern": "prefix-sums"
+  },
+  {
+    "key": "trigger-subarray-sum-equals-k-negatives",
+    "deck": "trigger",
+    "front": "Count subarrays whose sum equals a target, and values can be negative (so a window cannot shrink reliably).",
+    "back": "Prefix Sums + hash map: a subarray sums to k exactly when two prefix sums differ by k, so count earlier prefixes equal to current - k.",
+    "pattern": "prefix-sums"
   },
   {
     "key": "trigger-sorted-pair-sum",
@@ -19,5 +40,1732 @@
     "front": "You need a pair with a given sum and the array is sorted. Which pattern, and why does it work?",
     "back": "Two pointers from both ends: sum too small -> move left forward, too big -> move right back. Sortedness means each move rules out a whole row of candidate pairs.",
     "pattern": "two-pointers"
+  },
+  {
+    "key": "trigger-in-place-compaction",
+    "deck": "trigger",
+    "front": "Rearrange an array in place (drop duplicates, push zeros to the end) using O(1) extra space.",
+    "back": "Two Pointers (read/write): a fast reader scans every element while a slow writer marks where the next kept element goes.",
+    "pattern": "two-pointers"
+  },
+  {
+    "key": "trigger-palindrome-check-ends",
+    "deck": "trigger",
+    "front": "Decide whether a sequence reads the same from both ends, possibly skipping non-alphanumeric characters.",
+    "back": "Two Pointers: compare from both ends and move inward; each step settles one mirrored pair in O(1) space.",
+    "pattern": "two-pointers"
+  },
+  {
+    "key": "trigger-exactly-k-consecutive",
+    "deck": "trigger",
+    "front": "Best (max/min/average) over every block of exactly k consecutive elements.",
+    "back": "Fixed Sliding Window: slide a length-k window, adding the entering element and removing the leaving one, so each step is O(1).",
+    "pattern": "sliding-window-fixed"
+  },
+  {
+    "key": "trigger-anagram-occurrence-in-text",
+    "deck": "trigger",
+    "front": "Find every position where some permutation of a short pattern appears inside a longer string.",
+    "back": "Fixed Sliding Window: the window length equals the pattern length; maintain character counts incrementally and compare as it slides.",
+    "pattern": "sliding-window-fixed"
+  },
+  {
+    "key": "trigger-longest-valid-substring",
+    "deck": "trigger",
+    "front": "Longest contiguous stretch that satisfies a constraint like 'no repeated characters' or 'at most k distinct'.",
+    "back": "Variable Sliding Window: extend the right edge, shrink the left edge while the window is invalid; each index enters and leaves once.",
+    "pattern": "sliding-window"
+  },
+  {
+    "key": "trigger-shortest-subarray-reaching-target",
+    "deck": "trigger",
+    "front": "Shortest contiguous subarray of positive numbers whose sum is at least a target.",
+    "back": "Variable Sliding Window: with positive values the window sum is monotone, so shrink from the left while it still meets the target and record the length.",
+    "pattern": "sliding-window"
+  },
+  {
+    "key": "trigger-matching-brackets",
+    "deck": "trigger",
+    "front": "Validate that opening and closing symbols are properly nested and matched.",
+    "back": "Stack: the most recent unmatched opener must close first (LIFO), so push openers and pop on each closer.",
+    "pattern": "stack"
+  },
+  {
+    "key": "trigger-evaluate-nested-expression",
+    "deck": "trigger",
+    "front": "Evaluate or simplify an expression or path where each new token acts on the most recent pending operand or directory.",
+    "back": "Stack: keep pending operands/context on a stack; operators or '..' pop the most recent item.",
+    "pattern": "stack"
+  },
+  {
+    "key": "trigger-next-greater-element",
+    "deck": "trigger",
+    "front": "For each element, find the nearest element to its right (or left) that is larger or smaller.",
+    "back": "Monotonic Stack: keep unresolved indices in monotone order; a new element pops and resolves every element it beats, O(n) total.",
+    "pattern": "monotonic-stack"
+  },
+  {
+    "key": "trigger-largest-rectangle-bars",
+    "deck": "trigger",
+    "front": "For each bar you need how far it can extend left and right before hitting a shorter bar.",
+    "back": "Monotonic Stack: an increasing stack yields the previous and next smaller boundary of each bar as it is popped.",
+    "pattern": "monotonic-stack"
+  },
+  {
+    "key": "trigger-sorted-find-target",
+    "deck": "trigger",
+    "front": "The input is sorted (or a rotated sorted array) and you must locate a value or insertion point faster than O(n).",
+    "back": "Binary Search: compare against the middle and discard the half that cannot contain the answer, O(log n).",
+    "pattern": "binary-search"
+  },
+  {
+    "key": "trigger-first-index-predicate",
+    "deck": "trigger",
+    "front": "Find the first position in an array where a yes/no condition flips from false to true.",
+    "back": "Binary Search (lower bound): the predicate is monotone over indices, so halve the range while keeping the first true candidate.",
+    "pattern": "binary-search"
+  },
+  {
+    "key": "trigger-minimize-max-feasibility",
+    "deck": "trigger",
+    "front": "Minimize the largest load/speed/capacity such that a task finishes within a limit, and checking one candidate value is easy.",
+    "back": "Binary Search on the Answer: feasibility is monotone in the candidate value, so binary search the value range using an O(n) check.",
+    "pattern": "binary-search-on-answer"
+  },
+  {
+    "key": "trigger-huge-answer-range",
+    "deck": "trigger",
+    "front": "The answer is an integer in a huge range (up to 10^9) and 'can we do it with value x?' can be checked greedily.",
+    "back": "Binary Search on the Answer: O(n log range) beats scanning values; a monotone yes/no lets you halve the range each time.",
+    "pattern": "binary-search-on-answer"
+  },
+  {
+    "key": "trigger-cycle-or-middle-o1-space",
+    "deck": "trigger",
+    "front": "Detect a cycle or find the middle of a singly linked list using constant extra space.",
+    "back": "Fast/Slow Pointers: the fast pointer gains one node per step, so it meets the slow one inside a cycle, or reaches the end when slow is at the middle.",
+    "pattern": "linked-list"
+  },
+  {
+    "key": "trigger-reverse-sublist",
+    "deck": "trigger",
+    "front": "Reverse all or part of a linked list, or reorder nodes by splicing, without copying values.",
+    "back": "Linked List reversal: walk with prev/curr/next pointers and rewire each next link, O(n) time, O(1) space.",
+    "pattern": "linked-list"
+  },
+  {
+    "key": "trigger-tree-path-property",
+    "deck": "trigger",
+    "front": "The answer combines results from the left and right subtrees (height, diameter, max path sum, balance).",
+    "back": "Tree DFS (post-order): compute each child's result recursively, then combine at the parent in one pass.",
+    "pattern": "tree-dfs"
+  },
+  {
+    "key": "trigger-root-to-leaf-paths",
+    "deck": "trigger",
+    "front": "Enumerate or check root-to-leaf paths, carrying a running sum or path along the way.",
+    "back": "Tree DFS (pre-order): pass the accumulated state down the recursion and test it at each leaf.",
+    "pattern": "tree-dfs"
+  },
+  {
+    "key": "trigger-level-by-level",
+    "deck": "trigger",
+    "front": "Output nodes grouped by depth, or the rightmost node visible at each level.",
+    "back": "Tree BFS: a queue processed one level-sized batch at a time naturally separates depths.",
+    "pattern": "tree-bfs"
+  },
+  {
+    "key": "trigger-min-depth-nearest-leaf",
+    "deck": "trigger",
+    "front": "Find the shallowest leaf or the first level where some condition holds.",
+    "back": "Tree BFS: levels are visited in depth order, so the first hit is the minimum depth and you can stop early.",
+    "pattern": "tree-bfs"
+  },
+  {
+    "key": "trigger-bst-sorted-order",
+    "deck": "trigger",
+    "front": "The tree satisfies left < node < right and you need the k-th smallest value or to validate the ordering.",
+    "back": "BST: in-order traversal visits values in sorted order, so k-th smallest and validation become a single ordered walk.",
+    "pattern": "bst"
+  },
+  {
+    "key": "trigger-bst-guided-descent",
+    "deck": "trigger",
+    "front": "Find a lowest common ancestor, floor/ceiling, or insertion point in an ordered binary tree.",
+    "back": "BST: compare with the node value and descend into only one side, O(h) instead of visiting every node.",
+    "pattern": "bst"
+  },
+  {
+    "key": "trigger-prefix-queries",
+    "deck": "trigger",
+    "front": "Many lookups ask 'does any stored word start with this prefix?', or you need autocomplete suggestions.",
+    "back": "Trie: shared prefixes share nodes, so insert and prefix lookup cost O(L) regardless of dictionary size.",
+    "pattern": "trie"
+  },
+  {
+    "key": "trigger-grid-search-many-words",
+    "deck": "trigger",
+    "front": "Search a board or stream for any word from a large dictionary at once.",
+    "back": "Trie: walking the trie alongside the DFS prunes a path as soon as no dictionary word has the current prefix.",
+    "pattern": "trie"
+  },
+  {
+    "key": "trigger-top-k-elements",
+    "deck": "trigger",
+    "front": "Return the k largest, smallest, most frequent, or closest items where k is much smaller than n.",
+    "back": "Heap / Top-K: a size-k min-heap (for largest) keeps the best k seen so far in O(n log k).",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "trigger-merge-k-sorted",
+    "deck": "trigger",
+    "front": "Merge several sorted lists or repeatedly take the global minimum among multiple streams.",
+    "back": "Heap: hold the current head of each stream; popping the min and pushing its successor costs O(log k) per item.",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "trigger-running-median",
+    "deck": "trigger",
+    "front": "Report the median after every insertion into a stream of numbers.",
+    "back": "Two Heaps: a max-heap for the lower half and a min-heap for the upper half keep the middle at the tops, O(log n) per insert.",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "trigger-overlapping-ranges",
+    "deck": "trigger",
+    "front": "Merge overlapping time ranges or insert a new range into a sorted list of ranges.",
+    "back": "Intervals: sort by start, then any overlap can only be with the last merged interval, so one sweep suffices.",
+    "pattern": "intervals"
+  },
+  {
+    "key": "trigger-min-rooms-concurrency",
+    "deck": "trigger",
+    "front": "Find the maximum number of ranges active at the same moment (rooms, platforms, CPUs).",
+    "back": "Intervals: sort starts and ends (or keep a min-heap of end times) and sweep, tracking how many are open at once.",
+    "pattern": "intervals"
+  },
+  {
+    "key": "trigger-local-choice-never-regrets",
+    "deck": "trigger",
+    "front": "Taking the locally best option (farthest reach, earliest finish) provably never hurts the final answer.",
+    "back": "Greedy: an exchange argument shows the local choice can replace any optimal choice, so no search or DP is needed.",
+    "pattern": "greedy"
+  },
+  {
+    "key": "trigger-reachability-jumps",
+    "deck": "trigger",
+    "front": "Decide whether the end of an array is reachable, or the fewest jumps, when each cell gives a maximum step size.",
+    "back": "Greedy: track the farthest index reachable so far; one pass decides reachability or counts jump 'levels'.",
+    "pattern": "greedy"
+  },
+  {
+    "key": "trigger-enumerate-all-combinations",
+    "deck": "trigger",
+    "front": "Return every subset, permutation, or combination that meets a condition.",
+    "back": "Backtracking: make a choice, recurse, then undo it; the output itself is exponential, so exhaustive search is expected.",
+    "pattern": "backtracking"
+  },
+  {
+    "key": "trigger-constraint-placement",
+    "deck": "trigger",
+    "front": "Place items on a board under constraints (queens, sudoku digits) and stop as soon as a rule breaks.",
+    "back": "Backtracking: try a choice, check constraints immediately, and abandon the branch on conflict (pruning).",
+    "pattern": "backtracking"
+  },
+  {
+    "key": "trigger-count-islands-grid",
+    "deck": "trigger",
+    "front": "Count or measure connected regions of equal cells in a 2D grid.",
+    "back": "Graph BFS/DFS: treat cells as nodes with 4-neighbour edges and flood-fill each unvisited region.",
+    "pattern": "graph-traversal"
+  },
+  {
+    "key": "trigger-min-steps-unweighted",
+    "deck": "trigger",
+    "front": "Fewest moves or transformations from a start state to a goal where every move costs the same.",
+    "back": "Graph BFS: in an unweighted graph BFS reaches nodes in order of distance, so the first arrival is the shortest.",
+    "pattern": "graph-traversal"
+  },
+  {
+    "key": "trigger-multi-source-spread",
+    "deck": "trigger",
+    "front": "Several sources spread simultaneously (rot, fire, distance to nearest exit); report the time or distance per cell.",
+    "back": "Multi-source BFS: enqueue all sources at distance 0; BFS layers equal elapsed time.",
+    "pattern": "graph-traversal"
+  },
+  {
+    "key": "trigger-dynamic-connectivity",
+    "deck": "trigger",
+    "front": "Edges arrive one by one and you must keep answering 'are these two nodes connected?' or count components.",
+    "back": "Union-Find: union merges sets and find checks membership in near-constant amortized time.",
+    "pattern": "union-find"
+  },
+  {
+    "key": "trigger-redundant-edge-cycle",
+    "deck": "trigger",
+    "front": "Find the edge that creates a cycle in an undirected graph, or build a minimum spanning tree from sorted edges.",
+    "back": "Union-Find: an edge whose endpoints already share a root closes a cycle (Kruskal skips exactly those edges).",
+    "pattern": "union-find"
+  },
+  {
+    "key": "trigger-prerequisites-order",
+    "deck": "trigger",
+    "front": "Tasks have 'A must come before B' dependencies; produce a valid order or detect that none exists.",
+    "back": "Topological Sort: Kahn's algorithm repeatedly removes zero in-degree nodes; any leftover nodes mean a cycle.",
+    "pattern": "topological-sort"
+  },
+  {
+    "key": "trigger-infer-order-from-clues",
+    "deck": "trigger",
+    "front": "Derive a hidden ordering of symbols from pairwise precedence clues (e.g. comparing adjacent words in a sorted list).",
+    "back": "Topological Sort: each clue is a directed edge, and a valid ordering is a topological order of that graph.",
+    "pattern": "topological-sort"
+  },
+  {
+    "key": "trigger-weighted-shortest-path",
+    "deck": "trigger",
+    "front": "Cheapest path cost from a source when edges have different non-negative weights.",
+    "back": "Dijkstra: a min-heap always expands the closest unsettled node, which is final once popped because weights are non-negative.",
+    "pattern": "dijkstra"
+  },
+  {
+    "key": "trigger-minimize-bottleneck-path",
+    "deck": "trigger",
+    "front": "Minimize a path cost defined as the largest single step (max effort/height along the route) on a weighted grid or graph.",
+    "back": "Dijkstra variant: the heap still expands the best-so-far cost first, which works because extending a path never lowers its cost.",
+    "pattern": "dijkstra"
+  },
+  {
+    "key": "trigger-ways-to-reach-step",
+    "deck": "trigger",
+    "front": "Count ways or find the best value where the answer at position i depends only on a few previous positions.",
+    "back": "1D DP: define dp[i] from dp[i-1], dp[i-2], ...; often only the last couple of values need storing.",
+    "pattern": "dp-1d"
+  },
+  {
+    "key": "trigger-no-adjacent-picks",
+    "deck": "trigger",
+    "front": "Maximize a total from a line of values where you cannot take two neighbours.",
+    "back": "1D DP: dp[i] = max(dp[i-1], dp[i-2] + v[i]) (skip or take i); two rolling variables suffice.",
+    "pattern": "dp-1d"
+  },
+  {
+    "key": "trigger-grid-path-count",
+    "deck": "trigger",
+    "front": "Count or optimize paths across a grid moving only right/down, possibly with blocked cells.",
+    "back": "2D DP: each cell's value comes from the cell above and the cell to the left, filled row by row.",
+    "pattern": "dp-2d"
+  },
+  {
+    "key": "trigger-substring-interval-table",
+    "deck": "trigger",
+    "front": "The answer depends on every substring/interval [i, j], e.g. palindromic substrings or the best order to remove items in a range.",
+    "back": "2D (interval) DP: dp[i][j] is built from shorter intervals, filled by increasing length.",
+    "pattern": "dp-2d"
+  },
+  {
+    "key": "trigger-subset-reaches-target",
+    "deck": "trigger",
+    "front": "Choose a subset (or unlimited copies) of items to hit an exact sum, or use the fewest items to reach it.",
+    "back": "Knapsack DP: dp[s] tracks whether/how cheaply sum s is reachable; iterate sums downward for 0/1 items, upward for unlimited copies.",
+    "pattern": "dp-knapsack-subsequence"
+  },
+  {
+    "key": "trigger-two-string-alignment",
+    "deck": "trigger",
+    "front": "Compare two sequences: longest common subsequence, minimum edits, or interleaving.",
+    "back": "Two-sequence DP: dp[i][j] over prefixes of each sequence, extended by matching or skipping the last character.",
+    "pattern": "dp-knapsack-subsequence"
+  },
+  {
+    "key": "trigger-single-unpaired-value",
+    "deck": "trigger",
+    "front": "Every value appears twice except one, and you need O(1) extra space.",
+    "back": "Bit Manipulation: XOR of all values cancels pairs (x ^ x = 0), leaving the unique one.",
+    "pattern": "bit-manipulation"
+  },
+  {
+    "key": "trigger-bitmask-small-set",
+    "deck": "trigger",
+    "front": "Count 1 bits, test for powers of two, or enumerate subsets of a small set (n <= 20) as integers.",
+    "back": "Bit Manipulation: n & (n - 1) clears the lowest set bit, and the integers 0..2^n - 1 encode every subset as a bitmask.",
+    "pattern": "bit-manipulation"
+  },
+  {
+    "key": "trigger-matrix-rotate-spiral",
+    "deck": "trigger",
+    "front": "Rotate a square matrix in place or walk it in spiral order.",
+    "back": "Math & Matrix Simulation: rotate = transpose + reverse each row; spiral = shrink four boundaries after each side.",
+    "pattern": "math-geometry"
+  },
+  {
+    "key": "trigger-digit-arithmetic",
+    "deck": "trigger",
+    "front": "Do arithmetic on numbers given as digit strings/arrays, or compute a power fast, without big-number libraries.",
+    "back": "Math simulation: process digits with carries like on paper, or use square-and-multiply for pow in O(log n).",
+    "pattern": "math-geometry"
+  },
+  {
+    "key": "complexity-heap-push-pop",
+    "deck": "complexity",
+    "front": "Binary heap: cost of push, pop, and peek?",
+    "back": "push O(log n), pop O(log n) (sift up/down along the height), peek O(1).",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "complexity-heapify",
+    "deck": "complexity",
+    "front": "Cost of building a heap from n unsorted items with heapify?",
+    "back": "O(n), not O(n log n): most nodes sit near the bottom and sift down only a few levels.",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "complexity-top-k-heap",
+    "deck": "complexity",
+    "front": "Top-k largest of n items with a size-k heap: time and space?",
+    "back": "O(n log k) time, O(k) space. Better than sorting (O(n log n)) when k << n.",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "complexity-comparison-sort-lower-bound",
+    "deck": "complexity",
+    "front": "Lower bound for any comparison-based sort?",
+    "back": "Omega(n log n) comparisons in the worst case: a decision tree must distinguish n! orderings and log2(n!) ~ n log n. Counting/radix sort avoid it by not comparing."
+  },
+  {
+    "key": "complexity-bfs-dfs-graph",
+    "deck": "complexity",
+    "front": "Time and space of BFS or DFS on a graph stored as adjacency lists?",
+    "back": "O(V + E) time, O(V) extra space for the visited set and queue/stack. With an adjacency matrix: O(V^2) time.",
+    "pattern": "graph-traversal"
+  },
+  {
+    "key": "complexity-grid-traversal",
+    "deck": "complexity",
+    "front": "Flood fill / BFS over an m x n grid: time and space?",
+    "back": "O(mn) time (each cell visited once, at most 4 neighbours), O(mn) worst-case space for visited plus queue (or recursion depth for DFS).",
+    "pattern": "graph-traversal"
+  },
+  {
+    "key": "complexity-dijkstra-binary-heap",
+    "deck": "complexity",
+    "front": "Dijkstra with a binary heap (lazy deletion): time complexity?",
+    "back": "O((V + E) log V): each successful edge relaxation pushes once at O(log V), and each node is settled once.",
+    "pattern": "dijkstra"
+  },
+  {
+    "key": "complexity-union-find-optimized",
+    "deck": "complexity",
+    "front": "Union-Find with path compression and union by rank/size: cost per operation?",
+    "back": "O(alpha(n)) amortized, where alpha is the inverse Ackermann function: effectively constant (<= 4 for any practical n).",
+    "pattern": "union-find"
+  },
+  {
+    "key": "complexity-union-find-naive",
+    "deck": "complexity",
+    "front": "Union-Find with neither path compression nor union by rank: worst-case find?",
+    "back": "O(n): trees can degenerate into a chain. Union by rank alone guarantees O(log n) per find.",
+    "pattern": "union-find"
+  },
+  {
+    "key": "complexity-topological-sort",
+    "deck": "complexity",
+    "front": "Kahn's algorithm (BFS topological sort): time and space?",
+    "back": "O(V + E) time, O(V + E) space for the adjacency list, in-degree array and queue.",
+    "pattern": "topological-sort"
+  },
+  {
+    "key": "complexity-trie-ops",
+    "deck": "complexity",
+    "front": "Trie insert and search for a word of length L: time? Total space?",
+    "back": "O(L) per operation, independent of how many words are stored. Space is O(total characters inserted) nodes, each holding up to alphabet-size children.",
+    "pattern": "trie"
+  },
+  {
+    "key": "complexity-binary-search",
+    "deck": "complexity",
+    "front": "Binary search on a sorted array of n elements: time and space?",
+    "back": "O(log n) time, O(1) space iteratively (O(log n) stack if written recursively).",
+    "pattern": "binary-search"
+  },
+  {
+    "key": "complexity-binary-search-on-answer",
+    "deck": "complexity",
+    "front": "Binary search on the answer over a value range R with an O(n) feasibility check?",
+    "back": "O(n log R) time: about log2(R) halvings, each running the linear check.",
+    "pattern": "binary-search-on-answer"
+  },
+  {
+    "key": "complexity-backtracking-subsets",
+    "deck": "complexity",
+    "front": "Generating all subsets of n items with backtracking?",
+    "back": "O(n * 2^n) time: 2^n subsets, each up to O(n) to copy into the output. O(n) recursion depth.",
+    "pattern": "backtracking"
+  },
+  {
+    "key": "complexity-backtracking-permutations",
+    "deck": "complexity",
+    "front": "Generating all permutations of n distinct items?",
+    "back": "O(n * n!) time: n! permutations, each O(n) to build/copy. O(n) extra space besides the output.",
+    "pattern": "backtracking"
+  },
+  {
+    "key": "complexity-monotonic-stack-amortized",
+    "deck": "complexity",
+    "front": "Why is a monotonic stack pass O(n) despite the inner while-pop loop?",
+    "back": "Amortized analysis: each index is pushed once and popped at most once, so total pops <= n across the whole pass.",
+    "pattern": "monotonic-stack"
+  },
+  {
+    "key": "complexity-sliding-window-amortized",
+    "deck": "complexity",
+    "front": "Variable sliding window with a nested 'while invalid: left++' loop: time?",
+    "back": "O(n) amortized: left and right each move forward at most n times in total.",
+    "pattern": "sliding-window"
+  },
+  {
+    "key": "complexity-hash-map-average-worst",
+    "deck": "complexity",
+    "front": "Hash map lookup/insert: average vs worst case?",
+    "back": "O(1) average with a good hash and bounded load factor; O(n) worst case when many keys collide (e.g. adversarial inputs).",
+    "pattern": "arrays-hashing"
+  },
+  {
+    "key": "complexity-python-list-front-ops",
+    "deck": "complexity",
+    "front": "Python list: cost of append()/pop() vs insert(0, x)/pop(0)?",
+    "back": "append() and pop() at the end are O(1) amortized; insert(0, x) and pop(0) are O(n) because every element shifts. Use collections.deque for O(1) at both ends."
+  },
+  {
+    "key": "complexity-python-in-list-vs-set",
+    "deck": "complexity",
+    "front": "Python: cost of `x in lst` for a list vs `x in s` for a set?",
+    "back": "List membership is O(n) (linear scan); set/dict membership is O(1) average.",
+    "pattern": "arrays-hashing"
+  },
+  {
+    "key": "complexity-cpp-map-vs-unordered",
+    "deck": "complexity",
+    "front": "C++: std::map / std::set vs std::unordered_map / std::unordered_set operation cost?",
+    "back": "map/set are balanced (red-black) trees: O(log n) per operation, iterated in sorted order. unordered_* are hash tables: O(1) average, O(n) worst, no ordering."
+  },
+  {
+    "key": "complexity-string-concat-loop",
+    "deck": "complexity",
+    "front": "Building a string of total length n by repeated `s = s + piece` in a loop?",
+    "back": "Can be O(n^2) because immutable strings (Java, Python, JS) may be copied each time. Collect pieces and join once for O(n). C++ std::string += is amortized O(1) per character appended."
+  },
+  {
+    "key": "complexity-dp-2d-table",
+    "deck": "complexity",
+    "front": "2D DP over two sequences of lengths m and n (e.g. LCS): time and space? How can space be reduced?",
+    "back": "O(mn) time and O(mn) space; if each row only reads the previous row, keep two rows (or one) for O(min(m, n)) space.",
+    "pattern": "dp-2d"
+  },
+  {
+    "key": "complexity-dp-1d-rolling",
+    "deck": "complexity",
+    "front": "1D DP where dp[i] depends only on dp[i-1] and dp[i-2]: space?",
+    "back": "O(1) by keeping two rolling variables instead of the full O(n) array; time stays O(n).",
+    "pattern": "dp-1d"
+  },
+  {
+    "key": "complexity-knapsack-01",
+    "deck": "complexity",
+    "front": "0/1 knapsack with n items and capacity W: time and space?",
+    "back": "O(nW) time (pseudo-polynomial: exponential in the bit length of W); O(W) space with a 1D array iterated from high to low capacity.",
+    "pattern": "dp-knapsack-subsequence"
+  },
+  {
+    "key": "complexity-tree-dfs-stack-space",
+    "deck": "complexity",
+    "front": "Recursive DFS on a binary tree: extra space?",
+    "back": "O(h) for the call stack, where h is the height: O(log n) if balanced, O(n) for a skewed chain.",
+    "pattern": "tree-dfs"
+  },
+  {
+    "key": "complexity-tree-bfs-queue-space",
+    "deck": "complexity",
+    "front": "Level-order BFS on a binary tree: worst-case queue size?",
+    "back": "O(w), the maximum level width; about n/2 nodes on the last level of a complete tree, so O(n).",
+    "pattern": "tree-bfs"
+  },
+  {
+    "key": "complexity-bst-ops",
+    "deck": "complexity",
+    "front": "BST search/insert/delete cost: balanced vs unbalanced?",
+    "back": "O(h): O(log n) for a balanced tree, O(n) if it degenerates (e.g. inserting sorted keys into a plain BST).",
+    "pattern": "bst"
+  },
+  {
+    "key": "complexity-prefix-sum-queries",
+    "deck": "complexity",
+    "front": "Prefix sums: build cost and per-query range-sum cost?",
+    "back": "O(n) to build, then O(1) per range-sum query. A difference array applies q range updates in O(n + q) total.",
+    "pattern": "prefix-sums"
+  },
+  {
+    "key": "complexity-sort-then-two-pointers",
+    "deck": "complexity",
+    "front": "Sort the array, then run a two-pointer sweep: overall time?",
+    "back": "O(n log n), dominated by the sort; the sweep itself is O(n). Three-sum style (fix one element + sweep) is O(n^2).",
+    "pattern": "two-pointers"
+  },
+  {
+    "key": "complexity-interval-merge",
+    "deck": "complexity",
+    "front": "Merging n intervals: time and space?",
+    "back": "O(n log n) for sorting by start; the merge sweep is O(n). O(n) space for the output.",
+    "pattern": "intervals"
+  },
+  {
+    "key": "complexity-memoized-recursion",
+    "deck": "complexity",
+    "front": "How do you estimate the running time of a memoized recursion?",
+    "back": "(number of distinct states) x (work per state). E.g. states (i, j) with i < n, j < m and O(1) transitions -> O(nm)."
+  },
+  {
+    "key": "complexity-bit-ops-count",
+    "deck": "complexity",
+    "front": "Counting set bits by repeatedly applying n &= n - 1: cost?",
+    "back": "O(number of set bits), at most O(word size). Enumerating all bitmask subsets of n items is O(2^n).",
+    "pattern": "bit-manipulation"
+  },
+  {
+    "key": "complexity-fast-power",
+    "deck": "complexity",
+    "front": "Computing x^n with exponentiation by squaring: time?",
+    "back": "O(log n) multiplications, versus O(n) for naive repeated multiplication.",
+    "pattern": "math-geometry"
+  },
+  {
+    "key": "syntax.heap-min.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: create a min-heap of ints, push x, then read and remove the smallest.",
+    "back": "priority_queue<int, vector<int>, greater<int>> pq;\npq.push(x);\nint smallest = pq.top();   // peek\npq.pop();                  // returns void\nWhy: priority_queue is a MAX-heap by default; greater<int> flips it. pop() returns nothing, so read top() first.",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "syntax.heap-min.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: create a min-heap of ints, push x, then read and remove the smallest.",
+    "back": "import heapq\nh = []\nheapq.heappush(h, x)\nsmallest = h[0]              # peek\nsmallest = heapq.heappop(h)  # remove and return\nheapq works on a plain list and is min-only.",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "syntax.heap-dist-node.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: keep (distance, node) entries in a heap and always pop the smallest distance (Dijkstra).",
+    "back": "using pii = pair<int, int>;   // (dist, node)\npriority_queue<pii, vector<pii>, greater<pii>> pq;\npq.push({0, src});\nauto [du, u] = pq.top(); pq.pop();\npairs compare lexicographically, so greater<pii> orders by distance first. Put dist FIRST in the pair.",
+    "pattern": "dijkstra"
+  },
+  {
+    "key": "syntax.heap-dist-node.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: keep (distance, node) entries in a heap and always pop the smallest distance (Dijkstra).",
+    "back": "h = [(0, src)]\nheapq.heappush(h, (du + w, v))\ndu, u = heapq.heappop(h)\nTuples compare element by element, so the smallest distance pops first. Put dist FIRST in the tuple.",
+    "pattern": "dijkstra"
+  },
+  {
+    "key": "syntax.frequency-count.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: count how many times each value in nums occurs.",
+    "back": "unordered_map<int, int> cnt;\nfor (int x : nums) cnt[x]++;   // missing key is value-initialized to 0",
+    "pattern": "arrays-hashing"
+  },
+  {
+    "key": "syntax.frequency-count.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: count how many times each value in nums occurs.",
+    "back": "from collections import Counter\ncnt = Counter(nums)\n# manual: cnt[x] = cnt.get(x, 0) + 1",
+    "pattern": "arrays-hashing"
+  },
+  {
+    "key": "syntax.map-get-default.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: read the value stored for key k, or 0 if k is missing, WITHOUT inserting k.",
+    "back": "auto it = m.find(k);\nint val = (it != m.end()) ? it->second : 0;\nWhy not m[k]: operator[] inserts k with value 0 if absent (and does not compile on a const map).",
+    "pattern": "arrays-hashing"
+  },
+  {
+    "key": "syntax.map-get-default.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: read the value stored for key k, or 0 if k is missing, WITHOUT inserting k.",
+    "back": "val = d.get(k, 0)\nd[k] raises KeyError on a dict, and on a defaultdict it INSERTS the default.",
+    "pattern": "arrays-hashing"
+  },
+  {
+    "key": "syntax.key-membership.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: test whether key k is present in a hash map or hash set.",
+    "back": "if (m.contains(k)) { /* C++20 */ }\nif (m.count(k)) { /* pre-C++20: returns 0 or 1 */ }\nif (auto it = m.find(k); it != m.end()) { /* also gives the element */ }",
+    "pattern": "arrays-hashing"
+  },
+  {
+    "key": "syntax.key-membership.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: test whether key k is present in a hash map or hash set.",
+    "back": "if k in d:\n    print(\"present\")   # O(1) average for dict and set\nGotcha: `k in some_list` is an O(n) scan. Build a set once for repeated lookups.",
+    "pattern": "arrays-hashing"
+  },
+  {
+    "key": "syntax.set-insert-detect-duplicate.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: insert x into a set and find out whether it was already there.",
+    "back": "auto [it, inserted] = seen.insert(x);\nif (!inserted) { /* x was a duplicate */ }\ninsert returns pair<iterator, bool>: one hash lookup instead of count() + insert().",
+    "pattern": "arrays-hashing"
+  },
+  {
+    "key": "syntax.set-insert-detect-duplicate.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: insert x into a set and find out whether it was already there.",
+    "back": "if x in seen:\n    print(\"duplicate\")\nseen.add(x)\nset.add returns None, so check membership first (or compare len before/after).",
+    "pattern": "arrays-hashing"
+  },
+  {
+    "key": "syntax.grid-init.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: create an m x n grid of zeros.",
+    "back": "vector<vector<int>> grid(m, vector<int>(n, 0));",
+    "pattern": "dp-2d"
+  },
+  {
+    "key": "syntax.grid-init.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: create an m x n grid of zeros.",
+    "back": "grid = [[0] * n for _ in range(m)]\nNever [[0] * n] * m: that is m references to ONE row list.",
+    "pattern": "dp-2d"
+  },
+  {
+    "key": "syntax.sort-multi-key.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: sort pairs by first ascending, then by second descending.",
+    "back": "sort(v.begin(), v.end(), [](const pair<int, int>& a, const pair<int, int>& b) {\n    if (a.first != b.first) return a.first < b.first;\n    return a.second > b.second;\n});",
+    "pattern": "intervals"
+  },
+  {
+    "key": "syntax.sort-multi-key.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: sort pairs by first ascending, then by second descending.",
+    "back": "v.sort(key=lambda p: (p[0], -p[1]))\nNegate numeric keys for descending. For non-numeric keys sort twice (stable): secondary first, then primary.",
+    "pattern": "intervals"
+  },
+  {
+    "key": "syntax.sort-stable-by-length.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: sort strings by length, keeping the original order among equal lengths.",
+    "back": "stable_sort(words.begin(), words.end(), [](const string& a, const string& b) {\n    return a.size() < b.size();\n});\nstd::sort is NOT stable; stable_sort keeps ties in input order."
+  },
+  {
+    "key": "syntax.sort-stable-by-length.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: sort strings by length, keeping the original order among equal lengths.",
+    "back": "words.sort(key=len)   # Python's sort is always stable"
+  },
+  {
+    "key": "syntax.lower-bound-index.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: in a sorted array a, get the INDEX of the first element >= x.",
+    "back": "int i = lower_bound(a.begin(), a.end(), x) - a.begin();\n// i == a.size() means every element is < x",
+    "pattern": "binary-search"
+  },
+  {
+    "key": "syntax.lower-bound-index.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: in a sorted array a, get the INDEX of the first element >= x.",
+    "back": "from bisect import bisect_left\ni = bisect_left(a, x)   # len(a) if every element is < x",
+    "pattern": "binary-search"
+  },
+  {
+    "key": "syntax.upper-bound-index.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: in a sorted array a, get the INDEX of the first element > x.",
+    "back": "int i = upper_bound(a.begin(), a.end(), x) - a.begin();\n// last element <= x is at i - 1 (if i > 0)",
+    "pattern": "binary-search"
+  },
+  {
+    "key": "syntax.upper-bound-index.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: in a sorted array a, get the INDEX of the first element > x.",
+    "back": "from bisect import bisect_right\ni = bisect_right(a, x)   # last element <= x is at i - 1 (if i > 0)",
+    "pattern": "binary-search"
+  },
+  {
+    "key": "syntax.count-in-range.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: count elements of sorted array a in the closed range [lo, hi].",
+    "back": "int c = upper_bound(a.begin(), a.end(), hi) - lower_bound(a.begin(), a.end(), lo);",
+    "pattern": "binary-search"
+  },
+  {
+    "key": "syntax.count-in-range.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: count elements of sorted array a in the closed range [lo, hi].",
+    "back": "from bisect import bisect_left, bisect_right\nc = bisect_right(a, hi) - bisect_left(a, lo)",
+    "pattern": "binary-search"
+  },
+  {
+    "key": "syntax.deque-both-ends.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: push and pop at both ends of a double-ended queue.",
+    "back": "deque<int> dq;\ndq.push_back(1); dq.push_front(0);\nint f = dq.front(), b = dq.back();\ndq.pop_front(); dq.pop_back();   // both return void",
+    "pattern": "sliding-window-fixed"
+  },
+  {
+    "key": "syntax.deque-both-ends.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: push and pop at both ends of a double-ended queue.",
+    "back": "from collections import deque\ndq = deque()\ndq.append(1); dq.appendleft(0)\nf, b = dq[0], dq[-1]\ndq.popleft(); dq.pop()   # both return the removed item",
+    "pattern": "sliding-window-fixed"
+  },
+  {
+    "key": "syntax.stack-ops.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: push, peek and pop a stack.",
+    "back": "stack<int> st;\nst.push(x);\nif (!st.empty()) {\n    int t = st.top();   // top() on an empty stack is UB\n    st.pop();           // returns void\n}",
+    "pattern": "stack"
+  },
+  {
+    "key": "syntax.stack-ops.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: push, peek and pop a stack.",
+    "back": "st = []\nst.append(x)\nif st:\n    t = st[-1]     # peek; IndexError if empty\n    t = st.pop()   # pop() returns the item",
+    "pattern": "stack"
+  },
+  {
+    "key": "syntax.bfs-level-order.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: BFS with a FIFO queue, processing one level at a time.",
+    "back": "queue<int> q;\nq.push(start);\nwhile (!q.empty()) {\n    int sz = q.size();             // nodes in the current level\n    for (int i = 0; i < sz; i++) {\n        int u = q.front(); q.pop();\n        for (int c : children[u]) q.push(c);\n    }\n}",
+    "pattern": "tree-bfs"
+  },
+  {
+    "key": "syntax.bfs-level-order.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: BFS with a FIFO queue, processing one level at a time.",
+    "back": "from collections import deque\nq = deque([start])\nwhile q:\n    for _ in range(len(q)):    # nodes in the current level\n        u = q.popleft()        # never list.pop(0): it is O(n)\n        q.extend(children[u])",
+    "pattern": "tree-bfs"
+  },
+  {
+    "key": "syntax.string-reverse.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: get a reversed copy of string s.",
+    "back": "string r(s.rbegin(), s.rend());\n// in place: reverse(s.begin(), s.end());"
+  },
+  {
+    "key": "syntax.string-reverse.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: get a reversed copy of string s.",
+    "back": "r = s[::-1]\n# reversed(s) is an iterator: \"\".join(reversed(s))"
+  },
+  {
+    "key": "syntax.substring.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: take the substring of s from index i to index j INCLUSIVE.",
+    "back": "string t = s.substr(i, j - i + 1);   // substr(pos, LENGTH), not (start, end)\npos > size() throws out_of_range; a length running past the end is clamped."
+  },
+  {
+    "key": "syntax.substring.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: take the substring of s from index i to index j INCLUSIVE.",
+    "back": "t = s[i:j + 1]   # slice end is EXCLUSIVE\nOut-of-range slice bounds never raise; they are clamped."
+  },
+  {
+    "key": "syntax.string-find.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: find the first index of substring p in s and handle 'not found'.",
+    "back": "size_t pos = s.find(p);\nif (pos == string::npos) { /* not found */ }\nnpos is the largest size_t. Keep the result as size_t and compare with npos rather than -1."
+  },
+  {
+    "key": "syntax.string-find.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: find the first index of substring p in s and handle 'not found'.",
+    "back": "i = s.find(p)    # -1 if not found\ni = s.index(p)   # raises ValueError if not found"
+  },
+  {
+    "key": "syntax.char-to-index.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: map a lowercase letter c to 0..25 and back.",
+    "back": "int idx = c - 'a';\nchar ch = 'a' + idx;\nint freq[26] = {};   // typical use: freq[c - 'a']++",
+    "pattern": "arrays-hashing"
+  },
+  {
+    "key": "syntax.char-to-index.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: map a lowercase letter c to 0..25 and back.",
+    "back": "idx = ord(c) - ord(\"a\")\nch = chr(ord(\"a\") + idx)\nfreq = [0] * 26      # typical use: freq[ord(c) - 97] += 1\nc - 'a' is a TypeError in Python: strings are not numbers.",
+    "pattern": "arrays-hashing"
+  },
+  {
+    "key": "syntax.int-string-convert.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: convert an int to a string, a string to an int, and a digit char to its value.",
+    "back": "string s = to_string(n);\nint x = stoi(s);          // stoll for long long; throws on non-numeric input\nint d = s[0] - '0';       // digit char -> 0..9\nchar c = '0' + 7;         // 0..9 -> digit char"
+  },
+  {
+    "key": "syntax.int-string-convert.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: convert an int to a string, a string to an int, and a digit char to its value.",
+    "back": "s = str(n)\nx = int(s)        # int(\" 42 \") works; int(\"4.2\") raises ValueError\nd = int(s[0])     # digit char -> 0..9\nc = str(7)        # 0..9 -> digit char"
+  },
+  {
+    "key": "syntax.string-build.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: build a long string out of many pieces efficiently.",
+    "back": "string res;\nfor (const string& w : words) res += w;   // amortized O(len(w))\nAvoid res = res + w: it builds a brand-new string every iteration -> O(n^2)."
+  },
+  {
+    "key": "syntax.string-build.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: build a long string out of many pieces efficiently.",
+    "back": "parts = []\nfor w in words:\n    parts.append(w)\nres = \"\".join(parts)\nstr is immutable, so s += w in a loop may copy every time (O(n^2) worst case)."
+  },
+  {
+    "key": "syntax.split-words.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: split a string into whitespace-separated words (and on a custom delimiter).",
+    "back": "stringstream ss(s);\nstring w;\nvector<string> words;\nwhile (ss >> w) words.push_back(w);\n// custom delimiter: stringstream ss2(s); while (getline(ss2, w, ',')) ..."
+  },
+  {
+    "key": "syntax.split-words.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: split a string into whitespace-separated words (and on a custom delimiter).",
+    "back": "words = s.split()      # any whitespace run, no empty strings\nparts = s.split(\",\")   # exact delimiter, KEEPS empty strings"
+  },
+  {
+    "key": "syntax.sum-large.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: sum an int array whose total may exceed 2^31 - 1.",
+    "back": "long long total = accumulate(nums.begin(), nums.end(), 0LL);\nGotcha: accumulate's accumulator has the type of the init value. With plain 0 it sums in int and overflows; with 0.0 it sums in double."
+  },
+  {
+    "key": "syntax.sum-large.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: sum an int array whose total may exceed 2^31 - 1.",
+    "back": "total = sum(nums)   # Python ints are arbitrary precision, no overflow"
+  },
+  {
+    "key": "syntax.min-max-of-array.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: get the minimum and maximum of a non-empty array.",
+    "back": "int lo = *min_element(v.begin(), v.end());\nint hi = *max_element(v.begin(), v.end());\nauto [mnIt, mxIt] = minmax_element(v.begin(), v.end());   // iterators\nint lo2 = ranges::min(v);                                  // C++20\nDereferencing the result for an empty range is UB."
+  },
+  {
+    "key": "syntax.min-max-of-array.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: get the minimum and maximum of a non-empty array.",
+    "back": "lo, hi = min(v), max(v)\nlo = min(v, default=0)   # no ValueError on an empty iterable"
+  },
+  {
+    "key": "syntax.prefix-sums.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: build prefix sums pre where pre[i] = sum of the first i elements, then a range sum.",
+    "back": "vector<long long> pre(n + 1, 0);\nfor (int i = 0; i < n; i++) pre[i + 1] = pre[i] + nums[i];\nlong long rangeSum = pre[r + 1] - pre[l];   // nums[l..r]",
+    "pattern": "prefix-sums"
+  },
+  {
+    "key": "syntax.prefix-sums.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: build prefix sums pre where pre[i] = sum of the first i elements, then a range sum.",
+    "back": "from itertools import accumulate\npre = list(accumulate(nums, initial=0))   # [0, n0, n0+n1, ...]\nrange_sum = pre[r + 1] - pre[l]           # nums[l..r]",
+    "pattern": "prefix-sums"
+  },
+  {
+    "key": "syntax.infinity.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: initialize a running minimum with 'infinity'.",
+    "back": "int best = INT_MAX;          // = numeric_limits<int>::max()\nlong long bestL = LLONG_MAX;\nconst int INF = 1e9;         // use when you will ADD to it\nGotcha: INT_MAX + 1 overflows (UB), e.g. dist[u] + w with dist[u] == INT_MAX."
+  },
+  {
+    "key": "syntax.infinity.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: initialize a running minimum with 'infinity'.",
+    "back": "best = float(\"inf\")   # or math.inf\nbest = 10**18         # integer sentinel if you want to stay in ints\ninf compares correctly with ints, but int(float('inf')) raises OverflowError."
+  },
+  {
+    "key": "syntax.popcount.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: count the set bits of a non-negative integer x.",
+    "back": "int c = __builtin_popcount(x);          // unsigned int\nint cl = __builtin_popcountll(y);       // 64-bit\nint c20 = popcount((unsigned)x);        // C++20 <bit>: needs an unsigned type",
+    "pattern": "bit-manipulation"
+  },
+  {
+    "key": "syntax.popcount.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: count the set bits of a non-negative integer x.",
+    "back": "c = x.bit_count()       # 3.10+\nc = bin(x).count(\"1\")   # older versions",
+    "pattern": "bit-manipulation"
+  },
+  {
+    "key": "syntax.negative-division.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: what do -7 / 2 and -7 % 2 evaluate to, and how do you get floor division?",
+    "back": "int q = -7 / 2;   // -3: truncates toward zero\nint r = -7 % 2;   // -1: sign follows the dividend\nint fl = a / b - ((a % b != 0) && ((a < 0) != (b < 0)));   // floor(a / b)"
+  },
+  {
+    "key": "syntax.negative-division.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: what do -7 / 2 and -7 % 2 evaluate to, and how do you get floor division?",
+    "back": "a = -7 / 2       # -3.5: / is always true (float) division\nq = -7 // 2      # -4: floors toward -infinity\nr = -7 % 2       # 1: sign follows the divisor, so q * 2 + r == -7\nt = int(-7 / 2)  # -3: C-style truncation toward zero"
+  },
+  {
+    "key": "syntax.reverse-and-iterate-backwards.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: reverse an array in place, and loop over indices from last to first.",
+    "back": "reverse(v.begin(), v.end());\nfor (int i = (int)v.size() - 1; i >= 0; i--) { /* v[i] */ }\nCast size() to int first: with size_t, i >= 0 is always true."
+  },
+  {
+    "key": "syntax.reverse-and-iterate-backwards.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: reverse an array in place, and loop over indices from last to first.",
+    "back": "v.reverse()                         # in place, returns None\nfor i in range(len(v) - 1, -1, -1):\n    pass\nfor x in reversed(v):\n    pass"
+  },
+  {
+    "key": "syntax.memoize-recursion.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: memoize a recursive function f(i, j).",
+    "back": "vector<vector<int>> memo(m, vector<int>(n, -1));\nfunction<int(int, int)> f = [&](int i, int j) -> int {\n    if (i == 0 || j == 0) return 1;\n    int& r = memo[i][j];\n    if (r != -1) return r;\n    return r = f(i - 1, j) + f(i, j - 1);\n};\nCapture by reference ([&]) so the lambda sees memo and itself.",
+    "pattern": "dp-2d"
+  },
+  {
+    "key": "syntax.memoize-recursion.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: memoize a recursive function f(i, j).",
+    "back": "from functools import cache\n\n@cache\ndef f(i, j):\n    if i == 0 or j == 0:\n        return 1\n    return f(i - 1, j) + f(i, j - 1)\nArguments must be hashable (tuple, not list). Deep recursion may also need sys.setrecursionlimit.",
+    "pattern": "dp-2d"
+  },
+  {
+    "key": "syntax.iterate-map-items.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: iterate over all key/value pairs of a map / dict.",
+    "back": "for (const auto& [k, val] : m) {\n    // std::map: ascending keys; unordered_map: unspecified order\n}"
+  },
+  {
+    "key": "syntax.iterate-map-items.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: iterate over all key/value pairs of a map / dict.",
+    "back": "for k, val in d.items():\n    print(k, val)   # insertion order (guaranteed since 3.7)"
+  },
+  {
+    "key": "syntax.unpack-pair-tuple.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: unpack a pair/tuple into named variables.",
+    "back": "pair<int, string> p{1, \"a\"};\nauto [id, name] = p;          // copies; auto& binds by reference\ntuple<int, int, int> t{1, 2, 3};\nauto [x, y, z] = t;\nint a, b;\ntie(a, b) = make_pair(3, 4);  // assign into existing variables"
+  },
+  {
+    "key": "syntax.unpack-pair-tuple.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: unpack a pair/tuple into named variables.",
+    "back": "p = (1, \"a\")\nid_, name = p\nfirst, *rest = [1, 2, 3]   # rest == [2, 3]\na, b = b, a                # swap"
+  },
+  {
+    "key": "syntax.range-0-to-n.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: make the sequence 0, 1, ..., n - 1 as an array.",
+    "back": "vector<int> idx(n);\niota(idx.begin(), idx.end(), 0);\nHandy for sorting indices: sort idx by a key, e.g. [&](int i, int j) { return a[i] < a[j]; }."
+  },
+  {
+    "key": "syntax.range-0-to-n.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: make the sequence 0, 1, ..., n - 1 as an array.",
+    "back": "idx = list(range(n))\nidx.sort(key=lambda i: a[i])   # sort indices by value"
+  },
+  {
+    "key": "syntax.bit-test-set-clear.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: test, set, clear and toggle bit i of x.",
+    "back": "bool on = (x >> i) & 1;\nx |= (1 << i);     // use 1LL << i for i >= 31\nx &= ~(1 << i);\nx ^= (1 << i);",
+    "pattern": "bit-manipulation"
+  },
+  {
+    "key": "syntax.bit-test-set-clear.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: test, set, clear and toggle bit i of x.",
+    "back": "on = (x >> i) & 1\nx |= 1 << i\nx &= ~(1 << i)\nx ^= 1 << i\nPython ints are unbounded, so no 1LL-style widening is needed.",
+    "pattern": "bit-manipulation"
+  },
+  {
+    "key": "syntax.mod-positive.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: compute a mod m as a value in [0, m) even when a is negative.",
+    "back": "int r = ((a % m) + m) % m;\nWhy: in C++ a % m takes the sign of a, so -1 % 5 == -1.",
+    "pattern": "math-geometry"
+  },
+  {
+    "key": "syntax.mod-positive.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: compute a mod m as a value in [0, m) even when a is negative.",
+    "back": "r = a % m   # already in [0, m) when m > 0: -1 % 5 == 4",
+    "pattern": "math-geometry"
+  },
+  {
+    "key": "syntax.remove-all-value.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: remove every occurrence of val from an array.",
+    "back": "v.erase(remove(v.begin(), v.end(), val), v.end());\n// C++20: erase(v, val);\nremove() only shifts kept elements forward and returns the new end; erase() actually shrinks."
+  },
+  {
+    "key": "syntax.remove-all-value.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: remove every occurrence of val from an array.",
+    "back": "v = [x for x in v if x != val]\n# v[:] = [...] to mutate the same list object in place\nv.remove(val) removes only the FIRST match and raises ValueError if absent."
+  },
+  {
+    "key": "syntax.top-k-largest.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: get the k largest elements of nums.",
+    "back": "partial_sort(nums.begin(), nums.begin() + k, nums.end(), greater<int>());\n// nums[0..k-1] = k largest, descending. Unordered + O(n): nth_element\nStreaming alternative: a min-heap capped at size k (pop when size > k).",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "syntax.top-k-largest.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: get the k largest elements of nums.",
+    "back": "import heapq\ntop = heapq.nlargest(k, nums)   # O(n log k), descending",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "syntax.grid-neighbors.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: visit the 4 neighbors of cell (r, c) in an R x C grid with bounds checks.",
+    "back": "int dr[] = {1, -1, 0, 0}, dc[] = {0, 0, 1, -1};\nfor (int k = 0; k < 4; k++) {\n    int nr = r + dr[k], nc = c + dc[k];\n    if (nr < 0 || nr >= R || nc < 0 || nc >= C) continue;\n    // visit (nr, nc)\n}",
+    "pattern": "graph-traversal"
+  },
+  {
+    "key": "syntax.grid-neighbors.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: visit the 4 neighbors of cell (r, c) in an R x C grid with bounds checks.",
+    "back": "for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n    nr, nc = r + dr, c + dc\n    if 0 <= nr < R and 0 <= nc < C:\n        print(nr, nc)   # visit\nAlways bounds-check: grid[-1] silently wraps to the last row instead of failing.",
+    "pattern": "graph-traversal"
+  },
+  {
+    "key": "syntax.adjacency-list.cpp",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: build an undirected adjacency list for n nodes from an edge list.",
+    "back": "vector<vector<int>> adj(n);\nfor (auto& e : edges) {\n    adj[e[0]].push_back(e[1]);\n    adj[e[1]].push_back(e[0]);\n}\n// weighted: vector<vector<pair<int, int>>> adj(n);  // (neighbor, weight)",
+    "pattern": "graph-traversal"
+  },
+  {
+    "key": "syntax.adjacency-list.python",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: build an undirected adjacency list for n nodes from an edge list.",
+    "back": "adj = [[] for _ in range(n)]   # or defaultdict(list)\nfor u, v in edges:\n    adj[u].append(v)\n    adj[v].append(u)",
+    "pattern": "graph-traversal"
+  },
+  {
+    "key": "syntax-cpp-sort-descending",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: sort a vector<int> v in descending order (one line).",
+    "back": "sort(v.begin(), v.end(), greater<int>());\n// or: sort(v.rbegin(), v.rend());\n// C++20: ranges::sort(v, greater{});"
+  },
+  {
+    "key": "syntax-cpp-vector-resize-assign-reserve",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: what do v.resize(n), v.assign(n, x) and v.reserve(n) each do?",
+    "back": "v.resize(n);      // size -> n; new slots value-initialized (0), old ones kept\nv.assign(n, x);   // replaces ALL contents with n copies of x\nv.reserve(n);     // capacity only: size unchanged, v[n-1] is still out of bounds\nGotcha: reserve() then v[i] = ... is UB; use push_back or resize."
+  },
+  {
+    "key": "syntax-cpp-push-back-vs-emplace-back",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: push_back vs emplace_back for vector<pair<int,int>>?",
+    "back": "vector<pair<int, int>> v;\nv.push_back({1, 2});    // builds a pair, then moves it in\nv.emplace_back(1, 2);   // constructs in place from the arguments\nGotcha: v.emplace_back({1, 2}) does NOT compile (a braced list cannot be forwarded). Performance difference is negligible for small types."
+  },
+  {
+    "key": "syntax-cpp-map-bracket-inserts",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: Gotcha: why does `if (m[k] > 0)` change an unordered_map?",
+    "back": "unordered_map<string, int> m;\nif (m[\"x\"] > 0) {}               // inserts \"x\" -> 0 as a side effect\n// m.size() is now 1\nif (m.contains(\"x\") && m[\"x\"] > 0) {}   // or use find()\nWhy: operator[] default-inserts a missing key. That inflates size(), breaks 'distinct count' logic, and can invalidate iterators mid-loop."
+  },
+  {
+    "key": "syntax-cpp-unordered-iteration-order",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: Gotcha: in what order does a range-for visit an unordered_map / unordered_set?",
+    "back": "Unspecified, and it can change after a rehash. Use map/set for sorted order, or sort the keys:\nvector<int> keys;\nfor (auto& [k, cnt] : um) keys.push_back(k);\nsort(keys.begin(), keys.end());   // impose an order yourself"
+  },
+  {
+    "key": "syntax-cpp-erase-while-iterating",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: erase map entries while iterating without invalidating the iterator.",
+    "back": "for (auto it = m.begin(); it != m.end(); ) {\n    if (it->second == 0) it = m.erase(it);   // erase returns the next iterator\n    else ++it;\n}\n// C++20: erase_if(m, [](const auto& p) { return p.second == 0; });\nWhy: after m.erase(it), `it` is invalidated, so ++it is UB. Never erase inside a range-for."
+  },
+  {
+    "key": "syntax-cpp-ordered-first-last",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: get the smallest and largest key of a std::map / std::set, and erase the largest.",
+    "back": "int lo = m.begin()->first;\nint hi = m.rbegin()->first;   // or prev(m.end())->first\ns.erase(prev(s.end()));       // erase the largest element of a set\nAll of these are UB on an empty container: check empty() first."
+  },
+  {
+    "key": "syntax-cpp-map-lower-bound",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: in a std::map, find the first key >= x and the last key <= x.",
+    "back": "auto it = m.lower_bound(x);          // first key >= x, or end()\nauto jt = m.upper_bound(x);          // first key > x\nif (jt != m.begin()) {\n    auto le = prev(jt);              // last key <= x\n}\nUse the MEMBER m.lower_bound (O(log n)). std::lower_bound(m.begin(), m.end(), ...) walks bidirectional iterators: O(n).",
+    "pattern": "intervals"
+  },
+  {
+    "key": "syntax-cpp-set-predecessor-successor",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: find the predecessor and successor of x in a std::set.",
+    "back": "auto it = s.find(x);\nif (it != s.begin()) { int pred = *prev(it); }\nif (next(it) != s.end()) { int succ = *next(it); }\nprev/next return new iterators (they do not modify it). Decrementing begin() is UB."
+  },
+  {
+    "key": "syntax-cpp-multiset-erase-one",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: Gotcha: remove ONE copy of x from a multiset<int>.",
+    "back": "multiset<int> ms{1, 2, 2, 3};\nif (auto it = ms.find(2); it != ms.end()) ms.erase(it);   // removes one 2\nms.erase(2);                                             // removes ALL 2s\nerase(value) erases every equal element; erase(iterator) erases exactly one.",
+    "pattern": "sliding-window"
+  },
+  {
+    "key": "syntax-cpp-pq-pair-default-order",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: what does a default priority_queue<pair<int,int>> pop first?",
+    "back": "priority_queue<pair<int, int>> pq;   // max-heap\npq.push({2, 5}); pq.push({2, 9}); pq.push({1, 100});\nauto [a, b] = pq.top();              // (2, 9)\nLargest pair first: compares .first, then .second on ties. Negate values (or use greater<>) for min order.",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "syntax-cpp-pq-custom-comparator",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: declare a priority_queue with a custom comparator lambda.",
+    "back": "auto cmp = [](const pair<int, int>& a, const pair<int, int>& b) {\n    return a.second > b.second;   // true = a has LOWER priority\n};\npriority_queue<pair<int, int>, vector<pair<int, int>>, decltype(cmp)> pq(cmp);\nGotcha: the comparator is inverted vs sort: returning a > b gives a MIN-heap by second. (C++20 lets you omit the (cmp) argument.)",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "syntax-cpp-strict-weak-ordering",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: Gotcha: why can sort(v.begin(), v.end(), [](int a, int b){ return a <= b; }) crash?",
+    "back": "The comparator must be a strict weak ordering: comp(a, a) must be false.\nsort(v.begin(), v.end(), [](int a, int b) { return a < b; });   // never <=\nWith <= equal elements compare 'less' both ways -> UB; introsort can run past the array end."
+  },
+  {
+    "key": "syntax-cpp-size-t-underflow",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: Gotcha: why does `for (int i = 0; i < v.size() - 1; i++)` blow up on an empty vector?",
+    "back": "v.size() is an unsigned size_t, so 0 - 1 wraps to 2^64 - 1 and the loop indexes out of bounds.\nfor (int i = 0; i + 1 < (int)v.size(); i++) { /* safe */ }\n// or: int n = v.size(); for (int i = 0; i < n - 1; i++)\nCast to int once (int n = v.size()) and do arithmetic on n."
+  },
+  {
+    "key": "syntax-cpp-int-overflow-1ll",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: Gotcha: why is `long long p = a * b;` wrong for int a = b = 100000?",
+    "back": "long long bad = a * b;        // multiplied in int -> overflow (UB) before widening\nlong long ok = 1LL * a * b;   // promote first\nint mid = lo + (hi - lo) / 2; // avoids lo + hi overflow in binary search\nThe type of the RESULT variable does not affect how the expression is computed."
+  },
+  {
+    "key": "syntax-cpp-min-max-mixed-types",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: min/max of three values, and the mixed-type compile error.",
+    "back": "int m3 = min({a, b, c});              // initializer_list overload\nint x = max(a, (int)v.size());        // both args must be the SAME type\nlong long y = max<long long>(p, q);   // or force T explicitly\nmax(int, size_t) or max(int, long long) fails template deduction -> compile error."
+  },
+  {
+    "key": "syntax-cpp-bitset",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: basic std::bitset usage.",
+    "back": "bitset<32> b(13);              // ...1101\nbool low = b[0];\nint ones = b.count();\nb.set(5); b.reset(0); b.flip();\nstring s = b.to_string();      // 32 chars, MSB first\nbitset<1001> dp; dp[0] = 1;\ndp |= dp << w;                 // subset-sum reachability in O(n * W / 64)\nThe size must be a compile-time constant.",
+    "pattern": "bit-manipulation"
+  },
+  {
+    "key": "syntax-cpp-numeric-limits",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: get the max/min of int, long long and double.",
+    "back": "int mx = numeric_limits<int>::max();             // 2147483647\nint mn = numeric_limits<int>::min();             // -2147483648\nlong long L = numeric_limits<long long>::max();  // ~9.22e18\ndouble lowest = numeric_limits<double>::lowest();\nGotcha: numeric_limits<double>::min() is the smallest POSITIVE double, not the most negative; use lowest()."
+  },
+  {
+    "key": "syntax-cpp-ranges-sort",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: sort with C++20 ranges, including a projection.",
+    "back": "ranges::sort(v);\nranges::sort(v, greater{});\nranges::sort(people, {}, &Person::age);   // sort by member, default less\nauto it = ranges::lower_bound(v, 3);"
+  },
+  {
+    "key": "syntax-cpp-auto-ref-range-for",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: Gotcha: `for (auto row : grid)` - what's wrong?",
+    "back": "for (auto row : grid) {}              // copies every inner vector\nfor (auto& row : grid) row.push_back(0);        // modifies in place\nfor (const auto& w : words) total += w.size();  // no copy, read-only\nauto deduces a value type, so each iteration copies (slow), and writes go to the copy."
+  },
+  {
+    "key": "syntax-cpp-lambda-captures",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: lambda captures [=] vs [&] vs mutable.",
+    "back": "int cnt = 0;\nauto byVal = [=]() { return cnt + 1; };        // copy taken when the lambda is created\nauto byRef = [&]() { cnt++; };                 // modifies the outer cnt\nauto own = [cnt]() mutable { return ++cnt; };  // modifies its own copy only\nBy-value captures are const unless mutable. [&] dangles if the lambda outlives the enclosing scope."
+  },
+  {
+    "key": "syntax-cpp-recursive-lambda",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: write a recursive lambda (e.g. DFS) inside a function.",
+    "back": "// 1) std::function: simplest\nfunction<int(int)> fib = [&](int n) { return n < 2 ? n : fib(n - 1) + fib(n - 2); };\n// 2) pass itself: faster, no type erasure\nauto dfs = [&](auto&& self, int u) -> void {\n    for (int v : adj[u]) self(self, v);\n};\ndfs(dfs, 0);\nA plain `auto f = [&](...) { f(...); }` does not compile: f's type is not known inside its own initializer. (C++23: `this auto&& self`.)",
+    "pattern": "tree-dfs"
+  },
+  {
+    "key": "syntax-cpp-memset-caveats",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: Gotcha: when is memset safe for initializing an int array?",
+    "back": "int dp[100][100];\nmemset(dp, -1, sizeof dp);   // OK: every byte 0xFF -> each int is -1\nmemset(dp, 0, sizeof dp);    // OK\nmemset(dp, 1, sizeof dp);    // WRONG: each int = 0x01010101 = 16843009\nvector<int> v(10);\nfill(v.begin(), v.end(), 7); // any other value: fill / vector(n, val)\nmemset sets BYTES. Only 0, -1 (and 0x3f for INF 0x3f3f3f3f) work for ints. sizeof on a pointer parameter gives the pointer size."
+  },
+  {
+    "key": "syntax-cpp-string-concat-literals",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: Gotcha: which of these concatenations compile or misbehave?",
+    "back": "string s = \"ab\";\ns += 'c';                    // fine\nstring t = s + \"d\" + 'e';    // fine: left operand is std::string\n// string u = \"a\" + \"b\";     // error: adding two const char*\nstring w = \"abc\" + 1;        // compiles! pointer arithmetic -> \"bc\"\nstring ok = string(\"a\") + \"b\";\nString literals are char arrays, not std::string, so + on them is pointer arithmetic."
+  },
+  {
+    "key": "syntax-cpp-char-classification",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: classify and convert characters (digit, letter, case).",
+    "back": "bool d = isdigit(c), a = isalpha(c), an = isalnum(c), sp = isspace(c);\nbool lo = islower(c), up = isupper(c);\nchar l = tolower(c), u = toupper(c);   // return int; assign to char\nFor possibly non-ASCII chars pass (unsigned char)c: negative values are UB."
+  },
+  {
+    "key": "syntax-cpp-sort-unique-dedupe",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: remove duplicates from a vector.",
+    "back": "sort(v.begin(), v.end());\nv.erase(unique(v.begin(), v.end()), v.end());\nunique only collapses ADJACENT duplicates and returns the new logical end, so sort first, then erase."
+  },
+  {
+    "key": "syntax-cpp-next-permutation",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: enumerate all permutations of v (including with duplicates).",
+    "back": "sort(v.begin(), v.end());\ndo {\n    // use v\n} while (next_permutation(v.begin(), v.end()));\nStart from sorted order or you miss the permutations before the current one. Duplicates are produced only once.",
+    "pattern": "backtracking"
+  },
+  {
+    "key": "syntax-cpp-gcd-lcm",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: gcd and lcm of two integers.",
+    "back": "int g = gcd(a, b);             // C++17 <numeric>; gcd(0, x) == x\nlong long l = lcm(1LL * a, b); // widen first: a / gcd * b can overflow int\n__gcd(a, b) is a GCC extension; prefer std::gcd.",
+    "pattern": "math-geometry"
+  },
+  {
+    "key": "syntax-cpp-struct-operator-less",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: make a struct sortable / usable as a set or map key.",
+    "back": "struct Item {\n    int w, v;\n    bool operator<(const Item& o) const { return w < o.w; }\n};\nvector<Item> items{{3, 1}, {1, 2}};\nsort(items.begin(), items.end());\n// C++20: auto operator<=>(const Item&) const = default;  // memberwise\nstd::set/map treat a and b as equal when !(a < b) && !(b < a): items with equal w collapse into one key."
+  },
+  {
+    "key": "syntax-cpp-pass-by-reference",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: Gotcha: helper(vector<int> v) is slow and its changes vanish. Why?",
+    "back": "void dfs1(vector<int> v);          // COPIES the vector on every call\nvoid dfs2(vector<int>& v);         // shares; mutations visible to caller\nvoid dfs3(const vector<int>& v);   // shares; read-only, accepts temporaries\nPass-by-value copies O(n) per call; in recursion that turns O(n) work into O(n^2) and can MLE."
+  },
+  {
+    "key": "syntax-cpp-empty-container-access",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: Gotcha: what happens on v.back(), st.top() or q.front() when empty?",
+    "back": "Undefined behavior: no exception, often garbage or a crash. Always check empty().\nif (!st.empty() && st.top() == x) st.pop();   // check first\nint safe = v.at(0);                           // at() throws out_of_range; v[0] does not\nShort-circuit && guarantees top() is only evaluated when the stack is non-empty.",
+    "pattern": "stack"
+  },
+  {
+    "key": "syntax-cpp-sort-concatenation-order",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: sort strings so their concatenation is the largest possible.",
+    "back": "sort(strs.begin(), strs.end(), [](const string& a, const string& b) {\n    return a + b > b + a;\n});\nPlain descending lexicographic order fails: it puts \"30\" before \"3\" (\"303\" < \"330\"). Comparing a+b vs b+a is a valid strict weak ordering.",
+    "pattern": "greedy"
+  },
+  {
+    "key": "syntax-cpp-tuple-sort-edges",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: store weighted edges as tuples and sort by weight (Kruskal).",
+    "back": "vector<tuple<int, int, int>> edges;   // (w, u, v)\nedges.emplace_back(5, 0, 1);\nsort(edges.begin(), edges.end());     // lexicographic: weight first\nfor (auto [w, u, v] : edges) { /* union(u, v) */ }\nint w0 = get<0>(edges[0]);",
+    "pattern": "union-find"
+  },
+  {
+    "key": "syntax-cpp-integer-pow",
+    "deck": "syntax",
+    "language": "cpp",
+    "front": "C++: Gotcha: why avoid pow() for integer powers?",
+    "back": "long long risky = pow(10, 9);  // double math; truncation can give 999999999\nlong long p = 1;\nfor (int i = 0; i < 9; i++) p *= 10;   // exact\nlong long r = llround(pow(2, 20));     // if you must use pow, round\npow returns double; converting to an integer truncates, and doubles lose precision above 2^53.",
+    "pattern": "math-geometry"
+  },
+  {
+    "key": "syntax-python-max-heap",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: heapq is a min-heap. How do you use it as a max-heap of ints?",
+    "back": "Push negated values and negate again on pop:\nheapq.heappush(h, -x)\nlargest = -heapq.heappop(h)\nheapq.heappush(h, (-count, word))   # max by count, ties by smallest word\nheapq only has min-heap functions on plain lists (the _max variants are new in 3.14 and rarely available on judges).",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "syntax-python-setdefault",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: group items into lists with dict.setdefault.",
+    "back": "groups = {}\nfor w in words:\n    groups.setdefault(len(w), []).append(w)\nsetdefault returns the existing value, or inserts and returns the default. The default ([]) is built every call, even when unused."
+  },
+  {
+    "key": "syntax-python-defaultdict",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: use defaultdict for adjacency lists and counters.",
+    "back": "from collections import defaultdict\nadj = defaultdict(list)\nadj[u].append(v)\ncnt = defaultdict(int)\ncnt[x] += 1\nGotcha: merely READING adj[missing] inserts an empty list. Use `k in adj` or adj.get(k) to check.",
+    "pattern": "graph-traversal"
+  },
+  {
+    "key": "syntax-python-counter-most-common",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: Counter basics: most_common and missing keys.",
+    "back": "from collections import Counter\nc = Counter(\"banana\")\nc.most_common(2)   # [('a', 3), ('n', 2)]\nc[\"z\"]             # 0: missing keys return 0, don't raise, aren't inserted",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "syntax-python-counter-arithmetic",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: Counter arithmetic and comparison.",
+    "back": "from collections import Counter\na, b = Counter(\"aab\"), Counter(\"abc\")\na - b   # Counter({'a': 1}): drops counts <= 0\na + b   # Counter({'a': 3, 'b': 2, 'c': 1})\na & b   # min of each count; a | b -> max\nCounter(s) == Counter(t)   # anagram check",
+    "pattern": "arrays-hashing"
+  },
+  {
+    "key": "syntax-python-deque-maxlen",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: keep only the last k items with a deque.",
+    "back": "from collections import deque\nlast3 = deque(maxlen=3)\nfor x in [1, 2, 3, 4]:\n    last3.append(x)   # oldest item falls off the other end\n# last3 == deque([2, 3, 4])\nlast3.rotate(1)       # deque([4, 2, 3])"
+  },
+  {
+    "key": "syntax-python-heapify",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: turn an existing list into a heap.",
+    "back": "import heapq\nh = [5, 1, 4, 2]\nheapq.heapify(h)   # in place, O(n), returns None\nh[0]               # 1: the smallest; the rest is NOT sorted\nheapify is O(n), cheaper than n pushes (O(n log n)).",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "syntax-python-heap-tie-breaker",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: Gotcha: heappush(h, (priority, node)) raises TypeError. Why and the fix?",
+    "back": "When priorities tie, tuple comparison moves on to node; ListNode/dict objects define no <.\nheapq.heappush(h, (prio, i, node))   # i = unique counter, so node is never compared\nUse itertools.count() or the list index as i.",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "syntax-python-heappushpop-heapreplace",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: heappushpop vs heapreplace, and keeping a size-k heap.",
+    "back": "heapq.heappushpop(h, x)   # push THEN pop: returns min(x, old min)\nheapq.heapreplace(h, x)   # pop THEN push: returns old min even if x is smaller\nif len(h2) < k:\n    heapq.heappush(h2, x)\nelse:\n    heapq.heappushpop(h2, x)   # h2 keeps the k largest seen so far",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "syntax-python-insort",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: insert into a sorted list keeping it sorted.",
+    "back": "from bisect import insort\na = [1, 3, 5]\ninsort(a, 4)   # [1, 3, 4, 5]\nSearch is O(log n) but the insert shifts elements: O(n) per call. bisect/insort accept key= since 3.10.",
+    "pattern": "binary-search"
+  },
+  {
+    "key": "syntax-python-cmp-to-key",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: sort with a two-argument comparator.",
+    "back": "from functools import cmp_to_key\n\ndef cmp(a, b):\n    if a + b > b + a:\n        return -1   # a first\n    if a + b < b + a:\n        return 1\n    return 0\n\nstrs.sort(key=cmp_to_key(cmp))\nPython 3 sort has no cmp= parameter; return negative / zero / positive like C's qsort.",
+    "pattern": "greedy"
+  },
+  {
+    "key": "syntax-python-shallow-vs-deep-copy",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: shallow copy vs deepcopy, and snapshotting in backtracking.",
+    "back": "import copy\na = [[1, 2], [3]]\nb = a[:]               # shallow: b[0] is a[0] (same inner list)\nc = copy.deepcopy(a)   # fully independent\nres.append(path[:])    # backtracking: store a snapshot, not the live list\nAppending `path` itself stores a reference; later pops empty every stored result.",
+    "pattern": "backtracking"
+  },
+  {
+    "key": "syntax-python-list-multiplication-aliasing",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: Gotcha: grid = [[0] * 3] * 2; grid[0][0] = 1. What is grid?",
+    "back": "grid = [[0] * 3] * 2\ngrid[0][0] = 1   # [[1, 0, 0], [1, 0, 0]]\ngrid = [[0] * 3 for _ in range(2)]   # correct\n* repeats the REFERENCE to the same inner list. [0] * 3 is fine because ints are immutable.",
+    "pattern": "dp-2d"
+  },
+  {
+    "key": "syntax-python-str-methods",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: common str methods in interviews.",
+    "back": "s.isdigit(); s.isalpha(); s.isalnum(); s.isspace()\ns.lower(); s.upper(); s.strip()\ns.startswith(\"ab\"); s.count(\"a\"); s.replace(\"a\", \"b\")\nAll return NEW strings (str is immutable); s.lower() alone does not change s."
+  },
+  {
+    "key": "syntax-python-string-immutable",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: Gotcha: s[0] = 'x' raises TypeError. How do you edit characters?",
+    "back": "chars = list(s)\nchars[0] = \"x\"\ns = \"\".join(chars)\nstr is immutable; convert to a list, edit, then join (O(n) once)."
+  },
+  {
+    "key": "syntax-python-recursion-limit",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: Gotcha: RecursionError on a deep DFS (e.g. 10^5-node linked tree).",
+    "back": "import sys\nsys.setrecursionlimit(10**6)\nDefault limit is ~1000 frames. Raise it, or rewrite with an explicit stack for very deep inputs (C stack can still overflow).",
+    "pattern": "tree-dfs"
+  },
+  {
+    "key": "syntax-python-lru-cache-clear",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: lru_cache options, clearing, and the hashable-argument rule.",
+    "back": "from functools import lru_cache\n\n@lru_cache(maxsize=None)   # unbounded, same as @cache\ndef dp(i, used):\n    return i\n\ndp(0, (1, 2))     # args must be hashable: pass tuple(path), not a list\ndp.cache_clear()  # reset between independent inputs\nA module-level cached function keeps results across test cases; define it inside the method or call cache_clear().",
+    "pattern": "dp-1d"
+  },
+  {
+    "key": "syntax-python-int-truncation-floor-ceil",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: int(-3.7) vs math.floor, and integer ceil division.",
+    "back": "import math\nint(-3.7)          # -3: truncates toward zero\nmath.floor(-3.7)   # -4\nmath.ceil(7 / 2)   # 4\n(a + b - 1) // b   # integer ceil for a, b > 0\n-(-a // b)         # integer ceil, any signs\nPrefer integer-only ceil: float division loses precision for big ints.",
+    "pattern": "binary-search-on-answer"
+  },
+  {
+    "key": "syntax-python-zip-strict",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: Gotcha: zip on lists of different lengths.",
+    "back": "list(zip([1, 2, 3], \"ab\"))   # [(1, 'a'), (2, 'b')]: silently truncates\nlist(zip(xs, ys, strict=True))   # ValueError on length mismatch (3.10+)\nfrom itertools import zip_longest\nlist(zip_longest([1, 2], \"a\", fillvalue=None))"
+  },
+  {
+    "key": "syntax-python-any-all",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: any / all with generator expressions.",
+    "back": "has_neg = any(x < 0 for x in nums)\nall_digits = all(c.isdigit() for c in s)\nall([])   # True\nany([])   # False\nGenerators short-circuit; no need to build a list."
+  },
+  {
+    "key": "syntax-python-itertools-accumulate",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: itertools.accumulate for running sums / maxes.",
+    "back": "from itertools import accumulate\nlist(accumulate([1, 2, 3]))              # [1, 3, 6]\nlist(accumulate([3, 1, 4], max))         # [3, 3, 4] running max\nlist(accumulate([1, 2, 3], initial=0))   # [0, 1, 3, 6]",
+    "pattern": "prefix-sums"
+  },
+  {
+    "key": "syntax-python-itertools-product",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: itertools.product for nested loops / cartesian products.",
+    "back": "from itertools import product\nfor r, c in product(range(R), range(C)):\n    pass\nlist(product(\"ab\", repeat=2))   # [('a','a'), ('a','b'), ('b','a'), ('b','b')]"
+  },
+  {
+    "key": "syntax-python-combinations-permutations",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: itertools combinations vs permutations.",
+    "back": "from itertools import combinations, permutations\nlist(combinations([1, 2, 3], 2))   # [(1, 2), (1, 3), (2, 3)]\nlist(permutations([1, 2, 3], 2))   # 6 ordered pairs\nlen(list(permutations([1, 1])))    # 2: duplicates by position\nBoth yield tuples by position, not value: dedupe with set() if the input has repeats.",
+    "pattern": "backtracking"
+  },
+  {
+    "key": "syntax-python-pairwise",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: iterate over adjacent pairs.",
+    "back": "from itertools import pairwise\nlist(pairwise([1, 4, 9]))                     # [(1, 4), (4, 9)]  (3.10+)\ndiffs = [b - a for a, b in pairwise(nums)]\ndiffs = [b - a for a, b in zip(nums, nums[1:])]   # pre-3.10"
+  },
+  {
+    "key": "syntax-python-mutable-default-argument",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: Gotcha: def f(x, acc=[]) - what goes wrong?",
+    "back": "def f(x, acc=[]):   # ONE list shared by every call\n    acc.append(x)\n    return acc\nf(1); f(2)          # second call returns [1, 2]\n\ndef g(x, acc=None):\n    if acc is None:\n        acc = []\n    acc.append(x)\n    return acc\nWhy: default values are evaluated once, when the def runs."
+  },
+  {
+    "key": "syntax-python-nonlocal",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: Gotcha: updating an outer variable from a nested function.",
+    "back": "def outer():\n    best = 0\n    def dfs(x):\n        nonlocal best     # without it: UnboundLocalError\n        best = max(best, x)\n    dfs(5)\n    return best\nAssigning makes a name local. Mutating (best_list.append) needs no nonlocal; self.best also works.",
+    "pattern": "tree-dfs"
+  },
+  {
+    "key": "syntax-python-sort-returns-none",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: Gotcha: a = a.sort() - what is a?",
+    "back": "a = [3, 1, 2]\na.sort()       # in place, returns None\nb = sorted(a)  # new list; works on any iterable\na = a.sort()   # BUG: a is now None\nSame for reverse(), append(), extend(), random.shuffle(): in-place methods return None."
+  },
+  {
+    "key": "syntax-python-tuple-as-key",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: use tuples as dict keys / set members.",
+    "back": "seen = set()\nseen.add((r, c))\nmemo[(i, j)] = 5\nkey = tuple(sorted(word))   # anagram group key\nLists are unhashable (TypeError); convert to tuple. Strings like ''.join(sorted(word)) also work.",
+    "pattern": "arrays-hashing"
+  },
+  {
+    "key": "syntax-python-set-operations",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: set operators.",
+    "back": "a, b = {1, 2, 3}, {2, 3, 4}\na | b    # {1, 2, 3, 4} union\na & b    # {2, 3} intersection\na - b    # {1} difference\na ^ b    # {1, 4} symmetric difference\na <= b   # subset test (False)\n{} is an empty DICT; use set() for an empty set."
+  },
+  {
+    "key": "syntax-python-divmod",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: divmod and carry handling.",
+    "back": "q, r = divmod(17, 5)    # (3, 2)\nq, r = divmod(-17, 5)   # (-4, 3): floor semantics\ncarry, digit = divmod(total, 10)   # digit-by-digit addition",
+    "pattern": "math-geometry"
+  },
+  {
+    "key": "syntax-python-int-bit-tricks",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: int bit helpers and negative-number gotchas.",
+    "back": "(5).bit_length()    # 3\nbin(5)              # '0b101'; int(\"101\", 2) == 5\n~5                  # -6: ints act as infinite two's complement\nx & (x - 1)         # clear the lowest set bit\nx & -x              # isolate the lowest set bit\nn & 0xFFFFFFFF      # emulate a 32-bit unsigned value\nNegative ints have infinitely many leading 1 bits, so loops like `while n: n >>= 1` never end for n < 0; mask first.",
+    "pattern": "bit-manipulation"
+  },
+  {
+    "key": "syntax-python-list-remove-pop-del",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: list.pop() vs pop(0) vs remove(x) vs del.",
+    "back": "a = [1, 2, 3, 2]\na.pop()       # removes last, O(1)\na.pop(0)      # removes first, O(n): use deque.popleft\na.remove(2)   # first occurrence BY VALUE; ValueError if absent\ndel a[0]      # by index; del a[i:j] for a slice"
+  },
+  {
+    "key": "syntax-python-dict-modify-during-iteration",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: Gotcha: deleting dict keys inside `for k in d`.",
+    "back": "Changing a dict's size while iterating it raises RuntimeError. Iterate a copy:\nfor k in list(d):   # iterate over a snapshot of the keys\n    if d[k] == 0:\n        del d[k]\nOr rebuild: d = {k: v for k, v in d.items() if v != 0}.",
+    "pattern": "sliding-window"
+  },
+  {
+    "key": "syntax-python-comprehensions",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: nested, set and dict comprehensions.",
+    "back": "flat = [x for row in grid for x in row]          # outer loop comes first\npairs = [(i, j) for i in range(3) for j in range(i)]\nevens = {x for x in nums if x % 2 == 0}          # set\ninv = {v: k for k, v in d.items()}               # dict"
+  },
+  {
+    "key": "syntax-python-join-non-strings",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: Gotcha: ' '.join(nums) with a list of ints.",
+    "back": "TypeError: join only accepts strings. Convert first:\n\" \".join(map(str, nums))   # '1 2 3'"
+  },
+  {
+    "key": "syntax-python-max-min-key",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: max/min with key= and default=.",
+    "back": "longest = max(words, key=len)\ntop = max(cnt, key=cnt.get)     # dict key with the largest value\nlo = min([], default=0)         # no ValueError on empty input\nbest = max(pairs, key=lambda p: (p[1], -p[0]))\nTies return the FIRST maximal element encountered."
+  },
+  {
+    "key": "syntax-python-for-else-and-chained-compare",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: for-else and chained comparisons.",
+    "back": "for x in nums:\n    if x == target:\n        break\nelse:\n    print(\"not found\")   # runs only if the loop did NOT break\nok = 0 <= i < n          # chained: 0 <= i and i < n"
+  },
+  {
+    "key": "syntax-python-float-precision",
+    "deck": "syntax",
+    "language": "python",
+    "front": "Python: Gotcha: 0.1 + 0.2 == 0.3?",
+    "back": "0.1 + 0.2 == 0.3                        # False\nimport math\nmath.isclose(0.1 + 0.2, 0.3)            # True\nfrom fractions import Fraction          # exact rationals (slopes)\nFraction(1, 3) + Fraction(1, 6) == Fraction(1, 2)   # True\nFor slopes/ratios, prefer reduced integer pairs (dy // g, dx // g) as dict keys.",
+    "pattern": "math-geometry"
   }
 ]

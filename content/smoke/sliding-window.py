@@ -1,0 +1,11 @@
+print(longest_at_most_k_distinct([1, 2, 1, 2, 3], 2))
+print(longest_at_most_k_distinct([1, 2, 3], 0))
+print(longest_at_most_k_distinct([], 2))
+print(longest_at_most_k_distinct([4, 4, 4], 1))
+print(longest_at_most_k_distinct([1, 2, 3, 4], 10))
+
+print(shortest_with_sum_at_least([2, 3, 1, 2, 4, 3], 7))
+print(shortest_with_sum_at_least([1, 1, 1], 5))
+print(shortest_with_sum_at_least([], 1))
+print(shortest_with_sum_at_least([9], 9))
+print(shortest_with_sum_at_least([1, 4, 4], 0))

@@ -2,7 +2,7 @@
   {
     "key": "recog-max-k-consecutive-sum",
     "summary": "You get a list of daily step counts and a number k. Report the highest total over any k days in a row.",
-    "pattern": "sliding-window",
+    "pattern": "sliding-window-fixed",
     "dataStructure": "Running sum over a fixed-size window",
     "complexity": "O(n) time, O(1) space"
   },
@@ -13,5 +13,1529 @@
     "dataStructure": "Two indices moving inward from both ends",
     "complexity": "O(n) time, O(1) space",
     "problem": "two-sum-ii-input-array-is-sorted"
+  },
+  {
+    "key": "recog-nm-window-length-a",
+    "summary": "A weather station logs hourly rainfall in millimetres. Find the wettest run of exactly 6 consecutive hours.",
+    "pattern": "sliding-window-fixed",
+    "dataStructure": "Running sum over a fixed-length span",
+    "complexity": "O(n) time, O(1) space"
+  },
+  {
+    "key": "recog-nm-window-length-b",
+    "summary": "A weather station logs hourly rainfall in millimetres (never negative). Find the shortest run of consecutive hours whose total reaches at least 40 mm.",
+    "pattern": "sliding-window",
+    "dataStructure": "Left/right bounds with a running sum; shrink from the left while the total still qualifies",
+    "complexity": "O(n) time, O(1) space"
+  },
+  {
+    "key": "recog-nm-pair-order-a",
+    "summary": "A climbing gym lists its route difficulty scores in increasing order. Find two routes whose scores add up to exactly the coach's target, using no extra memory.",
+    "pattern": "two-pointers",
+    "dataStructure": "Two indices closing in from both ends",
+    "complexity": "O(n) time, O(1) space"
+  },
+  {
+    "key": "recog-nm-pair-order-b",
+    "summary": "A climbing gym lists its route difficulty scores in the order the routes were set, in no particular order. Find two routes whose scores add up to exactly the coach's target.",
+    "pattern": "arrays-hashing",
+    "dataStructure": "Hash map from score to index",
+    "complexity": "O(n) time, O(n) space",
+    "problem": "two-sum"
+  },
+  {
+    "key": "recog-nm-search-target-a",
+    "summary": "A delivery app keeps package weights in a sorted list. Report the position of the first package that weighs at least W kg.",
+    "pattern": "binary-search",
+    "dataStructure": "Lower-bound search over sorted indices",
+    "complexity": "O(log n) time, O(1) space"
+  },
+  {
+    "key": "recog-nm-search-target-b",
+    "summary": "A delivery app has packages in a fixed loading order and must ship them all within D days, loading strictly in order each day. Report the smallest truck weight limit that makes this possible.",
+    "pattern": "binary-search-on-answer",
+    "dataStructure": "Search over the capacity range with a greedy day-count check",
+    "complexity": "O(n log S) time, O(1) space"
+  },
+  {
+    "key": "recog-nm-scan-back-a",
+    "summary": "An elevator log has entries 'board at floor X' or 'exit'; each exit belongs to the most recent rider who has not yet exited. For every exit, report the floor where that rider boarded.",
+    "pattern": "stack",
+    "dataStructure": "Stack of unmatched boarding floors",
+    "complexity": "O(n) time, O(n) space"
+  },
+  {
+    "key": "recog-nm-scan-back-b",
+    "summary": "An elevator log records the floor at each stop. For every stop, report how many stops later the elevator first reaches a strictly higher floor.",
+    "pattern": "monotonic-stack",
+    "dataStructure": "Monotonic decreasing stack of indices",
+    "complexity": "O(n) time, O(n) space",
+    "problem": "daily-temperatures"
+  },
+  {
+    "key": "recog-nm-org-chart-a",
+    "summary": "A company's reporting tree is given, each manager having at most two direct reports. Find the length of the longest chain of command from the CEO down to someone with no reports.",
+    "pattern": "tree-dfs",
+    "dataStructure": "Recursive post-order depth computation",
+    "complexity": "O(n) time, O(h) space"
+  },
+  {
+    "key": "recog-nm-org-chart-b",
+    "summary": "A company's reporting tree is given, each manager having at most two direct reports. For every tier of management, name the employee standing at the far right end of that tier.",
+    "pattern": "tree-bfs",
+    "dataStructure": "Queue processed one level at a time",
+    "complexity": "O(n) time, O(w) space",
+    "problem": "binary-tree-right-side-view"
+  },
+  {
+    "key": "recog-nm-ledger-target-a",
+    "summary": "A shop's ledger lists daily net cash flow, which can go negative after refunds. Count how many runs of consecutive days add up to exactly K.",
+    "pattern": "prefix-sums",
+    "dataStructure": "Hash map from running total to number of times seen",
+    "complexity": "O(n) time, O(n) space"
+  },
+  {
+    "key": "recog-nm-ledger-target-b",
+    "summary": "A shop's ledger lists daily takings, which are always positive. Find the length of the longest run of consecutive days whose total stays at most K.",
+    "pattern": "sliding-window",
+    "dataStructure": "Left/right bounds with a running sum; shrink while over budget",
+    "complexity": "O(n) time, O(1) space"
+  },
+  {
+    "key": "recog-nm-typed-lookup-a",
+    "summary": "A search box holds 50,000 place names. As the user types each character, show how many place names begin with the letters entered so far.",
+    "pattern": "trie",
+    "dataStructure": "Trie with a word count stored at each node",
+    "complexity": "O(L) time per keystroke, O(total chars) space"
+  },
+  {
+    "key": "recog-nm-typed-lookup-b",
+    "summary": "A search box holds 50,000 banned place names. When the user submits a complete name, report whether it is on the banned list.",
+    "pattern": "arrays-hashing",
+    "dataStructure": "Hash set of names",
+    "complexity": "O(L) time per query, O(total chars) space"
+  },
+  {
+    "key": "recog-nm-tree-order-a",
+    "summary": "A product catalogue is stored as a binary tree of prices. Check that for every node, every price anywhere in its left branch is lower and every price in its right branch is higher.",
+    "pattern": "bst",
+    "dataStructure": "Recursive check passing (low, high) bounds",
+    "complexity": "O(n) time, O(h) space",
+    "problem": "validate-binary-search-tree"
+  },
+  {
+    "key": "recog-nm-tree-order-b",
+    "summary": "A product catalogue is stored as a binary tree of prices. Check that for every node, each of its direct children has a lower price than it does.",
+    "pattern": "tree-dfs",
+    "dataStructure": "Recursive comparison of each node with its children",
+    "complexity": "O(n) time, O(h) space"
+  },
+  {
+    "key": "recog-nm-repeat-locker-a",
+    "summary": "A row of n+1 lockers each holds a slip naming a locker number from 1 to n, so some number repeats. Find it without moving any slips and using only a couple of extra variables.",
+    "pattern": "linked-list",
+    "dataStructure": "Fast/slow walkers following index -> value links",
+    "complexity": "O(n) time, O(1) space",
+    "problem": "find-the-duplicate-number"
+  },
+  {
+    "key": "recog-nm-repeat-locker-b",
+    "summary": "A row of n+1 lockers each holds a slip naming a locker number from 1 to n. Memory is no concern: list every number that appears on more than one slip.",
+    "pattern": "arrays-hashing",
+    "dataStructure": "Hash set of numbers already seen",
+    "complexity": "O(n) time, O(n) space"
+  },
+  {
+    "key": "recog-nm-sorted-lookup-a",
+    "summary": "A lab keeps a sorted list of temperature offsets, some of them negative. Decide whether any single offset equals exactly V.",
+    "pattern": "binary-search",
+    "dataStructure": "Halving search over sorted indices",
+    "complexity": "O(log n) time, O(1) space"
+  },
+  {
+    "key": "recog-nm-sorted-lookup-b",
+    "summary": "A lab keeps a sorted list of temperature offsets, some of them negative. List every distinct trio of offsets that cancel out to exactly zero.",
+    "pattern": "two-pointers",
+    "dataStructure": "Fix one value, then two indices converging over the rest",
+    "complexity": "O(n^2) time, O(1) space",
+    "problem": "3sum"
+  },
+  {
+    "key": "recog-nm-range-totals-a",
+    "summary": "A fitness tracker stores minute-by-minute heart rate. Find the highest average over any block of exactly 30 consecutive minutes.",
+    "pattern": "sliding-window-fixed",
+    "dataStructure": "Running sum over a fixed-length span",
+    "complexity": "O(n) time, O(1) space"
+  },
+  {
+    "key": "recog-nm-range-totals-b",
+    "summary": "A fitness tracker stores minute-by-minute heart rate. A coach will ask thousands of questions, each naming a start and end minute, wanting the average over that span.",
+    "pattern": "prefix-sums",
+    "dataStructure": "Cumulative sum array",
+    "complexity": "O(n + q) time, O(n) space"
+  },
+  {
+    "key": "recog-nm-generations-a",
+    "summary": "A family tree is given where each person has at most two children. For each generation, report the youngest member.",
+    "pattern": "tree-bfs",
+    "dataStructure": "Queue processed one level at a time",
+    "complexity": "O(n) time, O(w) space"
+  },
+  {
+    "key": "recog-nm-generations-b",
+    "summary": "A family tree is given where each person has at most two children. Decide whether some line of descent from the founder to a childless member has ages adding up to exactly X.",
+    "pattern": "tree-dfs",
+    "dataStructure": "Recursive descent carrying the remaining total",
+    "complexity": "O(n) time, O(h) space"
+  },
+  {
+    "key": "recog-nm-digit-delete-a",
+    "summary": "A keypad log records digits as they were typed, with '<' meaning backspace (erase the previous surviving digit). Output the digits that remain.",
+    "pattern": "stack",
+    "dataStructure": "Stack of surviving characters",
+    "complexity": "O(n) time, O(n) space"
+  },
+  {
+    "key": "recog-nm-digit-delete-b",
+    "summary": "A keypad log records a string of digits. You may erase exactly k digits of your choosing; output the smallest number that remains.",
+    "pattern": "monotonic-stack",
+    "dataStructure": "Monotonic increasing stack of digits",
+    "complexity": "O(n) time, O(n) space"
+  },
+  {
+    "key": "recog-nm-station-gap-a",
+    "summary": "Charging stations sit at sorted mile markers along a highway. For a driver at mile p, report the nearest station at or beyond p.",
+    "pattern": "binary-search",
+    "dataStructure": "Lower-bound search over sorted mile markers",
+    "complexity": "O(log n) time, O(1) space"
+  },
+  {
+    "key": "recog-nm-station-gap-b",
+    "summary": "Charging stations sit at sorted mile markers along a highway. You may build k new ones anywhere; minimise the largest gap between neighbouring stations.",
+    "pattern": "binary-search-on-answer",
+    "dataStructure": "Search over the gap length with a count-of-new-stations check",
+    "complexity": "O(n log R) time, O(1) space"
+  },
+  {
+    "key": "recog-nm-reverse-playlist-a",
+    "summary": "A playlist is stored as song records that each know only which song plays next. Reverse the playback order in place.",
+    "pattern": "linked-list",
+    "dataStructure": "Three references re-wiring next links",
+    "complexity": "O(n) time, O(1) space",
+    "problem": "reverse-linked-list"
+  },
+  {
+    "key": "recog-nm-reverse-playlist-b",
+    "summary": "A playlist is stored as an indexed array of songs. Reverse the playback order in place.",
+    "pattern": "two-pointers",
+    "dataStructure": "Swap from both ends moving inward",
+    "complexity": "O(n) time, O(1) space"
+  },
+  {
+    "key": "recog-nm-root-words-a",
+    "summary": "An editor has a list of short root words. In a sentence, replace each word with the shortest root it begins with, if there is one.",
+    "pattern": "trie",
+    "dataStructure": "Trie of roots; walk each word until a root ends",
+    "complexity": "O(total chars) time, O(total root chars) space"
+  },
+  {
+    "key": "recog-nm-root-words-b",
+    "summary": "An editor has a list of word -> synonym replacements. In a sentence, replace each word that exactly matches an entry with its synonym.",
+    "pattern": "arrays-hashing",
+    "dataStructure": "Hash map from word to synonym",
+    "complexity": "O(total chars) time, O(dictionary size) space"
+  },
+  {
+    "key": "recog-nm-song-run-a",
+    "summary": "A radio log lists song IDs in play order. Find the longest stretch of back-to-back plays in which no song repeats.",
+    "pattern": "sliding-window",
+    "dataStructure": "Hash map from ID to last position plus a moving left boundary",
+    "complexity": "O(n) time, O(k) space",
+    "problem": "longest-substring-without-repeating-characters"
+  },
+  {
+    "key": "recog-nm-song-run-b",
+    "summary": "A radio log lists song IDs in play order. Find the largest group of IDs forming an unbroken numeric run (like 41, 42, 43), no matter when they were played.",
+    "pattern": "arrays-hashing",
+    "dataStructure": "Hash set; only start counting from IDs with no predecessor",
+    "complexity": "O(n) time, O(n) space",
+    "problem": "longest-consecutive-sequence"
+  },
+  {
+    "key": "recog-nm-floor-price-a",
+    "summary": "A fixed, sorted list of ticket prices is published in the morning. For each customer's budget, report the most expensive ticket they can afford.",
+    "pattern": "binary-search",
+    "dataStructure": "Upper-bound search over sorted prices",
+    "complexity": "O(log n) time per query, O(1) space"
+  },
+  {
+    "key": "recog-nm-floor-price-b",
+    "summary": "Ticket prices are added and withdrawn all day as seats sell and get released. Between changes, customers ask for the most expensive ticket within their budget.",
+    "pattern": "bst",
+    "dataStructure": "Balanced BST / ordered set with floor queries",
+    "complexity": "O(log n) time per operation, O(n) space"
+  },
+  {
+    "key": "recog-anagram-badges",
+    "summary": "Two name badges came back from the engraver. Check whether one uses exactly the same letters as the other, just in a different order.",
+    "pattern": "arrays-hashing",
+    "dataStructure": "Array of 26 letter counts",
+    "complexity": "O(n) time, O(1) space",
+    "problem": "valid-anagram"
+  },
+  {
+    "key": "recog-group-scrambled-tags",
+    "summary": "A warehouse receives product codes whose letters were shuffled in transit. Bucket together all codes that are rearrangements of one another.",
+    "pattern": "arrays-hashing",
+    "dataStructure": "Hash map from letter-count signature to list of codes",
+    "complexity": "O(n * L) time, O(n * L) space",
+    "problem": "group-anagrams"
+  },
+  {
+    "key": "recog-sudoku-audit",
+    "summary": "A puzzle app audits a half-filled 9x9 number grid: among the filled cells, no digit may repeat in any row, column or 3x3 box.",
+    "pattern": "arrays-hashing",
+    "dataStructure": "Hash sets per row, column and box",
+    "complexity": "O(1) time, O(1) space (fixed 9x9 board)"
+  },
+  {
+    "key": "recog-product-except-self",
+    "summary": "Each station on an assembly line has a scaling factor. For every station, report the product of all the other stations' factors, without using division.",
+    "pattern": "prefix-sums",
+    "dataStructure": "Left and right running products",
+    "complexity": "O(n) time, O(1) extra space",
+    "problem": "product-of-array-except-self"
+  },
+  {
+    "key": "recog-balanced-vote-span",
+    "summary": "A poll log records each vote as +1 (for) or -1 (against). Find the longest run of consecutive votes with equal numbers of fors and againsts.",
+    "pattern": "prefix-sums",
+    "dataStructure": "Hash map from running balance to first index seen",
+    "complexity": "O(n) time, O(n) space"
+  },
+  {
+    "key": "recog-road-closures",
+    "summary": "A city books road works: each job closes lanes on blocks L through R. After all jobs are booked, report how many jobs touch each block.",
+    "pattern": "prefix-sums",
+    "dataStructure": "Difference array followed by a running sum",
+    "complexity": "O(n + m) time, O(n) space"
+  },
+  {
+    "key": "recog-pivot-day",
+    "summary": "A trader has a list of daily profits and losses. Find the first day where the total of all days before it equals the total of all days after it.",
+    "pattern": "prefix-sums",
+    "dataStructure": "Grand total plus a running left total",
+    "complexity": "O(n) time, O(1) space"
+  },
+  {
+    "key": "recog-farm-yield-rectangles",
+    "summary": "A farm map stores the crop yield of each square plot. Many queries each ask for the total yield inside an axis-aligned rectangle of plots.",
+    "pattern": "prefix-sums",
+    "dataStructure": "2D cumulative sum table",
+    "complexity": "O(r*c + q) time, O(r*c) space"
+  },
+  {
+    "key": "recog-palindrome-plate",
+    "summary": "A licence-plate checker ignores spaces, dashes and letter case. Decide whether a plate reads the same forwards and backwards.",
+    "pattern": "two-pointers",
+    "dataStructure": "Two indices from both ends skipping non-alphanumerics",
+    "complexity": "O(n) time, O(1) space",
+    "problem": "valid-palindrome"
+  },
+  {
+    "key": "recog-tarp-between-posts",
+    "summary": "Fence posts of various heights stand in a line. Choose two posts so a tarp strung between them can hold the most water, given it is limited by the shorter post and the distance between them.",
+    "pattern": "two-pointers",
+    "dataStructure": "Two indices from both ends; move the shorter one inward",
+    "complexity": "O(n) time, O(1) space",
+    "problem": "container-with-most-water"
+  },
+  {
+    "key": "recog-zero-scores-to-back",
+    "summary": "A leaderboard array contains some zero scores from players who never played. Move all zeros to the end in place, keeping the other scores in their original order.",
+    "pattern": "two-pointers",
+    "dataStructure": "Read index and write index",
+    "complexity": "O(n) time, O(1) space"
+  },
+  {
+    "key": "recog-scrambled-code-in-log",
+    "summary": "A security scanner must detect whether any scrambled copy of a short code word appears as a contiguous chunk of a long log line.",
+    "pattern": "sliding-window-fixed",
+    "dataStructure": "Letter counts over a span the length of the code word",
+    "complexity": "O(n) time, O(1) space",
+    "problem": "permutation-in-string"
+  },
+  {
+    "key": "recog-peak-per-minute",
+    "summary": "A stock ticker emits a price every second. For every 60-second stretch, report the highest price within it.",
+    "pattern": "sliding-window-fixed",
+    "dataStructure": "Deque of indices with decreasing prices",
+    "complexity": "O(n) time, O(k) space"
+  },
+  {
+    "key": "recog-vowel-heavy-subtitle",
+    "summary": "A subtitle file is one long string. Find the stretch of exactly k characters that contains the most vowels.",
+    "pattern": "sliding-window-fixed",
+    "dataStructure": "Vowel count updated as one char enters and one leaves",
+    "complexity": "O(n) time, O(1) space"
+  },
+  {
+    "key": "recog-probe-match-starts",
+    "summary": "In a DNA read, list every starting position where the next m letters are a rearrangement of a given probe sequence.",
+    "pattern": "sliding-window-fixed",
+    "dataStructure": "Letter counts over a span of length m",
+    "complexity": "O(n) time, O(1) space"
+  },
+  {
+    "key": "recog-repaint-tiles",
+    "summary": "A row of coloured tiles may have at most k tiles repainted. What is the longest run of same-coloured tiles you can produce?",
+    "pattern": "sliding-window",
+    "dataStructure": "Colour counts within the current span plus the max frequency",
+    "complexity": "O(n) time, O(1) space",
+    "problem": "longest-repeating-character-replacement"
+  },
+  {
+    "key": "recog-banner-letters",
+    "summary": "A sign-maker has a long banner string and a required multiset of letters. Find the shortest contiguous piece of the banner that contains every required letter.",
+    "pattern": "sliding-window",
+    "dataStructure": "Need/have counts with expanding and contracting bounds",
+    "complexity": "O(n + m) time, O(1) space",
+    "problem": "minimum-window-substring"
+  },
+  {
+    "key": "recog-two-baskets",
+    "summary": "A hiker walks past a row of trees, each bearing one fruit type, carrying two baskets that can each hold only a single type. Find the longest unbroken stretch of trees she can harvest.",
+    "pattern": "sliding-window",
+    "dataStructure": "Hash map of type counts within the current span",
+    "complexity": "O(n) time, O(1) space"
+  },
+  {
+    "key": "recog-card-flip-profit",
+    "summary": "A collector tracks a trading card's market price day by day and may buy once, then sell once on a later day. Find the largest possible profit.",
+    "pattern": "sliding-window",
+    "dataStructure": "Running minimum price so far",
+    "complexity": "O(n) time, O(1) space",
+    "problem": "best-time-to-buy-and-sell-stock"
+  },
+  {
+    "key": "recog-config-brackets",
+    "summary": "A config file nests settings using (), [] and {}. Before parsing, verify that every opener is closed by its matching closer in the right order.",
+    "pattern": "stack",
+    "dataStructure": "Stack of open brackets",
+    "complexity": "O(n) time, O(n) space",
+    "problem": "valid-parentheses"
+  },
+  {
+    "key": "recog-desk-calculator",
+    "summary": "An old desk calculator takes tokens where each operator comes after its two operands (for example 3 4 + 2 *). Compute the final value.",
+    "pattern": "stack",
+    "dataStructure": "Stack of operand values",
+    "complexity": "O(n) time, O(n) space",
+    "problem": "evaluate-reverse-polish-notation"
+  },
+  {
+    "key": "recog-undo-lowest-score",
+    "summary": "A game's move history supports add move, undo last move, view last move, and instantly report the lowest score among moves still in the history.",
+    "pattern": "stack",
+    "dataStructure": "Stack of (value, minimum so far) pairs",
+    "complexity": "O(1) time per operation, O(n) space",
+    "problem": "min-stack"
+  },
+  {
+    "key": "recog-path-cleaner",
+    "summary": "A file explorer receives typed paths full of '.', '..' and doubled slashes. Output the cleaned-up absolute path.",
+    "pattern": "stack",
+    "dataStructure": "Stack of directory names",
+    "complexity": "O(n) time, O(n) space"
+  },
+  {
+    "key": "recog-nested-repeat-decode",
+    "summary": "A compression format writes repeated text as count[text], and blocks can nest, as in 3[ab2[c]]. Expand an encoded string to its full form.",
+    "pattern": "stack",
+    "dataStructure": "Stack of (repeat count, partial string) frames",
+    "complexity": "O(output) time, O(n) space"
+  },
+  {
+    "key": "recog-billboard-facades",
+    "summary": "A street has a row of buildings, each one unit wide with its own height. Find the area of the largest rectangular billboard that fits flush against the facades, resting on the ground.",
+    "pattern": "monotonic-stack",
+    "dataStructure": "Monotonic increasing stack of indices",
+    "complexity": "O(n) time, O(n) space",
+    "problem": "largest-rectangle-in-histogram"
+  },
+  {
+    "key": "recog-truck-convoys",
+    "summary": "Trucks at different positions on a one-lane road head for the same depot at constant speeds; a faster truck that catches a slower one must travel behind it. Count how many groups arrive.",
+    "pattern": "monotonic-stack",
+    "dataStructure": "Stack of arrival times, processed from nearest to farthest",
+    "complexity": "O(n log n) time, O(n) space"
+  },
+  {
+    "key": "recog-price-span-days",
+    "summary": "For each day's share price as it arrives, report how many consecutive days up to and including today had a price no higher than today's.",
+    "pattern": "monotonic-stack",
+    "dataStructure": "Monotonic decreasing stack of (price, span) pairs",
+    "complexity": "O(n) time, O(n) space"
+  },
+  {
+    "key": "recog-round-table-taller",
+    "summary": "Guests of various heights sit around a round table. For each guest, find the first taller guest going clockwise, wrapping around if needed.",
+    "pattern": "monotonic-stack",
+    "dataStructure": "Monotonic stack of indices over two passes of the circle",
+    "complexity": "O(n) time, O(n) space"
+  },
+  {
+    "key": "recog-coldest-block-total",
+    "summary": "For every contiguous block of a list of daily low temperatures, take the coldest reading in the block. Report the sum of all those minimums.",
+    "pattern": "monotonic-stack",
+    "dataStructure": "Monotonic stacks giving previous and next smaller elements",
+    "complexity": "O(n) time, O(n) space"
+  },
+  {
+    "key": "recog-rotated-timetable",
+    "summary": "A bus timetable was sorted by departure time, then rotated so the list starts mid-day. Find the earliest departure in logarithmic time.",
+    "pattern": "binary-search",
+    "dataStructure": "Halving search comparing the middle to the right end",
+    "complexity": "O(log n) time, O(1) space",
+    "problem": "find-minimum-in-rotated-sorted-array"
+  },
+  {
+    "key": "recog-stadium-ticket-grid",
+    "summary": "A stadium seating chart lists ticket numbers row by row; each row is sorted and starts after the previous row's last number. Check whether a given ticket number exists.",
+    "pattern": "binary-search",
+    "dataStructure": "Search treating the grid as one flattened sorted list",
+    "complexity": "O(log(r*c)) time, O(1) space"
+  },
+  {
+    "key": "recog-settings-history",
+    "summary": "A settings service records each setting's value along with an increasing timestamp. Answer queries for setting S's value as of time t, meaning the latest value written at or before t.",
+    "pattern": "binary-search",
+    "dataStructure": "Hash map to sorted (timestamp, value) lists, upper-bound search",
+    "complexity": "O(log n) time per query, O(n) space"
+  },
+  {
+    "key": "recog-snack-pace",
+    "summary": "A hiker has piles of trail snacks and h hours before the hut closes. Each hour she eats from a single pile at a fixed pace, and any leftover waits for a later hour. Find the slowest pace that finishes everything in time.",
+    "pattern": "binary-search-on-answer",
+    "dataStructure": "Search over pace with a ceiling-division hour count",
+    "complexity": "O(n log M) time, O(1) space",
+    "problem": "koko-eating-bananas"
+  },
+  {
+    "key": "recog-split-chapters",
+    "summary": "A book's chapters (page counts, in order) must be divided among m translators, each taking a contiguous block. Minimise the largest number of pages any one translator gets.",
+    "pattern": "binary-search-on-answer",
+    "dataStructure": "Search over max load with a greedy partition check",
+    "complexity": "O(n log S) time, O(1) space"
+  },
+  {
+    "key": "recog-bloom-bouquets",
+    "summary": "Each plant in a garden row blooms on a known day. You need m bouquets, each made from k adjacent bloomed plants. Find the earliest day this is possible.",
+    "pattern": "binary-search-on-answer",
+    "dataStructure": "Search over day with a linear scan check",
+    "complexity": "O(n log D) time, O(1) space"
+  },
+  {
+    "key": "recog-campsite-spread",
+    "summary": "Choose c spots from a list of campsite markers so that the smallest distance between any two chosen campers is as large as possible.",
+    "pattern": "binary-search-on-answer",
+    "dataStructure": "Sort, then search over minimum distance with greedy placement",
+    "complexity": "O(n log n + n log R) time, O(1) space"
+  },
+  {
+    "key": "recog-largest-tiled-square",
+    "summary": "A tile shop has N square tiles. Find the side length of the largest full square floor (whole tiles only) it can lay.",
+    "pattern": "binary-search-on-answer",
+    "dataStructure": "Search over side length checking side^2 <= N",
+    "complexity": "O(log N) time, O(1) space"
+  },
+  {
+    "key": "recog-cable-pieces",
+    "summary": "You have cables of different lengths and need at least k pieces of equal whole-number length. Find the longest piece length you can achieve.",
+    "pattern": "binary-search-on-answer",
+    "dataStructure": "Search over piece length summing floor(len / L)",
+    "complexity": "O(n log M) time, O(1) space"
+  },
+  {
+    "key": "recog-model-railway-loop",
+    "summary": "A model railway's track pieces each point to the next piece. Starting from the station, decide whether a train would circle forever, using constant extra memory.",
+    "pattern": "linked-list",
+    "dataStructure": "Fast and slow walkers",
+    "complexity": "O(n) time, O(1) space",
+    "problem": "linked-list-cycle"
+  },
+  {
+    "key": "recog-merge-ticket-chains",
+    "summary": "Two lines of customers, each already ordered by ticket number and stored as chained records, must be combined into one ordered chain without copying any records.",
+    "pattern": "linked-list",
+    "dataStructure": "Dummy head with a tail reference splicing nodes",
+    "complexity": "O(n + m) time, O(1) space",
+    "problem": "merge-two-sorted-lists"
+  },
+  {
+    "key": "recog-conga-drop",
+    "summary": "A conga line is stored as chained dancer records. Remove the dancer who is n-th from the back in a single pass.",
+    "pattern": "linked-list",
+    "dataStructure": "Two walkers spaced n apart",
+    "complexity": "O(n) time, O(1) space",
+    "problem": "remove-nth-node-from-end-of-list"
+  },
+  {
+    "key": "recog-parade-weave",
+    "summary": "A parade order is stored as chained records. Rearrange it in place as first, last, second, second-to-last, and so on.",
+    "pattern": "linked-list",
+    "dataStructure": "Find the middle, reverse the second half, then weave",
+    "complexity": "O(n) time, O(1) space"
+  },
+  {
+    "key": "recog-thumbnail-memory",
+    "summary": "A photo app keeps at most N thumbnails in memory; viewing one refreshes it, and adding one beyond N evicts the thumbnail untouched the longest. Both actions must be constant time.",
+    "pattern": "linked-list",
+    "dataStructure": "Hash map plus doubly linked list",
+    "complexity": "O(1) time per operation, O(N) space",
+    "problem": "lru-cache"
+  },
+  {
+    "key": "recog-flip-menu",
+    "summary": "A nested menu where each item has at most two sub-items must be mirrored, so every left sub-item swaps places with its right sibling all the way down.",
+    "pattern": "tree-dfs",
+    "dataStructure": "Recursive swap of children",
+    "complexity": "O(n) time, O(h) space",
+    "problem": "invert-binary-tree"
+  },
+  {
+    "key": "recog-longest-cave-walk",
+    "summary": "A cave system branches like a binary tree. Find the longest walk, counted in tunnels, between any two chambers.",
+    "pattern": "tree-dfs",
+    "dataStructure": "Post-order heights tracking the best left + right sum",
+    "complexity": "O(n) time, O(h) space",
+    "problem": "diameter-of-binary-tree"
+  },
+  {
+    "key": "recog-unbeaten-checkpoints",
+    "summary": "Checkpoints on a mountain form a binary tree from base camp. Count checkpoints whose altitude is at least as high as every checkpoint on the route from base camp to it.",
+    "pattern": "tree-dfs",
+    "dataStructure": "Recursive descent carrying the highest altitude so far",
+    "complexity": "O(n) time, O(h) space",
+    "problem": "count-good-nodes-in-binary-tree"
+  },
+  {
+    "key": "recog-rebuild-room-tree",
+    "summary": "You have two visit logs of the same binary tree of rooms: one lists a room before its sub-rooms, the other lists left sub-rooms, then the room, then right sub-rooms. Reconstruct the tree.",
+    "pattern": "tree-dfs",
+    "dataStructure": "Recursion with a hash map from value to position in the second log",
+    "complexity": "O(n) time, O(n) space"
+  },
+  {
+    "key": "recog-rooms-by-distance",
+    "summary": "An evacuation plan stores rooms as a binary tree rooted at the lobby. Produce the rooms grouped by how many doors away from the lobby they are, nearest group first.",
+    "pattern": "tree-bfs",
+    "dataStructure": "Queue processed one level at a time",
+    "complexity": "O(n) time, O(w) space",
+    "problem": "binary-tree-level-order-traversal"
+  },
+  {
+    "key": "recog-fewest-questions",
+    "summary": "A support chatbot's decision tree branches on yes/no questions. Find the fewest questions needed to reach any final answer, stopping as soon as one is found.",
+    "pattern": "tree-bfs",
+    "dataStructure": "Queue, stopping at the first node with no children",
+    "complexity": "O(n) time, O(w) space"
+  },
+  {
+    "key": "recog-alternating-bracket-print",
+    "summary": "Print a tournament bracket tree one round at a time, alternating left-to-right and right-to-left on successive rounds.",
+    "pattern": "tree-bfs",
+    "dataStructure": "Queue per level, reversing alternate levels",
+    "complexity": "O(n) time, O(w) space"
+  },
+  {
+    "key": "recog-tier-average-salary",
+    "summary": "In a company tree, report the average salary of each tier of management, from the top tier down.",
+    "pattern": "tree-bfs",
+    "dataStructure": "Queue per level with running sums",
+    "complexity": "O(n) time, O(w) space"
+  },
+  {
+    "key": "recog-relay-tower-links",
+    "summary": "In a perfect binary tree of relay towers, give each tower a link to the next tower to its right on the same tier (or none at the end).",
+    "pattern": "tree-bfs",
+    "dataStructure": "Level-by-level traversal wiring neighbours",
+    "complexity": "O(n) time, O(w) space"
+  },
+  {
+    "key": "recog-kth-cheapest-listing",
+    "summary": "Listings are stored in a binary tree ordered by price, smaller to the left and larger to the right. Report the k-th cheapest listing.",
+    "pattern": "bst",
+    "dataStructure": "In-order traversal stopping at the k-th node",
+    "complexity": "O(h + k) time, O(h) space",
+    "problem": "kth-smallest-element-in-a-bst"
+  },
+  {
+    "key": "recog-shared-directory-ancestor",
+    "summary": "A name directory is stored as a binary tree ordered alphabetically from left to right. Find the lowest node that sits above both of two given names.",
+    "pattern": "bst",
+    "dataStructure": "Walk down from the root comparing both keys",
+    "complexity": "O(h) time, O(1) space",
+    "problem": "lowest-common-ancestor-of-a-binary-search-tree"
+  },
+  {
+    "key": "recog-sorted-ids-to-tree",
+    "summary": "A sorted list of employee IDs must be loaded into an ordered lookup tree whose height is as small as possible.",
+    "pattern": "bst",
+    "dataStructure": "Recursive midpoint selection",
+    "complexity": "O(n) time, O(log n) space"
+  },
+  {
+    "key": "recog-price-band-total",
+    "summary": "Products sit in a binary tree ordered by price. Sum the prices of all products between L and R, skipping whole branches that cannot contain any.",
+    "pattern": "bst",
+    "dataStructure": "Pruned DFS using the ordering",
+    "complexity": "O(n) time, O(h) space"
+  },
+  {
+    "key": "recog-reservation-insert",
+    "summary": "A hotel stores reservations in a binary tree ordered by check-in date. Add a new reservation so the ordering still holds.",
+    "pattern": "bst",
+    "dataStructure": "Walk down comparing keys, attach at an empty child",
+    "complexity": "O(h) time, O(1) space"
+  },
+  {
+    "key": "recog-phrasebook-store",
+    "summary": "Build a phrasebook supporting add-phrase, exact lookup, and 'does any phrase begin with these letters?', each in time proportional to the input length.",
+    "pattern": "trie",
+    "dataStructure": "Trie of character nodes with end-of-word markers",
+    "complexity": "O(L) time per operation, O(total chars) space",
+    "problem": "implement-trie-prefix-tree"
+  },
+  {
+    "key": "recog-crossword-wildcards",
+    "summary": "A crossword helper stores words and answers queries where '.' stands for any single letter, such as 'c.t'.",
+    "pattern": "trie",
+    "dataStructure": "Trie with DFS branching on wildcard characters",
+    "complexity": "O(L) time per add, O(26^w * L) worst-case query, O(total chars) space"
+  },
+  {
+    "key": "recog-letter-grid-wordlist",
+    "summary": "In a letter-grid game, given a board and thousands of candidate words, find every word that can be traced through adjacent cells without reusing a cell.",
+    "pattern": "trie",
+    "dataStructure": "Trie of candidate words guiding a grid DFS",
+    "complexity": "O(r*c*4^L) time, O(total chars) space",
+    "problem": "word-search-ii"
+  },
+  {
+    "key": "recog-badge-max-xor",
+    "summary": "Security badge IDs are 32-bit numbers. Find the pair of badges whose bitwise XOR is largest.",
+    "pattern": "trie",
+    "dataStructure": "Binary trie over the bits of each ID",
+    "complexity": "O(32n) time, O(32n) space"
+  },
+  {
+    "key": "recog-letter-by-letter-word",
+    "summary": "Find the longest word in a dictionary that can be built one letter at a time, where every shorter version obtained by dropping letters from the end is also in the dictionary.",
+    "pattern": "trie",
+    "dataStructure": "Trie, DFS only through nodes that end a word",
+    "complexity": "O(total chars) time, O(total chars) space"
+  },
+  {
+    "key": "recog-nm-bfs-vs-dijkstra-a",
+    "summary": "A courier hops between towns on a road map where every road takes exactly one hour to drive. Find the earliest arrival time at the destination town.",
+    "pattern": "graph-traversal",
+    "dataStructure": "Adjacency list + FIFO queue + visited set",
+    "complexity": "O(V + E) time, O(V) space"
+  },
+  {
+    "key": "recog-nm-bfs-vs-dijkstra-b",
+    "summary": "A courier hops between towns on a road map where each road has its own driving time in hours. Find the earliest arrival time at the destination town.",
+    "pattern": "dijkstra",
+    "dataStructure": "Adjacency list + min-heap of (distance, node)",
+    "complexity": "O(E log V) time, O(V + E) space"
+  },
+  {
+    "key": "recog-nm-topo-vs-uf-a",
+    "summary": "A training program lists rules of the form 'module X must be passed before module Y'. Decide whether a trainee can ever complete every module.",
+    "pattern": "topological-sort",
+    "dataStructure": "Adjacency list + in-degree array + queue",
+    "complexity": "O(V + E) time, O(V + E) space",
+    "problem": "course-schedule"
+  },
+  {
+    "key": "recog-nm-topo-vs-uf-b",
+    "summary": "An office network lists two-way cables of the form 'machine X is wired to machine Y', and was meant to have no loops. Report the cable whose addition first closed a loop.",
+    "pattern": "union-find",
+    "dataStructure": "Parent array with path compression + union by rank",
+    "complexity": "O(E * alpha(V)) time, O(V) space",
+    "problem": "redundant-connection"
+  },
+  {
+    "key": "recog-nm-coin-system-a",
+    "summary": "A vending kiosk dispenses change from unlimited tubes of 1, 5, 10 and 25 cent coins. Hand back a given amount using as few coins as possible.",
+    "pattern": "greedy",
+    "dataStructure": "Denominations sorted descending, no extra storage",
+    "complexity": "O(d) time, O(1) space"
+  },
+  {
+    "key": "recog-nm-coin-system-b",
+    "summary": "A vending kiosk dispenses change from unlimited tubes of coins whose values the operator configures freely (say 1, 7 and 10 cents). Hand back a given amount using as few coins as possible, or say it cannot be done.",
+    "pattern": "dp-knapsack-subsequence",
+    "dataStructure": "1D array best[amount]",
+    "complexity": "O(amount * d) time, O(amount) space",
+    "problem": "coin-change"
+  },
+  {
+    "key": "recog-nm-cargo-split-a",
+    "summary": "A trader's camel can carry W kilos. Sacks of saffron, pepper and tea each have a weight and a market value, and any sack may be partly emptied to fit. Maximise the value carried.",
+    "pattern": "greedy",
+    "dataStructure": "Items sorted by value-per-kilo",
+    "complexity": "O(n log n) time, O(1) space"
+  },
+  {
+    "key": "recog-nm-cargo-split-b",
+    "summary": "A trader's camel can carry W kilos. Sealed crates of saffron, pepper and tea each have a weight and a market value, and a crate is either loaded whole or left behind. Maximise the value carried.",
+    "pattern": "dp-knapsack-subsequence",
+    "dataStructure": "1D array best[capacity] iterated backwards per item",
+    "complexity": "O(n * W) time, O(W) space"
+  },
+  {
+    "key": "recog-nm-list-vs-count-ways-a",
+    "summary": "A caterer's menu has dishes at fixed prices and any dish can be ordered several times. Print every distinct order (ignoring order of dishes) that spends the party budget exactly.",
+    "pattern": "backtracking",
+    "dataStructure": "Recursion with a current-choice list and start index",
+    "complexity": "O(2^(B/m)) time, O(B/m) space",
+    "problem": "combination-sum"
+  },
+  {
+    "key": "recog-nm-list-vs-count-ways-b",
+    "summary": "A caterer's menu has dishes at fixed prices and any dish can be ordered several times. Report only how many distinct orders (ignoring order of dishes) spend the party budget exactly.",
+    "pattern": "dp-knapsack-subsequence",
+    "dataStructure": "1D array ways[budget], outer loop over dishes",
+    "complexity": "O(n * B) time, O(B) space",
+    "problem": "coin-change-ii"
+  },
+  {
+    "key": "recog-nm-merge-vs-rooms-a",
+    "summary": "A clinic exports one doctor's appointment slots as start/end times in random order. Produce the doctor's calendar as a minimal list of solid busy blocks.",
+    "pattern": "intervals",
+    "dataStructure": "Intervals sorted by start + output list",
+    "complexity": "O(n log n) time, O(n) space",
+    "problem": "merge-intervals"
+  },
+  {
+    "key": "recog-nm-merge-vs-rooms-b",
+    "summary": "A clinic exports all appointment slots as start/end times in random order. Work out how many consulting rooms must exist so that no appointment ever waits for a room.",
+    "pattern": "heap-top-k",
+    "dataStructure": "Intervals sorted by start + min-heap of end times",
+    "complexity": "O(n log n) time, O(n) space",
+    "problem": "meeting-rooms-ii"
+  },
+  {
+    "key": "recog-nm-reinvest-vs-budget-a",
+    "summary": "A studio may take at most k commissions. Each needs a minimum bank balance to start and pays a profit that is added to the balance when it ends. Choose commissions to end with the most money.",
+    "pattern": "heap-top-k",
+    "dataStructure": "Projects sorted by requirement + max-heap of affordable profits",
+    "complexity": "O(n log n) time, O(n) space"
+  },
+  {
+    "key": "recog-nm-reinvest-vs-budget-b",
+    "summary": "A studio has a fixed budget. Each commission costs a price to accept and earns nothing back during the planning period. Accept as many commissions as the budget allows.",
+    "pattern": "greedy",
+    "dataStructure": "Costs sorted ascending",
+    "complexity": "O(n log n) time, O(1) space"
+  },
+  {
+    "key": "recog-nm-grid-route-a",
+    "summary": "A warehouse floor is a grid with some shelving cells blocked. A robot moves up, down, left or right one cell at a time. Find the fewest moves from the dock to the packing station.",
+    "pattern": "graph-traversal",
+    "dataStructure": "Queue of cells + visited grid",
+    "complexity": "O(m * n) time, O(m * n) space"
+  },
+  {
+    "key": "recog-nm-grid-route-b",
+    "summary": "A warehouse floor is a grid. A robot starts at the top-left corner and may only move right or down one cell at a time. Count how many different routes reach the bottom-right packing station.",
+    "pattern": "dp-2d",
+    "dataStructure": "2D table (or one rolling row) of route counts",
+    "complexity": "O(m * n) time, O(n) space",
+    "problem": "unique-paths"
+  },
+  {
+    "key": "recog-nm-static-vs-growing-land-a",
+    "summary": "A satellite photo is a grid of water and land pixels. Count how many separate land masses appear, where pixels connect only edge to edge.",
+    "pattern": "graph-traversal",
+    "dataStructure": "Grid + DFS/BFS flood fill marking visited",
+    "complexity": "O(m * n) time, O(m * n) space",
+    "problem": "number-of-islands"
+  },
+  {
+    "key": "recog-nm-static-vs-growing-land-b",
+    "summary": "A volcanic sea starts as all water, and new land pixels rise one at a time. After each new pixel, report how many separate land masses exist, where pixels connect only edge to edge.",
+    "pattern": "union-find",
+    "dataStructure": "Disjoint set over cell ids + component counter",
+    "complexity": "O(k * alpha(m * n)) time, O(m * n) space"
+  },
+  {
+    "key": "recog-nm-count-vs-list-steps-a",
+    "summary": "A garden path has n stepping stones, and a child hops forward either one or two stones at a time. How many different hop sequences get the child to the last stone?",
+    "pattern": "dp-1d",
+    "dataStructure": "Two rolling variables",
+    "complexity": "O(n) time, O(1) space",
+    "problem": "climbing-stairs"
+  },
+  {
+    "key": "recog-nm-count-vs-list-steps-b",
+    "summary": "A garden path has n stepping stones, and a child hops forward either one or two stones at a time. Print out every different hop sequence that gets the child to the last stone.",
+    "pattern": "backtracking",
+    "dataStructure": "Recursion with a path list",
+    "complexity": "O(2^n * n) time, O(n) space"
+  },
+  {
+    "key": "recog-nm-latency-vs-critical-path-a",
+    "summary": "Servers relay an alert along one-way links, each with its own delay, and links may form loops. Starting from one server, how long until every server has heard the alert?",
+    "pattern": "dijkstra",
+    "dataStructure": "Adjacency list + min-heap of (time, node)",
+    "complexity": "O(E log V) time, O(V + E) space",
+    "problem": "network-delay-time"
+  },
+  {
+    "key": "recog-nm-latency-vs-critical-path-b",
+    "summary": "A film shoot has tasks, each with its own duration and a list of tasks that must finish before it starts; the dependencies never loop. With unlimited crew, how long until every task is done?",
+    "pattern": "topological-sort",
+    "dataStructure": "Adjacency list + in-degree array + earliest-finish array",
+    "complexity": "O(V + E) time, O(V + E) space"
+  },
+  {
+    "key": "recog-nm-bits-vs-digits-a",
+    "summary": "A tiny microcontroller's instruction set has no add or subtract opcode, only logic operations and shifts. Combine two signed integers into their sum.",
+    "pattern": "bit-manipulation",
+    "dataStructure": "XOR for sum bits, AND + shift for carries",
+    "complexity": "O(1) time, O(1) space",
+    "problem": "sum-of-two-integers"
+  },
+  {
+    "key": "recog-nm-bits-vs-digits-b",
+    "summary": "A billing system stores two account balances as decimal digit strings far too long for any built-in integer type. Produce their product as a digit string.",
+    "pattern": "math-geometry",
+    "dataStructure": "Result digit array of length m + n",
+    "complexity": "O(m * n) time, O(m + n) space",
+    "problem": "multiply-strings"
+  },
+  {
+    "key": "recog-nm-uniform-vs-varied-spread-a",
+    "summary": "Mould spreads through a grid of bread slices: every minute each mouldy slice infects its edge neighbours. Several slices start mouldy. How many minutes until no fresh slice remains, if ever?",
+    "pattern": "graph-traversal",
+    "dataStructure": "Multi-source queue + fresh counter",
+    "complexity": "O(m * n) time, O(m * n) space",
+    "problem": "rotting-oranges"
+  },
+  {
+    "key": "recog-nm-uniform-vs-varied-spread-b",
+    "summary": "Mould spreads through a grid of bread slices, but each slice resists for its own number of minutes before it passes the mould on to its edge neighbours. Several slices start mouldy. When is the last slice infected?",
+    "pattern": "dijkstra",
+    "dataStructure": "Min-heap of (time, cell) + best-time grid",
+    "complexity": "O(m * n log(m * n)) time, O(m * n) space"
+  },
+  {
+    "key": "recog-nm-gigs-count-vs-pay-a",
+    "summary": "A busker has a list of street-performance slots with start and end times. She can perform only one slot at a time. Maximise the number of slots she performs.",
+    "pattern": "intervals",
+    "dataStructure": "Intervals sorted by end time + last-end variable",
+    "complexity": "O(n log n) time, O(1) space"
+  },
+  {
+    "key": "recog-nm-gigs-count-vs-pay-b",
+    "summary": "A busker has a list of street-performance slots with start and end times, and each slot pays a different fee. She can perform only one slot at a time. Maximise her total earnings.",
+    "pattern": "dp-1d",
+    "dataStructure": "Slots sorted by end + best[i] array + binary search for previous compatible slot",
+    "complexity": "O(n log n) time, O(n) space"
+  },
+  {
+    "key": "recog-nm-mirror-cuts-a",
+    "summary": "A sign-maker cuts a banner's letter string into pieces so that every piece reads the same backwards. List every possible way to make the cuts.",
+    "pattern": "backtracking",
+    "dataStructure": "Recursion over cut positions with a current-pieces list",
+    "complexity": "O(n * 2^n) time, O(n) space",
+    "problem": "palindrome-partitioning"
+  },
+  {
+    "key": "recog-nm-mirror-cuts-b",
+    "summary": "A sign-maker cuts a banner's letter string into pieces so that every piece reads the same backwards. Report the smallest number of cuts needed.",
+    "pattern": "dp-2d",
+    "dataStructure": "isPal[i][j] table + minCuts[i] array",
+    "complexity": "O(n^2) time, O(n^2) space"
+  },
+  {
+    "key": "recog-nm-reach-vs-fee-a",
+    "summary": "Lily pads sit in a row and each pad's number says the farthest a frog may leap forward from it. Can the frog get from the first pad to the last one?",
+    "pattern": "greedy",
+    "dataStructure": "Single farthest-reach variable",
+    "complexity": "O(n) time, O(1) space",
+    "problem": "jump-game"
+  },
+  {
+    "key": "recog-nm-reach-vs-fee-b",
+    "summary": "Lily pads sit in a row and each pad's number is a landing fee; the frog leaps forward one or two pads at a time. What is the cheapest total fee to get past the last pad?",
+    "pattern": "dp-1d",
+    "dataStructure": "Two rolling variables for best cost",
+    "complexity": "O(n) time, O(1) space",
+    "problem": "min-cost-climbing-stairs"
+  },
+  {
+    "key": "recog-k-nearest-depots",
+    "summary": "A logistics firm has thousands of depot coordinates on a city map. Return the k depots nearest to head office, in any order.",
+    "pattern": "heap-top-k",
+    "dataStructure": "Max-heap of size k keyed by squared distance",
+    "complexity": "O(n log k) time, O(k) space",
+    "problem": "k-closest-points-to-origin"
+  },
+  {
+    "key": "recog-arcade-kth-score",
+    "summary": "An arcade cabinet receives new scores all day. After each new score, the marquee must show the score currently ranked k-th from the top.",
+    "pattern": "heap-top-k",
+    "dataStructure": "Min-heap of size k",
+    "complexity": "O(n log k) time, O(k) space"
+  },
+  {
+    "key": "recog-crate-crusher",
+    "summary": "A scrapyard press repeatedly grabs the two heaviest scrap blocks and crushes them together; equal blocks vanish, otherwise the leftover is the difference. What weight remains at the end, if anything?",
+    "pattern": "heap-top-k",
+    "dataStructure": "Max-heap of weights",
+    "complexity": "O(n log n) time, O(n) space"
+  },
+  {
+    "key": "recog-sensor-middle-value",
+    "summary": "A weather station streams temperature readings. At any moment a dashboard asks for the middle value of everything received so far.",
+    "pattern": "heap-top-k",
+    "dataStructure": "Max-heap for lower half + min-heap for upper half",
+    "complexity": "O(n log n) time, O(n) space"
+  },
+  {
+    "key": "recog-combine-sorted-logs",
+    "summary": "Each of k servers produces a log already in timestamp order. Produce one combined log in timestamp order without loading everything and re-sorting.",
+    "pattern": "heap-top-k",
+    "dataStructure": "Min-heap of (timestamp, source) of size k",
+    "complexity": "O(N log k) time, O(k) space"
+  },
+  {
+    "key": "recog-oven-cooldown",
+    "summary": "A bakery oven processes one batch per minute. Batches of the same bread type must be separated by at least c minutes, idling if needed. Find the shortest total time to bake every batch.",
+    "pattern": "heap-top-k",
+    "dataStructure": "Max-heap of remaining counts + cooldown queue",
+    "complexity": "O(n log 26) time, O(26) space",
+    "problem": "task-scheduler"
+  },
+  {
+    "key": "recog-squeeze-in-booking",
+    "summary": "A meeting room's bookings are stored sorted and non-overlapping. A new booking arrives; return the updated schedule, combining it with anything it touches.",
+    "pattern": "intervals",
+    "dataStructure": "Single pass over sorted intervals into an output list",
+    "complexity": "O(n) time, O(n) space",
+    "problem": "insert-interval"
+  },
+  {
+    "key": "recog-attend-everything",
+    "summary": "A conference attendee has a list of talks she wants to see, each with a start and end time. Can she see all of them in person without leaving any early?",
+    "pattern": "intervals",
+    "dataStructure": "Intervals sorted by start",
+    "complexity": "O(n log n) time, O(1) space"
+  },
+  {
+    "key": "recog-cancel-fewest-bookings",
+    "summary": "A tennis court got double-booked. Given every reservation's start and end, cancel as few reservations as possible so that the remaining ones never clash.",
+    "pattern": "intervals",
+    "dataStructure": "Intervals sorted by end + last-kept end",
+    "complexity": "O(n log n) time, O(1) space",
+    "problem": "non-overlapping-intervals"
+  },
+  {
+    "key": "recog-shortest-covering-window",
+    "summary": "A museum has many timed-entry windows of various lengths. For each visitor's arrival time, report the length of the shortest window that is open at that moment, or -1 if none is.",
+    "pattern": "intervals",
+    "dataStructure": "Sorted windows + sorted queries + min-heap by length",
+    "complexity": "O((n + q) log n) time, O(n + q) space"
+  },
+  {
+    "key": "recog-shift-overlap-two-staff",
+    "summary": "Two nurses each have a sorted list of non-overlapping shifts. List every stretch of time during which both nurses are on duty.",
+    "pattern": "intervals",
+    "dataStructure": "Two indices walking both sorted lists",
+    "complexity": "O(m + n) time, O(m + n) space"
+  },
+  {
+    "key": "recog-fewest-inspections",
+    "summary": "Each pipe segment along a highway spans a range of kilometre markers. An inspector standing at one marker checks every segment covering it. What is the minimum number of stops to check every segment?",
+    "pattern": "intervals",
+    "dataStructure": "Segments sorted by end + current stop position",
+    "complexity": "O(n log n) time, O(1) space"
+  },
+  {
+    "key": "recog-maintenance-windows-union",
+    "summary": "Several teams each submit planned outage windows for a shared database, possibly overlapping. Report the total minutes during which the database is down.",
+    "pattern": "intervals",
+    "dataStructure": "Windows sorted by start + running merged block",
+    "complexity": "O(n log n) time, O(1) space"
+  },
+  {
+    "key": "recog-fuel-loop",
+    "summary": "A delivery van drives a circular route of depots. Each depot offers some fuel and each leg burns some fuel, and the tank starts empty. Which depot should the van start from to finish the loop, if any?",
+    "pattern": "greedy",
+    "dataStructure": "Running tank sum + total sum",
+    "complexity": "O(n) time, O(1) space",
+    "problem": "gas-station"
+  },
+  {
+    "key": "recog-deal-into-runs",
+    "summary": "A card dealer must split a hand of numbered cards into groups of exactly g cards, each group being g consecutive numbers. Decide whether that is possible.",
+    "pattern": "greedy",
+    "dataStructure": "Ordered count map (or sorted keys + hash map)",
+    "complexity": "O(n log n) time, O(n) space"
+  },
+  {
+    "key": "recog-letter-chunks",
+    "summary": "A string of shipment codes must be chopped into as many consecutive chunks as possible so that no letter appears in more than one chunk. Return the chunk sizes.",
+    "pattern": "greedy",
+    "dataStructure": "Last-occurrence array + current chunk end",
+    "complexity": "O(n) time, O(1) space",
+    "problem": "partition-labels"
+  },
+  {
+    "key": "recog-relay-hops",
+    "summary": "Radio relays stand in a line and each relay can forward a message up to its own range of relays ahead. Reaching the last relay is guaranteed; what is the fewest number of forwards needed?",
+    "pattern": "greedy",
+    "dataStructure": "Current frontier end + farthest reach",
+    "complexity": "O(n) time, O(1) space"
+  },
+  {
+    "key": "recog-wildcard-brackets",
+    "summary": "A template string contains open brackets, close brackets and blanks; each blank can become an open bracket, a close bracket or nothing. Can the string be made balanced?",
+    "pattern": "greedy",
+    "dataStructure": "Min/max open-count range",
+    "complexity": "O(n) time, O(1) space"
+  },
+  {
+    "key": "recog-topping-combos",
+    "summary": "A pizzeria wants a printout of every possible pizza you could build from its list of distinct toppings, including the plain one with none.",
+    "pattern": "backtracking",
+    "dataStructure": "Recursion with include/exclude choices",
+    "complexity": "O(n * 2^n) time, O(n) space",
+    "problem": "subsets"
+  },
+  {
+    "key": "recog-dinner-seating-orders",
+    "summary": "A host wants to see every possible order in which her distinct guests could be seated along one side of a table.",
+    "pattern": "backtracking",
+    "dataStructure": "Recursion with a used[] array and current arrangement",
+    "complexity": "O(n * n!) time, O(n) space"
+  },
+  {
+    "key": "recog-keypad-mnemonics",
+    "summary": "An old flip phone maps each digit to a few letters. Given the digits of a hotline number, list every letter string the number could spell.",
+    "pattern": "backtracking",
+    "dataStructure": "Recursion over digit positions with a current string",
+    "complexity": "O(n * 4^n) time, O(n) space"
+  },
+  {
+    "key": "recog-letter-tile-trail",
+    "summary": "A puzzle board is a grid of letter tiles. Decide whether a given word can be traced by stepping between edge-adjacent tiles without reusing any tile.",
+    "pattern": "backtracking",
+    "dataStructure": "DFS with in-place visited marking",
+    "complexity": "O(m * n * 4^L) time, O(L) space"
+  },
+  {
+    "key": "recog-courtyard-guards",
+    "summary": "A k-by-k courtyard needs k guards so that no two guards share a row, a column or a diagonal line of sight. Show every valid arrangement.",
+    "pattern": "backtracking",
+    "dataStructure": "Recursion per row + sets of used columns and diagonals",
+    "complexity": "O(k!) time, O(k) space",
+    "problem": "n-queens"
+  },
+  {
+    "key": "recog-team-picks-with-repeats",
+    "summary": "A club's sign-up sheet has some duplicate names. List every distinct subgroup of members that could be formed, without printing the same subgroup twice.",
+    "pattern": "backtracking",
+    "dataStructure": "Sorted input + recursion skipping equal siblings",
+    "complexity": "O(n * 2^n) time, O(n) space"
+  },
+  {
+    "key": "recog-replicate-network",
+    "summary": "You are handed one node of a social network where every person links to friends. Build a completely independent copy of the whole network with the same friendships.",
+    "pattern": "graph-traversal",
+    "dataStructure": "Hash map original->copy + DFS/BFS",
+    "complexity": "O(V + E) time, O(V) space",
+    "problem": "clone-graph"
+  },
+  {
+    "key": "recog-two-coast-runoff",
+    "summary": "A terrain grid has heights; rain flows to equal or lower neighbours. The west and north edges border one sea, the south and east another. Which cells can drain into both seas?",
+    "pattern": "graph-traversal",
+    "dataStructure": "Two visited grids filled from each coastline",
+    "complexity": "O(m * n) time, O(m * n) space"
+  },
+  {
+    "key": "recog-enclosed-territory",
+    "summary": "On a game board of black and white stones, any white region that cannot reach the border is captured and turned black. Produce the board after all captures.",
+    "pattern": "graph-traversal",
+    "dataStructure": "Flood fill from border cells + grid marking",
+    "complexity": "O(m * n) time, O(m * n) space"
+  },
+  {
+    "key": "recog-codeword-chain",
+    "summary": "A spy changes a codeword one letter at a time, and every intermediate word must appear in an approved list. What is the shortest chain from the starting word to the target word?",
+    "pattern": "graph-traversal",
+    "dataStructure": "Queue + word set (or wildcard pattern buckets)",
+    "complexity": "O(n * L^2) time, O(n * L) space"
+  },
+  {
+    "key": "recog-biggest-pond",
+    "summary": "A drone survey marks each cell of a farm grid as wet or dry. Report the size, in cells, of the largest connected wet patch.",
+    "pattern": "graph-traversal",
+    "dataStructure": "Grid + DFS returning area",
+    "complexity": "O(m * n) time, O(m * n) space"
+  },
+  {
+    "key": "recog-isolated-device-groups",
+    "summary": "A home network has n devices and a list of two-way pairings between them. How many isolated groups of devices are there?",
+    "pattern": "union-find",
+    "dataStructure": "Parent array + component counter",
+    "complexity": "O(E * alpha(n)) time, O(n) space"
+  },
+  {
+    "key": "recog-pipes-form-tree",
+    "summary": "A utility lays two-way pipes between n pump stations. Check whether the pipes connect every station with no redundant loop anywhere.",
+    "pattern": "union-find",
+    "dataStructure": "Disjoint set; fail on union of already-joined nodes",
+    "complexity": "O(E * alpha(n)) time, O(n) space"
+  },
+  {
+    "key": "recog-merge-customer-records",
+    "summary": "A CRM holds customer records, each with a name and some email addresses. Records sharing any email belong to the same person. Merge them into one record per person.",
+    "pattern": "union-find",
+    "dataStructure": "Disjoint set over emails + email->owner map",
+    "complexity": "O(N log N) time, O(N) space"
+  },
+  {
+    "key": "recog-consistent-labels",
+    "summary": "A spreadsheet audit gives statements like 'cell a equals cell b' and 'cell c differs from cell d'. Decide whether all statements can hold at once.",
+    "pattern": "union-find",
+    "dataStructure": "Disjoint set over variables; check inequalities after unions",
+    "complexity": "O(n * alpha(26)) time, O(26) space"
+  },
+  {
+    "key": "recog-cheapest-wiring-plan",
+    "summary": "A campus wants every building connected by fibre. Laying fibre between two buildings costs their Manhattan distance on the map. Find the minimum total cost to connect them all.",
+    "pattern": "union-find",
+    "dataStructure": "Sorted candidate edges + disjoint set",
+    "complexity": "O(n^2 log n) time, O(n^2) space",
+    "problem": "min-cost-to-connect-all-points"
+  },
+  {
+    "key": "recog-everyone-acquainted",
+    "summary": "A guest log records timestamped introductions between pairs of party guests. At what earliest timestamp is every guest connected to every other through some chain of introductions?",
+    "pattern": "union-find",
+    "dataStructure": "Logs sorted by time + disjoint set with component count",
+    "complexity": "O(m log m) time, O(n) space"
+  },
+  {
+    "key": "recog-swappable-positions",
+    "summary": "A word puzzle allows swapping letters between certain listed position pairs as often as you like. Produce the alphabetically smallest word reachable.",
+    "pattern": "union-find",
+    "dataStructure": "Disjoint set over positions + per-group sorted letters",
+    "complexity": "O(n log n) time, O(n) space"
+  },
+  {
+    "key": "recog-study-sequence",
+    "summary": "A self-taught developer has tutorials with 'do A before B' requirements. Produce one order in which to complete every tutorial, or an empty list if no order works.",
+    "pattern": "topological-sort",
+    "dataStructure": "Adjacency list + in-degree array + queue",
+    "complexity": "O(V + E) time, O(V + E) space"
+  },
+  {
+    "key": "recog-unknown-script-order",
+    "summary": "A linguist has a glossary of words in an unknown script, already sorted in that script's alphabetical order. Recover a valid ordering of its letters, or report that the glossary is contradictory.",
+    "pattern": "topological-sort",
+    "dataStructure": "Letter graph from adjacent words + in-degrees",
+    "complexity": "O(C) time, O(1) space",
+    "problem": "alien-dictionary"
+  },
+  {
+    "key": "recog-package-install-plan",
+    "summary": "A package manager must install a set of libraries, each declaring the libraries it needs installed first. Output an installation sequence.",
+    "pattern": "topological-sort",
+    "dataStructure": "Adjacency list + post-order DFS with three-colour marks",
+    "complexity": "O(V + E) time, O(V + E) space"
+  },
+  {
+    "key": "recog-cookable-recipes",
+    "summary": "A kitchen starts with some basic supplies. Each recipe needs certain ingredients, and some ingredients are themselves recipes. List every recipe that can eventually be cooked.",
+    "pattern": "topological-sort",
+    "dataStructure": "Ingredient->recipe graph + missing-count per recipe + queue",
+    "complexity": "O(V + E) time, O(V + E) space"
+  },
+  {
+    "key": "recog-only-one-order",
+    "summary": "A manager has several partial orderings of the same task list from different teammates. Check whether exactly one full ordering of the tasks agrees with all of them.",
+    "pattern": "topological-sort",
+    "dataStructure": "In-degree array + queue that must never hold two items",
+    "complexity": "O(V + E) time, O(V + E) space"
+  },
+  {
+    "key": "recog-fewest-semesters",
+    "summary": "A degree has courses with prerequisite rules and no limit on courses per term. What is the minimum number of terms needed to finish everything?",
+    "pattern": "topological-sort",
+    "dataStructure": "In-degree array + level-by-level queue",
+    "complexity": "O(V + E) time, O(V + E) space"
+  },
+  {
+    "key": "recog-budget-flight-layovers",
+    "summary": "A travel site lists one-way flights with fares. Find the cheapest way from your home airport to a destination using at most a given number of layovers.",
+    "pattern": "dijkstra",
+    "dataStructure": "Bellman-Ford rounds over an edge list (or heap with stop count)",
+    "complexity": "O(k * E) time, O(V) space",
+    "problem": "cheapest-flights-within-k-stops"
+  },
+  {
+    "key": "recog-wade-through-flood",
+    "summary": "A square field has a ground height per cell and water rises one unit per hour. You can walk between adjacent cells only when both are underwater. When is the earliest you can cross from one corner to the opposite corner?",
+    "pattern": "dijkstra",
+    "dataStructure": "Min-heap keyed by max height on the path",
+    "complexity": "O(n^2 log n) time, O(n^2) space"
+  },
+  {
+    "key": "recog-gentle-hike",
+    "summary": "A hiker crosses a terrain grid from top-left to bottom-right. A route's difficulty is its single steepest step between neighbouring cells. Find the least difficult route.",
+    "pattern": "dijkstra",
+    "dataStructure": "Min-heap of (effort, cell) + best-effort grid",
+    "complexity": "O(m * n log(m * n)) time, O(m * n) space"
+  },
+  {
+    "key": "recog-reliable-relay",
+    "summary": "Each wireless link in a mesh network delivers a packet with a known success probability. Find the most reliable route between two given nodes.",
+    "pattern": "dijkstra",
+    "dataStructure": "Max-heap of (probability, node)",
+    "complexity": "O(E log V) time, O(V + E) space"
+  },
+  {
+    "key": "recog-transit-fare-planner",
+    "summary": "A city's tram stops are joined by segments, each with its own fare. Compute the cheapest fare from the central station to every other stop.",
+    "pattern": "dijkstra",
+    "dataStructure": "Adjacency list + min-heap + distance array",
+    "complexity": "O(E log V) time, O(V + E) space"
+  },
+  {
+    "key": "recog-nonadjacent-shifts",
+    "summary": "A freelancer sees a row of daily gigs with pay amounts, but burnout rules forbid working two days in a row. Pick days to maximise total pay.",
+    "pattern": "dp-1d",
+    "dataStructure": "Two rolling variables (take / skip)",
+    "complexity": "O(n) time, O(1) space",
+    "problem": "house-robber"
+  },
+  {
+    "key": "recog-ring-of-stalls",
+    "summary": "Market stalls stand in a closed ring, each with a sales figure. A health inspector may close stalls, but never two neighbours. Maximise total sales of the closed stalls, remembering the first and last stalls are neighbours.",
+    "pattern": "dp-1d",
+    "dataStructure": "Two linear passes with rolling variables",
+    "complexity": "O(n) time, O(1) space"
+  },
+  {
+    "key": "recog-numeric-cipher-readings",
+    "summary": "A message was encoded by turning letters into their alphabet positions and gluing the numbers together without separators. Count how many letter strings the digit string could have come from.",
+    "pattern": "dp-1d",
+    "dataStructure": "Two rolling counts",
+    "complexity": "O(n) time, O(1) space",
+    "problem": "decode-ways"
+  },
+  {
+    "key": "recog-multiplier-streak",
+    "summary": "A game applies a daily multiplier (possibly negative or zero) to your score. Find the consecutive stretch of days whose multipliers combine to the largest overall factor.",
+    "pattern": "dp-1d",
+    "dataStructure": "Running max and min products",
+    "complexity": "O(n) time, O(1) space"
+  },
+  {
+    "key": "recog-hallway-domino-tiling",
+    "summary": "A hallway is 2 units wide and n units long and must be covered with 2-by-1 tiles, laid either way. How many distinct tilings exist?",
+    "pattern": "dp-1d",
+    "dataStructure": "Two rolling variables",
+    "complexity": "O(n) time, O(1) space"
+  },
+  {
+    "key": "recog-blocked-grid-routes",
+    "summary": "A delivery robot moves only east or south across a city grid where some intersections are closed for roadworks. Count the routes from the north-west corner to the south-east corner.",
+    "pattern": "dp-2d",
+    "dataStructure": "Rolling row of route counts",
+    "complexity": "O(m * n) time, O(n) space"
+  },
+  {
+    "key": "recog-cheapest-toll-grid",
+    "summary": "Each cell of a toll grid charges a fee. Travelling only right or down from the top-left cell, find the cheapest total fee to reach the bottom-right cell.",
+    "pattern": "dp-2d",
+    "dataStructure": "2D cost table (or rolling row)",
+    "complexity": "O(m * n) time, O(n) space"
+  },
+  {
+    "key": "recog-pop-the-lanterns",
+    "summary": "Lanterns in a row carry numbers. Removing a lantern earns the product of its number with its current left and right neighbours (missing neighbours count as 1). Choose the removal order that earns the most.",
+    "pattern": "dp-2d",
+    "dataStructure": "Interval table best[left][right]",
+    "complexity": "O(n^3) time, O(n^2) space",
+    "problem": "burst-balloons"
+  },
+  {
+    "key": "recog-largest-square-plot",
+    "summary": "A surveyor's map marks each square metre as buildable or not. Find the area of the largest square plot made entirely of buildable cells.",
+    "pattern": "dp-2d",
+    "dataStructure": "2D table of largest square ending at each cell",
+    "complexity": "O(m * n) time, O(n) space"
+  },
+  {
+    "key": "recog-longest-uphill-trail",
+    "summary": "A ski resort's elevation grid is known. Find the length of the longest trail that moves between edge-adjacent cells and always climbs to a strictly higher cell.",
+    "pattern": "dp-2d",
+    "dataStructure": "Memo grid + DFS",
+    "complexity": "O(m * n) time, O(m * n) space",
+    "problem": "longest-increasing-path-in-a-matrix"
+  },
+  {
+    "key": "recog-trade-with-rest-day",
+    "summary": "You know tomorrow's and all future share prices. You can hold at most one share, trade as often as you like, but after each sale you must sit out the next day. Maximise profit.",
+    "pattern": "dp-2d",
+    "dataStructure": "Per-day states: holding / sold / resting",
+    "complexity": "O(n) time, O(1) space"
+  },
+  {
+    "key": "recog-even-split-luggage",
+    "summary": "Two siblings must carry a pile of suitcases with known weights. Decide whether the suitcases can be divided so both carry exactly the same total weight.",
+    "pattern": "dp-knapsack-subsequence",
+    "dataStructure": "Boolean array reachable[sum] (or bitset)",
+    "complexity": "O(n * S) time, O(S) space",
+    "problem": "partition-equal-subset-sum"
+  },
+  {
+    "key": "recog-plus-minus-ledger",
+    "summary": "An accountant must mark each ledger entry as a credit or a debit so that the net balance hits a given figure. In how many ways can the marks be assigned?",
+    "pattern": "dp-knapsack-subsequence",
+    "dataStructure": "Count array ways[sum] over shifted offsets",
+    "complexity": "O(n * S) time, O(S) space",
+    "problem": "target-sum"
+  },
+  {
+    "key": "recog-improving-runs",
+    "summary": "A runner logs her race times over a season. Find the longest set of races, kept in date order but not necessarily consecutive, in which each time is strictly faster than the previous one.",
+    "pattern": "dp-knapsack-subsequence",
+    "dataStructure": "Tails array + binary search (or O(n^2) dp array)",
+    "complexity": "O(n log n) time, O(n) space"
+  },
+  {
+    "key": "recog-shared-draft-backbone",
+    "summary": "Two editors produced different revisions of the same draft. Find the length of the longest sequence of characters that appears, in order, in both revisions.",
+    "pattern": "dp-knapsack-subsequence",
+    "dataStructure": "2D table over prefixes (or two rolling rows)",
+    "complexity": "O(m * n) time, O(n) space",
+    "problem": "longest-common-subsequence"
+  },
+  {
+    "key": "recog-typo-repair-cost",
+    "summary": "A spell checker may insert, delete or replace one character per keystroke. How many keystrokes turn the typed word into the intended word?",
+    "pattern": "dp-knapsack-subsequence",
+    "dataStructure": "2D prefix table (or rolling rows)",
+    "complexity": "O(m * n) time, O(n) space"
+  },
+  {
+    "key": "recog-unpaired-sock",
+    "summary": "A laundry scanner logs sock tag numbers; every tag shows up exactly twice except one. Find the odd one out using constant extra memory.",
+    "pattern": "bit-manipulation",
+    "dataStructure": "Single XOR accumulator",
+    "complexity": "O(n) time, O(1) space",
+    "problem": "single-number"
+  },
+  {
+    "key": "recog-lit-switches",
+    "summary": "A control panel's state is stored as one 32-bit integer, one bit per switch. Report how many switches are on.",
+    "pattern": "bit-manipulation",
+    "dataStructure": "n & (n - 1) loop",
+    "complexity": "O(1) time, O(1) space"
+  },
+  {
+    "key": "recog-switch-count-table",
+    "summary": "For every panel code from 0 up to n, precompute how many switches are on in its binary representation, faster than checking each code independently.",
+    "pattern": "bit-manipulation",
+    "dataStructure": "Array ans[i] = ans[i >> 1] + (i & 1)",
+    "complexity": "O(n) time, O(n) space"
+  },
+  {
+    "key": "recog-mirror-register",
+    "summary": "A legacy device sends 32-bit words with the bit order flipped end to end. Restore each word to the correct order.",
+    "pattern": "bit-manipulation",
+    "dataStructure": "Shift-and-or loop over 32 bits",
+    "complexity": "O(1) time, O(1) space"
+  },
+  {
+    "key": "recog-missing-raffle-ticket",
+    "summary": "Raffle tickets are numbered 0 to n, and exactly one went missing from the box of n tickets. Identify it without sorting or a lookup table.",
+    "pattern": "bit-manipulation",
+    "dataStructure": "XOR of indices and values",
+    "complexity": "O(n) time, O(1) space"
+  },
+  {
+    "key": "recog-single-flag-check",
+    "summary": "A memory allocator only accepts block sizes that have exactly one bit set in binary. Validate a requested size in constant time.",
+    "pattern": "bit-manipulation",
+    "dataStructure": "Check n > 0 and n & (n - 1) == 0",
+    "complexity": "O(1) time, O(1) space"
+  },
+  {
+    "key": "recog-two-unpaired-ids",
+    "summary": "A badge reader log contains every employee ID exactly twice, except two IDs that appear once. Find both with constant extra memory.",
+    "pattern": "bit-manipulation",
+    "dataStructure": "XOR of all + split by lowest set bit",
+    "complexity": "O(n) time, O(1) space"
+  },
+  {
+    "key": "recog-turn-the-photo",
+    "summary": "A square photo is stored as a grid of pixels. Turn it a quarter clockwise without allocating a second grid.",
+    "pattern": "math-geometry",
+    "dataStructure": "Transpose + reverse each row in place",
+    "complexity": "O(n^2) time, O(1) space",
+    "problem": "rotate-image"
+  },
+  {
+    "key": "recog-coil-readout",
+    "summary": "A display wall is a grid of panels. Read the panel values starting top-left, travelling clockwise around the outside and coiling inward until every panel is read.",
+    "pattern": "math-geometry",
+    "dataStructure": "Four shrinking boundaries",
+    "complexity": "O(m * n) time, O(1) space"
+  },
+  {
+    "key": "recog-contaminated-rows",
+    "summary": "In a seed-tray grid, any contaminated cell (marked 0) means its whole row and whole column must be cleared to 0. Apply this using constant extra memory.",
+    "pattern": "math-geometry",
+    "dataStructure": "First row/column as marker flags",
+    "complexity": "O(m * n) time, O(1) space",
+    "problem": "set-matrix-zeroes"
+  },
+  {
+    "key": "recog-digit-square-loop",
+    "summary": "A puzzle replaces a number by the sum of the squares of its digits, again and again. Decide whether the process ever lands on 1 or circles forever.",
+    "pattern": "math-geometry",
+    "dataStructure": "Seen set (or slow/fast iteration)",
+    "complexity": "O(log n) time, O(1) space"
+  },
+  {
+    "key": "recog-odometer-tick",
+    "summary": "A mechanical counter stores its reading as an array of decimal digits, most significant first. Advance the reading by one.",
+    "pattern": "math-geometry",
+    "dataStructure": "Digit array with carry from the right",
+    "complexity": "O(n) time, O(1) space"
+  },
+  {
+    "key": "recog-compound-growth-power",
+    "summary": "A finance tool needs a base rate raised to a possibly huge or negative integer exponent, without calling the library power function or looping once per unit of the exponent.",
+    "pattern": "math-geometry",
+    "dataStructure": "Repeated squaring on the exponent",
+    "complexity": "O(log n) time, O(1) space"
+  },
+  {
+    "key": "recog-square-spotter",
+    "summary": "A drawing app records pins dropped on integer coordinates, duplicates allowed. For a query point, count how many axis-aligned squares with positive area can be formed using it and three recorded pins.",
+    "pattern": "math-geometry",
+    "dataStructure": "Hash map of point counts",
+    "complexity": "O(n) time per query, O(n) space"
   }
 ]
