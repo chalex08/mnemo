@@ -54,7 +54,20 @@ export type ActivityPayloads = {
     solvedCount: number;
     durationMinutes: number;
   };
-  sprint_completed: { name: string; problemsSolved: number; minutes: number; language: Language };
+  /**
+   * Recognition sprints are language-neutral (`language: null`); `problemsSolved` is the number
+   * correct out of `total`.
+   */
+  sprint_completed: {
+    name: string;
+    problemsSolved: number;
+    minutes: number;
+    language: Language | null;
+    kind?: "recognition";
+    total?: number;
+    avgResponseMs?: number;
+    firstAttemptId?: string;
+  };
   streak_milestone: { days: number };
   pattern_mastered: { patternId: string; slug: string; name: string };
   challenge_sent: {
@@ -120,6 +133,25 @@ export async function recordActivity<T extends ActivityType>(
     })
     .returning();
   return row as TypedActivityEvent;
+}
+
+/**
+ * Like recordActivity, for events that may be posted only once: `streak_milestone` (per days
+ * value), `template_mastered` (per pattern and language) and `pattern_mastered` (per pattern).
+ * A unique index enforces this, so concurrent calls can't double-post. Returns null if the event
+ * already existed.
+ */
+export async function recordActivityOnce<T extends "streak_milestone" | "template_mastered" | "pattern_mastered">(
+  userId: string,
+  type: T,
+  payload: ActivityPayloads[T],
+): Promise<TypedActivityEvent | null> {
+  const [row] = await db
+    .insert(activityEvents)
+    .values({ userId, type, payload: payload as Record<string, unknown> })
+    .onConflictDoNothing()
+    .returning();
+  return (row as TypedActivityEvent | undefined) ?? null;
 }
 
 function emptyReactionCounts(): Record<ReactionEmoji, number> {

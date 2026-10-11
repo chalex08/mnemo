@@ -218,7 +218,19 @@ export const activityEvents = pgTable(
     payload: jsonb("payload").$type<Record<string, unknown>>().notNull().default({}),
     createdAt: createdAt(),
   },
-  (t) => [index("activity_events_user_created_idx").on(t.userId, t.createdAt)],
+  (t) => [
+    index("activity_events_user_created_idx").on(t.userId, t.createdAt),
+    // Milestone events are posted at most once (recordActivityOnce ignores the conflict).
+    uniqueIndex("activity_events_streak_once_idx")
+      .on(t.userId, sql`(${t.payload}->>'days')`)
+      .where(sql`${t.type} = 'streak_milestone'`),
+    uniqueIndex("activity_events_template_mastered_once_idx")
+      .on(t.userId, sql`(${t.payload}->>'patternId')`, sql`(${t.payload}->>'language')`)
+      .where(sql`${t.type} = 'template_mastered'`),
+    uniqueIndex("activity_events_pattern_mastered_once_idx")
+      .on(t.userId, sql`(${t.payload}->>'patternId')`)
+      .where(sql`${t.type} = 'pattern_mastered'`),
+  ],
 );
 
 export const activityReactions = pgTable(
@@ -251,6 +263,8 @@ export const userSettings = pgTable("user_settings", {
   shareSolutionsWithFriends: boolean("share_solutions_with_friends")
     .notNull()
     .default(true),
+  /** IANA zone for "today", streaks and weekly totals; synced from the browser by the shell. */
+  timeZone: text("time_zone").notNull().default("UTC"),
 });
 
 // ---------------------------------------------------------------------------
@@ -363,6 +377,8 @@ export const challenges = pgTable(
     message: text("message"),
     status: challengeStatusEnum("status").notNull().default("pending"),
     createdAt: createdAt(),
+    /** Set when the recipient accepts; only attempts started after this can complete it. */
+    acceptedAt: ts("accepted_at"),
     completedAt: ts("completed_at"),
     completedAttemptId: uuid("completed_attempt_id").references(
       () => attempts.id,

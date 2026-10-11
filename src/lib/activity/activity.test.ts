@@ -5,7 +5,7 @@ vi.mock("@/db", async () => (await import("@/test/db")).createDbModule());
 import { db } from "@/db";
 import { createTestUser, makeFriends, resetDb } from "@/test/db";
 import { areFriends, canViewUserData, getFriendIds } from "@/lib/social";
-import { getActivityFeed, recordActivity, toggleReaction, REACTION_EMOJIS } from "./index";
+import { getActivityFeed, recordActivity, recordActivityOnce, toggleReaction, REACTION_EMOJIS } from "./index";
 
 beforeEach(async () => {
   await resetDb(db);
@@ -114,5 +114,30 @@ describe("activity", () => {
     await expect(toggleReaction(me.userId, crypto.randomUUID(), "🔥")).rejects.toThrow(/not found/);
     // @ts-expect-error invalid emoji
     await expect(toggleReaction(me.userId, ev.id, "👍")).rejects.toThrow(/Invalid reaction/);
+  });
+});
+
+describe("recordActivityOnce", () => {
+  it("posts milestone events once, even when called concurrently", async () => {
+    const a = await createTestUser(db);
+    const results = await Promise.all([
+      recordActivityOnce(a.userId, "streak_milestone", { days: 7 }),
+      recordActivityOnce(a.userId, "streak_milestone", { days: 7 }),
+    ]);
+    expect(results.filter(Boolean)).toHaveLength(1);
+    expect(await recordActivityOnce(a.userId, "streak_milestone", { days: 30 })).not.toBeNull();
+
+    const tpl = { patternId: "p1", slug: "two-pointers", name: "Two Pointers" };
+    expect(await recordActivityOnce(a.userId, "template_mastered", { ...tpl, language: "cpp" })).not.toBeNull();
+    expect(await recordActivityOnce(a.userId, "template_mastered", { ...tpl, language: "cpp" })).toBeNull();
+    expect(await recordActivityOnce(a.userId, "template_mastered", { ...tpl, language: "python" })).not.toBeNull();
+    expect(await recordActivityOnce(a.userId, "pattern_mastered", tpl)).not.toBeNull();
+    expect(await recordActivityOnce(a.userId, "pattern_mastered", tpl)).toBeNull();
+
+    // Other users and ordinary events are unaffected.
+    const b = await createTestUser(db);
+    expect(await recordActivityOnce(b.userId, "streak_milestone", { days: 7 })).not.toBeNull();
+    await recordActivity(a.userId, "joined", { invitedBy: null });
+    await recordActivity(a.userId, "joined", { invitedBy: null });
   });
 });

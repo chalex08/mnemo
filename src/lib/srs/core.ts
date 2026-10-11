@@ -108,6 +108,17 @@ export function outcomeToFsrs(outcome: AttemptOutcome): ReviewRating {
   }
 }
 
+/**
+ * A template card counts as mature (the "template mastered" threshold, one definition for every
+ * feature) once it is in the FSRS Review state with an interval of at least this many days.
+ */
+export const TEMPLATE_MATURE_INTERVAL_DAYS = 21;
+
+/** True if the card is in the Review state with an interval of at least 21 days. */
+export function isTemplateMature(item: Pick<ReviewItem, "state" | "scheduledDays">): boolean {
+  return item.state === State.Review && item.scheduledDays >= TEMPLATE_MATURE_INTERVAL_DAYS;
+}
+
 /** Name of a numeric ts-fsrs state. */
 export function stateName(state: number): ReviewStateName {
   return REVIEW_STATE_NAMES[state] ?? "new";

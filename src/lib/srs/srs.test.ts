@@ -18,6 +18,7 @@ import {
   cardToRow,
   drillRatingToFsrs,
   endOfDay,
+  isTemplateMature,
   newCardFields,
   normalizeItemLanguage,
   outcomeToFsrs,
@@ -30,6 +31,14 @@ const NOW = new Date("2026-03-10T12:00:00.000Z"); // fixed reference for pure te
 const DAY = 86_400_000;
 
 describe("srs core (pure)", () => {
+  it("isTemplateMature: Review state with an interval of at least 21 days", () => {
+    expect(isTemplateMature({ state: 2, scheduledDays: 21 })).toBe(true);
+    expect(isTemplateMature({ state: 2, scheduledDays: 20 })).toBe(false);
+    expect(isTemplateMature({ state: 1, scheduledDays: 30 })).toBe(false); // learning
+    expect(isTemplateMature({ state: 3, scheduledDays: 30 })).toBe(false); // relearning
+    expect(isTemplateMature({ state: 0, scheduledDays: 0 })).toBe(false);
+  });
+
   it("maps drill ratings and outcomes", () => {
     expect(drillRatingToFsrs("perfect")).toBe("good");
     expect(drillRatingToFsrs("minor_slip")).toBe("hard");

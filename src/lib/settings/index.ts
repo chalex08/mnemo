@@ -20,7 +20,18 @@ export const DEFAULT_SETTINGS = {
   newFlashcardsPerDay: 20,
   problemTimerMinutes: 15,
   shareSolutionsWithFriends: true,
+  timeZone: "UTC",
 } as const satisfies Omit<UserSettings, "userId">;
+
+/** True for an IANA time zone name the runtime knows (e.g. "Europe/London"). */
+export function isValidTimeZone(value: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /** Validation for settings updates (all fields optional, unknown keys rejected). */
 export const settingsPatchSchema = z
@@ -30,6 +41,7 @@ export const settingsPatchSchema = z
     newFlashcardsPerDay: z.int().min(0).max(200),
     problemTimerMinutes: z.int().min(1).max(180),
     shareSolutionsWithFriends: z.boolean(),
+    timeZone: z.string().min(1).max(64).refine(isValidTimeZone, "Unknown time zone"),
   })
   .partial();
 
