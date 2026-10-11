@@ -21,7 +21,6 @@ import {
   type LeaderboardPeriod,
   type LeaderboardState,
 } from "./core";
-import { limitDb } from "../db-limit";
 
 export type LeaderboardRow = {
   rank: number;
@@ -147,17 +146,15 @@ export async function getLeaderboard(
   const userIds = [...new Set([viewerId, ...friendIds])];
 
   const [people, scores] = await Promise.all([
-    limitDb(() =>
-      db
-        .select({
-          userId: profiles.userId,
-          username: profiles.username,
-          displayName: profiles.displayName,
-          avatarUrl: profiles.avatarUrl,
-        })
-        .from(profiles)
-        .where(inArray(profiles.userId, userIds)),
-    ),
+    db
+      .select({
+        userId: profiles.userId,
+        username: profiles.username,
+        displayName: profiles.displayName,
+        avatarUrl: profiles.avatarUrl,
+      })
+      .from(profiles)
+      .where(inArray(profiles.userId, userIds)),
     scoreUsers(userIds, state, now),
   ]);
 

@@ -10,7 +10,6 @@ import { activityReactions, profiles } from "@/db/schema";
 import { getActivityFeed, type FeedItem } from "@/lib/activity";
 import type { ReactionEmoji } from "@/types";
 import type { FeedEntry, FeedPage, FeedUserRef } from "./types";
-import { limitDb } from "../db-limit";
 
 export const DEFAULT_FEED_LIMIT = 20;
 
@@ -76,14 +75,12 @@ export async function getFeedPage(
 
   const refIds = [...new Set(items.flatMap(referencedUserIds))];
   const [reactors, refRows] = await Promise.all([
-    limitDb(() => getReactors(items.map((i) => i.id))),
+    getReactors(items.map((i) => i.id)),
     refIds.length
-      ? limitDb(() =>
-          db
-            .select({ userId: profiles.userId, username: profiles.username, displayName: profiles.displayName })
-            .from(profiles)
-            .where(inArray(profiles.userId, refIds)),
-        )
+      ? db
+          .select({ userId: profiles.userId, username: profiles.username, displayName: profiles.displayName })
+          .from(profiles)
+          .where(inArray(profiles.userId, refIds))
       : Promise.resolve([] as FeedUserRef[]),
   ]);
   const refsById = new Map(refRows.map((r) => [r.userId, r]));

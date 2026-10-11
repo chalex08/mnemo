@@ -17,12 +17,13 @@ export const metadata: Metadata = { title: "Sprints" };
 
 export default async function SprintsPage() {
   const user = await getCurrentUser();
-  // Sequential on purpose: the shared DB pool hangs with >5 concurrent queries.
-  const patternOptions = await getSprintPatternOptions();
-  const totalItems = await countRecognitionItems();
-  const friendsBest = await getFriendsBestSprints(user.id);
-  const stats = await getSprintStats(user.id);
-  const confusions = await getConfusionPairs(user.id, { limit: 5 });
+  const [patternOptions, totalItems, friendsBest, stats, confusions] = await Promise.all([
+    getSprintPatternOptions(),
+    countRecognitionItems(),
+    getFriendsBestSprints(user.id),
+    getSprintStats(user.id),
+    getConfusionPairs(user.id, { limit: 5 }),
+  ]);
 
   const header = (
     <PageHeader

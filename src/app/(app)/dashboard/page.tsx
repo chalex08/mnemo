@@ -61,10 +61,8 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const view: MasteryView = isMasteryView(rawView) ? rawView : settings.preferredLanguage;
   const weeklyTarget = settings.weeklyHoursTarget;
 
-  // Two batches so a request never needs more than ~5 DB connections at once (see CR-R05:
-  // queries queued behind a busy pooled connection can hang on the Supabase transaction pooler).
-  const masteryByView = await computeMasteryByView(user.id);
-  const [studyTime, streak, forecast, languageStats, mistakeStats] = await Promise.all([
+  const [masteryByView, studyTime, streak, forecast, languageStats, mistakeStats] = await Promise.all([
+    computeMasteryByView(user.id),
     getStudyTime(user.id, timeZone, weeklyTarget),
     getStreak(user.id, timeZone),
     getReviewForecast(user.id, timeZone, view === "combined" ? undefined : view),

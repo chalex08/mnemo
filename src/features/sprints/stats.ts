@@ -138,42 +138,43 @@ export async function getSprintStats(userId: string): Promise<SprintStats> {
   const attemptsCount = sql<number>`count(${recognitionAttempts.id})::int`;
   const attemptsCorrect = sql<number>`(count(${recognitionAttempts.id}) filter (where ${recognitionAttempts.correct}))::int`;
 
-  // Sequential on purpose: >5 concurrent queries on the shared postgres-js pool hang (see CHANGE REQUESTS).
-  const [countRow] = await db.select({ n: sql<number>`count(*)::int` }).from(activityEvents).where(where);
-  const [best] = await db
-    .select({ correct: sprintCorrect, total: sprintTotal })
-    .from(activityEvents)
-    .where(where)
-    .orderBy(sql`${sprintRatio} desc nulls last`, desc(sprintCorrect), asc(activityEvents.createdAt))
-    .limit(1);
-  const recent = await db
-    .select({ createdAt: activityEvents.createdAt, correct: sprintCorrect, total: sprintTotal })
-    .from(activityEvents)
-    .where(where)
-    .orderBy(desc(activityEvents.createdAt))
-    .limit(10);
-  const [totals] = await db
-    .select({
-      attempts: attemptsCount,
-      correct: attemptsCorrect,
-      avgResponseMs: sql<number | null>`round(avg(${recognitionAttempts.responseMs}))::int`,
-    })
-    .from(recognitionAttempts)
-    .where(eq(recognitionAttempts.userId, userId));
-  const byPattern = await db
-    .select({
-      patternId: patterns.id,
-      name: patterns.name,
-      slug: patterns.slug,
-      attempts: attemptsCount,
-      correct: attemptsCorrect,
-    })
-    .from(recognitionAttempts)
-    .innerJoin(recognitionItems, eq(recognitionItems.id, recognitionAttempts.itemId))
-    .innerJoin(patterns, eq(patterns.id, recognitionItems.answerPatternId))
-    .where(eq(recognitionAttempts.userId, userId))
-    .groupBy(patterns.id, patterns.name, patterns.slug)
-    .orderBy(sql`${attemptsCorrect}::float / ${attemptsCount} asc`, desc(attemptsCount), asc(patterns.name));
+  const [[countRow], [best], recent, [totals], byPattern] = await Promise.all([
+    db.select({ n: sql<number>`count(*)::int` }).from(activityEvents).where(where),
+    db
+      .select({ correct: sprintCorrect, total: sprintTotal })
+      .from(activityEvents)
+      .where(where)
+      .orderBy(sql`${sprintRatio} desc nulls last`, desc(sprintCorrect), asc(activityEvents.createdAt))
+      .limit(1),
+    db
+      .select({ createdAt: activityEvents.createdAt, correct: sprintCorrect, total: sprintTotal })
+      .from(activityEvents)
+      .where(where)
+      .orderBy(desc(activityEvents.createdAt))
+      .limit(10),
+    db
+      .select({
+        attempts: attemptsCount,
+        correct: attemptsCorrect,
+        avgResponseMs: sql<number | null>`round(avg(${recognitionAttempts.responseMs}))::int`,
+      })
+      .from(recognitionAttempts)
+      .where(eq(recognitionAttempts.userId, userId)),
+    db
+      .select({
+        patternId: patterns.id,
+        name: patterns.name,
+        slug: patterns.slug,
+        attempts: attemptsCount,
+        correct: attemptsCorrect,
+      })
+      .from(recognitionAttempts)
+      .innerJoin(recognitionItems, eq(recognitionItems.id, recognitionAttempts.itemId))
+      .innerJoin(patterns, eq(patterns.id, recognitionItems.answerPatternId))
+      .where(eq(recognitionAttempts.userId, userId))
+      .groupBy(patterns.id, patterns.name, patterns.slug)
+      .orderBy(sql`${attemptsCorrect}::float / ${attemptsCount} asc`, desc(attemptsCount), asc(patterns.name)),
+  ]);
 
   const totalAttempts = totals?.attempts ?? 0;
   return {

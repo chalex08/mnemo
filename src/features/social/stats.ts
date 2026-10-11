@@ -17,7 +17,6 @@ import {
   templateDrills,
 } from "@/db/schema";
 import type { Language } from "@/lib/language";
-import { limitDb } from "./db-limit";
 import { computeStreaks, startOfWeekUtc } from "./stats-core";
 
 const SOLVED = ["solved_clean", "solved_hints"] as const;
@@ -69,23 +68,19 @@ export async function getActiveDays(userIds: string[], now = new Date()): Promis
   const result = new Map<string, Set<string>>(userIds.map((id) => [id, new Set()]));
   if (userIds.length === 0) return result;
   const parts = await Promise.all([
-    limitDb(() =>
-      activeDaysQuery(
-        studySessions.userId,
-        studySessions.startedAt,
-        studySessions,
-        userIds,
-        since,
-        sql`${studySessions.minutes} > 0`,
-      ),
+    activeDaysQuery(
+      studySessions.userId,
+      studySessions.startedAt,
+      studySessions,
+      userIds,
+      since,
+      sql`${studySessions.minutes} > 0`,
     ),
-    limitDb(() => activeDaysQuery(attempts.userId, attempts.startedAt, attempts, userIds, since)),
-    limitDb(() => activeDaysQuery(reviewLogs.userId, reviewLogs.reviewedAt, reviewLogs, userIds, since)),
-    limitDb(() => activeDaysQuery(templateDrills.userId, templateDrills.createdAt, templateDrills, userIds, since)),
-    limitDb(() =>
-      activeDaysQuery(recognitionAttempts.userId, recognitionAttempts.createdAt, recognitionAttempts, userIds, since),
-    ),
-    limitDb(() => activeDaysQuery(mockSessions.userId, mockSessions.startedAt, mockSessions, userIds, since)),
+    activeDaysQuery(attempts.userId, attempts.startedAt, attempts, userIds, since),
+    activeDaysQuery(reviewLogs.userId, reviewLogs.reviewedAt, reviewLogs, userIds, since),
+    activeDaysQuery(templateDrills.userId, templateDrills.createdAt, templateDrills, userIds, since),
+    activeDaysQuery(recognitionAttempts.userId, recognitionAttempts.createdAt, recognitionAttempts, userIds, since),
+    activeDaysQuery(mockSessions.userId, mockSessions.startedAt, mockSessions, userIds, since),
   ]);
   for (const rows of parts) for (const r of rows) result.get(r.userId)?.add(r.day);
   return result;
@@ -98,24 +93,20 @@ async function solvedCounts(userIds: string[], since?: Date): Promise<Map<string
     since ? gte(attempts.startedAt, since) : undefined,
   );
   const [byLanguage, overall] = await Promise.all([
-    limitDb(() =>
-      db
-        .select({
-          userId: attempts.userId,
-          language: attempts.language,
-          count: sql<number>`count(distinct ${attempts.problemId})::int`,
-        })
-        .from(attempts)
-        .where(where)
-        .groupBy(attempts.userId, attempts.language),
-    ),
-    limitDb(() =>
-      db
-        .select({ userId: attempts.userId, count: sql<number>`count(distinct ${attempts.problemId})::int` })
-        .from(attempts)
-        .where(where)
-        .groupBy(attempts.userId),
-    ),
+    db
+      .select({
+        userId: attempts.userId,
+        language: attempts.language,
+        count: sql<number>`count(distinct ${attempts.problemId})::int`,
+      })
+      .from(attempts)
+      .where(where)
+      .groupBy(attempts.userId, attempts.language),
+    db
+      .select({ userId: attempts.userId, count: sql<number>`count(distinct ${attempts.problemId})::int` })
+      .from(attempts)
+      .where(where)
+      .groupBy(attempts.userId),
   ]);
   const map = new Map<string, LanguageCounts>(userIds.map((id) => [id, emptyCounts()]));
   for (const r of byLanguage) map.get(r.userId)![r.language] = r.count;
@@ -124,13 +115,11 @@ async function solvedCounts(userIds: string[], since?: Date): Promise<Map<string
 }
 
 async function minutes(userIds: string[], since?: Date): Promise<Map<string, number>> {
-  const rows = await limitDb(() =>
-    db
-      .select({ userId: studySessions.userId, minutes: sql<number>`coalesce(sum(${studySessions.minutes}), 0)::int` })
-      .from(studySessions)
-      .where(and(inArray(studySessions.userId, userIds), since ? gte(studySessions.startedAt, since) : undefined))
-      .groupBy(studySessions.userId),
-  );
+  const rows = await db
+    .select({ userId: studySessions.userId, minutes: sql<number>`coalesce(sum(${studySessions.minutes}), 0)::int` })
+    .from(studySessions)
+    .where(and(inArray(studySessions.userId, userIds), since ? gte(studySessions.startedAt, since) : undefined))
+    .groupBy(studySessions.userId);
   return new Map(rows.map((r) => [r.userId, r.minutes]));
 }
 

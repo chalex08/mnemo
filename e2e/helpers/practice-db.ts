@@ -1,4 +1,4 @@
-import postgres from "postgres";
+import { createSql, type Sql as PgSql } from "../../src/db/client";
 
 /**
  * Direct DB access for the sprints / flashcards / mock e2e specs, used ONLY to clean up rows a
@@ -8,12 +8,12 @@ import postgres from "postgres";
  *
  * Requires DATABASE_URL (loaded from .env.local by playwright.config.ts).
  */
-let client: postgres.Sql | null = null;
+let client: PgSql | null = null;
 
-export function testDb(): postgres.Sql {
+export function testDb(): PgSql {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL must be set in .env.local for e2e cleanup");
-  client ??= postgres(url, { prepare: false, max: 2 });
+  client ??= createSql(url, { max: 2 });
   return client;
 }
 

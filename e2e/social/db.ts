@@ -8,7 +8,7 @@
  *   await db.cleanup();                                     // deletes everything this instance created
  */
 import { config } from "dotenv";
-import postgres from "postgres";
+import { createSql, type Sql as PgSql } from "../../src/db/client";
 
 config({ path: ".env.local", quiet: true });
 config({ path: ".env", quiet: true });
@@ -23,8 +23,8 @@ export function socialDb() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL must be set for the social e2e specs");
   // Reconnects lazily: Playwright may run a file's beforeAll again in the same worker after afterAll's cleanup().
-  let conn: ReturnType<typeof postgres> | null = null;
-  const db = () => (conn ??= postgres(url, { prepare: false, max: 1, onnotice: () => {} }));
+  let conn: PgSql | null = null;
+  const db = () => (conn ??= createSql(url, { max: 1, onnotice: () => {} }));
   const tempUserIds: string[] = [];
   const tempProblemIds: string[] = [];
   const eventIds: string[] = [];

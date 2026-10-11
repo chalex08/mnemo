@@ -9,7 +9,6 @@ import { attempts, problems, profiles, userSettings } from "@/db/schema";
 import { canViewUserData } from "@/lib/social";
 import type { Language } from "@/lib/language";
 import type { AttemptOutcome, Difficulty } from "@/types";
-import { limitDb } from "../db-limit";
 
 export type ProfileHeader = {
   userId: string;
@@ -39,13 +38,11 @@ export async function getProfileByUsername(username: string): Promise<ProfileHea
 
 /** Whether `ownerId` shares solution code with friends (defaults to true if settings were never created). */
 export async function sharesSolutions(ownerId: string): Promise<boolean> {
-  const [row] = await limitDb(() =>
-    db
-      .select({ share: userSettings.shareSolutionsWithFriends })
-      .from(userSettings)
-      .where(eq(userSettings.userId, ownerId))
-      .limit(1),
-  );
+  const [row] = await db
+    .select({ share: userSettings.shareSolutionsWithFriends })
+    .from(userSettings)
+    .where(eq(userSettings.userId, ownerId))
+    .limit(1);
   return row?.share ?? true;
 }
 
@@ -68,25 +65,23 @@ const OUTCOME_RANK = sql`case ${attempts.outcome} when 'solved_clean' then 0 els
  * Caller must have checked canViewUserData.
  */
 export async function getSolvedProblems(ownerId: string, limit = 100): Promise<SolvedProblem[]> {
-  const rows = await limitDb(() =>
-    db
-      .select({
-        problemId: attempts.problemId,
-        slug: problems.slug,
-        title: problems.title,
-        difficulty: problems.difficulty,
-        language: attempts.language,
-        bestRank: sql<number>`min(${OUTCOME_RANK})::int`,
-        fastestSeconds: sql<number>`min(${attempts.durationSeconds})::int`,
-        lastSolvedAt: sql<Date>`max(${attempts.startedAt})`.mapWith((v: string | Date) => new Date(v)),
-      })
-      .from(attempts)
-      .innerJoin(problems, eq(problems.id, attempts.problemId))
-      .where(and(eq(attempts.userId, ownerId), inArray(attempts.outcome, ["solved_clean", "solved_hints"])))
-      .groupBy(attempts.problemId, problems.slug, problems.title, problems.difficulty, attempts.language)
-      .orderBy(desc(sql`max(${attempts.startedAt})`))
-      .limit(Math.max(1, Math.min(limit, 500))),
-  );
+  const rows = await db
+    .select({
+      problemId: attempts.problemId,
+      slug: problems.slug,
+      title: problems.title,
+      difficulty: problems.difficulty,
+      language: attempts.language,
+      bestRank: sql<number>`min(${OUTCOME_RANK})::int`,
+      fastestSeconds: sql<number>`min(${attempts.durationSeconds})::int`,
+      lastSolvedAt: sql<Date>`max(${attempts.startedAt})`.mapWith((v: string | Date) => new Date(v)),
+    })
+    .from(attempts)
+    .innerJoin(problems, eq(problems.id, attempts.problemId))
+    .where(and(eq(attempts.userId, ownerId), inArray(attempts.outcome, ["solved_clean", "solved_hints"])))
+    .groupBy(attempts.problemId, problems.slug, problems.title, problems.difficulty, attempts.language)
+    .orderBy(desc(sql`max(${attempts.startedAt})`))
+    .limit(Math.max(1, Math.min(limit, 500)));
   return rows.map(({ bestRank, ...r }) => ({ ...r, bestOutcome: bestRank === 0 ? "solved_clean" : "solved_hints" }));
 }
 

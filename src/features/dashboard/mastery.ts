@@ -82,14 +82,13 @@ async function loadRecognition(userId: string): Promise<MasterySignals["recognit
 
 /** Mastery of every pattern for `userId`, in the cpp, python and combined views. */
 export async function computeMasteryByView(userId: string): Promise<MasteryByView> {
-  // Two small batches rather than five parallel queries: the page's layout queries run alongside,
-  // and going past the DB pool size can hang on the Supabase transaction pooler (CR-R05).
-  const [patternRows, cards, latestAttempts] = await Promise.all([
+  const [patternRows, cards, latestAttempts, linkedProblemCounts, recognition] = await Promise.all([
     loadPatterns(),
     getTemplateCards(userId),
     loadLatestAttempts(userId),
+    loadLinkedProblemCounts(),
+    loadRecognition(userId),
   ]);
-  const [linkedProblemCounts, recognition] = await Promise.all([loadLinkedProblemCounts(), loadRecognition(userId)]);
   return buildMastery({
     patterns: patternRows,
     templateCards: cards.map((c) => ({

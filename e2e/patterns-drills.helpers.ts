@@ -3,12 +3,12 @@
  * test created (template drills, the template review item + logs, drill study sessions). The
  * shared demo/test profiles and friendships are never touched.
  */
-import postgres from "postgres";
+import { createSql } from "../src/db/client";
 
 export function testDb() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL must be set in .env.local for e2e cleanup");
-  return postgres(url, { prepare: false, max: 1 });
+  return createSql(url, { max: 1 });
 }
 
 type Sql = ReturnType<typeof testDb>;

@@ -142,9 +142,8 @@ async function loadPatterns(userId: string): Promise<PlannerPattern[]> {
 
 /** Builds the full planner input for the user. */
 export async function loadPlannerInput(userId: string, opts: LoadOptions): Promise<PlannerInput> {
-  // Batched so one request stays within the DB pool (see CR-R05).
-  const patternRows = await loadPatterns(userId);
-  const [due, challengeRows, [pool]] = await Promise.all([
+  const [patternRows, due, challengeRows, [pool]] = await Promise.all([
+    loadPatterns(userId),
     loadDueItems(userId, opts),
     loadChallenges(userId),
     db.select({ n: sql<number>`count(*)::int` }).from(recognitionItems),

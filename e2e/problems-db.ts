@@ -1,4 +1,4 @@
-import postgres from "postgres";
+import { createSql } from "../src/db/client";
 
 /**
  * Direct-DB helpers for e2e/problem-detail.spec.ts. Uses DATABASE_URL from .env.local
@@ -10,7 +10,7 @@ export type ThrowawayProblem = { id: string; slug: string; title: string; url: s
 export function connect() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL must be set in .env.local for e2e/problems-db.ts");
-  return postgres(url, { prepare: false, max: 1, onnotice: () => {} });
+  return createSql(url, { max: 1, onnotice: () => {} });
 }
 
 export type Sql = ReturnType<typeof connect>;

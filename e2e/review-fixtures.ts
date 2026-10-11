@@ -1,4 +1,4 @@
-import postgres from "postgres";
+import { createSql, type Sql as PgSql } from "../src/db/client";
 
 /**
  * DB fixtures for the /today and /dashboard specs. Other sessions run tests against the same
@@ -7,13 +7,13 @@ import postgres from "postgres";
  * Needs DATABASE_URL (loaded from .env.local by playwright.config.ts).
  */
 
-let client: postgres.Sql | null = null;
+let client: PgSql | null = null;
 
-export function sql(): postgres.Sql {
+export function sql(): PgSql {
   if (!client) {
     const url = process.env.DATABASE_URL;
     if (!url) throw new Error("DATABASE_URL must be set in .env.local for the e2e fixtures");
-    client = postgres(url, { prepare: false, max: 2 });
+    client = createSql(url, { max: 2 });
   }
   return client;
 }

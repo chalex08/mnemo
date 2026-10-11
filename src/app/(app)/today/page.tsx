@@ -26,9 +26,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const both = params.languages === "both";
   const language = both ? "both" : settings.preferredLanguage;
 
-  // getTodayQueue runs up to 4 queries at once; keep the rest in a second batch (see CR-R05).
-  const queue = await getTodayQueue(user.id, { language, timeZone, newFlashcardsPerDay: settings.newFlashcardsPerDay });
-  const [pendingChallenges, patternOptions] = await Promise.all([
+  const [queue, pendingChallenges, patternOptions] = await Promise.all([
+    getTodayQueue(user.id, { language, timeZone, newFlashcardsPerDay: settings.newFlashcardsPerDay }),
     getPendingChallengeCount(user.id),
     getPatternOptions(),
   ]);

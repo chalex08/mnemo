@@ -9,7 +9,6 @@ import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { activityEvents, attempts, patterns, problemPatterns, reviewItems } from "@/db/schema";
 import type { Language } from "@/lib/language";
-import { limitDb } from "./db-limit";
 import { scorePattern, type MasteryInputs, type PatternMastery } from "./mastery-core";
 
 export type { PatternMastery, MasteryView } from "./mastery-core";
@@ -26,55 +25,45 @@ export async function computeMasteryForUsers(userIds: string[]): Promise<Map<str
   if (userIds.length === 0) return result;
 
   const [patternRows, problemCounts, templateRows, solvedRows, eventRows] = await Promise.all([
-    limitDb(() =>
-      db
-        .select({ patternId: patterns.id, slug: patterns.slug, name: patterns.name, category: patterns.category })
-        .from(patterns)
-        .orderBy(asc(patterns.orderIndex), asc(patterns.name)),
-    ),
-    limitDb(() =>
-      db
-        .select({ patternId: problemPatterns.patternId, count: sql<number>`count(*)::int` })
-        .from(problemPatterns)
-        .groupBy(problemPatterns.patternId),
-    ),
-    limitDb(() =>
-      db
-        .select({
-          userId: reviewItems.userId,
-          patternId: reviewItems.refId,
-          language: reviewItems.language,
-          stability: reviewItems.stability,
-        })
-        .from(reviewItems)
-        .where(
-          and(inArray(reviewItems.userId, userIds), eq(reviewItems.itemType, "template"), sql`${reviewItems.reps} > 0`),
+    db
+      .select({ patternId: patterns.id, slug: patterns.slug, name: patterns.name, category: patterns.category })
+      .from(patterns)
+      .orderBy(asc(patterns.orderIndex), asc(patterns.name)),
+    db
+      .select({ patternId: problemPatterns.patternId, count: sql<number>`count(*)::int` })
+      .from(problemPatterns)
+      .groupBy(problemPatterns.patternId),
+    db
+      .select({
+        userId: reviewItems.userId,
+        patternId: reviewItems.refId,
+        language: reviewItems.language,
+        stability: reviewItems.stability,
+      })
+      .from(reviewItems)
+      .where(
+        and(inArray(reviewItems.userId, userIds), eq(reviewItems.itemType, "template"), sql`${reviewItems.reps} > 0`),
+      ),
+    db
+      .select({
+        userId: attempts.userId,
+        patternId: problemPatterns.patternId,
+        language: attempts.language,
+        count: sql<number>`count(distinct ${attempts.problemId})::int`,
+      })
+      .from(attempts)
+      .innerJoin(problemPatterns, eq(problemPatterns.problemId, attempts.problemId))
+      .where(and(inArray(attempts.userId, userIds), inArray(attempts.outcome, [...SOLVED])))
+      .groupBy(attempts.userId, problemPatterns.patternId, attempts.language),
+    db
+      .select({ userId: activityEvents.userId, type: activityEvents.type, payload: activityEvents.payload })
+      .from(activityEvents)
+      .where(
+        and(
+          inArray(activityEvents.userId, userIds),
+          inArray(activityEvents.type, ["template_mastered", "pattern_mastered"]),
         ),
-    ),
-    limitDb(() =>
-      db
-        .select({
-          userId: attempts.userId,
-          patternId: problemPatterns.patternId,
-          language: attempts.language,
-          count: sql<number>`count(distinct ${attempts.problemId})::int`,
-        })
-        .from(attempts)
-        .innerJoin(problemPatterns, eq(problemPatterns.problemId, attempts.problemId))
-        .where(and(inArray(attempts.userId, userIds), inArray(attempts.outcome, [...SOLVED])))
-        .groupBy(attempts.userId, problemPatterns.patternId, attempts.language),
-    ),
-    limitDb(() =>
-      db
-        .select({ userId: activityEvents.userId, type: activityEvents.type, payload: activityEvents.payload })
-        .from(activityEvents)
-        .where(
-          and(
-            inArray(activityEvents.userId, userIds),
-            inArray(activityEvents.type, ["template_mastered", "pattern_mastered"]),
-          ),
-        ),
-    ),
+      ),
   ]);
 
   const counts = new Map(problemCounts.map((r) => [r.patternId, r.count]));

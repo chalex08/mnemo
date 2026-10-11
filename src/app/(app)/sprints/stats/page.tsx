@@ -20,10 +20,11 @@ export const metadata: Metadata = { title: "Sprint stats" };
 
 export default async function SprintStatsPage() {
   const user = await getCurrentUser();
-  // Sequential on purpose: the shared DB pool hangs with >5 concurrent queries.
-  const stats = await getSprintStats(user.id);
-  const confusions = await getConfusionPairs(user.id, { limit: 20 });
-  const friendsBest = await getFriendsBestSprints(user.id);
+  const [stats, confusions, friendsBest] = await Promise.all([
+    getSprintStats(user.id),
+    getConfusionPairs(user.id, { limit: 20 }),
+    getFriendsBestSprints(user.id),
+  ]);
 
   return (
     <>

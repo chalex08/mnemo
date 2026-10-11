@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import postgres from "postgres";
+import { createSql } from "../src/db/client";
 import { loginAs } from "../tests/helpers/auth";
 
 /**
@@ -12,7 +12,7 @@ const notes: string[] = [];
 test.afterAll(async () => {
   const url = process.env.DATABASE_URL;
   if (!url || notes.length === 0) return;
-  const sql = postgres(url, { prepare: false, max: 1 });
+  const sql = createSql(url, { max: 1 });
   try {
     await sql`delete from mistakes where note in ${sql(notes)}`;
   } finally {

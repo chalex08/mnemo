@@ -28,7 +28,6 @@ import { recordActivity } from "@/lib/activity";
 import { areFriends } from "@/lib/social";
 import type { AttemptOutcome, Challenge, ChallengeStatus, Difficulty, Language } from "@/types";
 import { listFriends, type MemberSummary } from "./friends";
-import { limitDb } from "./db-limit";
 
 export const CHALLENGE_MESSAGE_MAX = 280;
 export const CHALLENGE_LIST_LIMIT = 50;
@@ -352,26 +351,20 @@ function compareAttempts(
 export async function listChallengesFor(userId: string, limit = CHALLENGE_LIST_LIMIT): Promise<ChallengeLists> {
   const cap = Math.max(1, Math.min(limit, 200));
   const [incomingRows, sentRows, completedRows] = await Promise.all([
-    limitDb(() =>
-      selectChallenges()
-        .where(and(eq(challenges.toUserId, userId), inArray(challenges.status, ["pending", "accepted"])))
-        .orderBy(desc(challenges.createdAt))
-        .limit(cap),
-    ),
-    limitDb(() =>
-      selectChallenges().where(eq(challenges.fromUserId, userId)).orderBy(desc(challenges.createdAt)).limit(cap),
-    ),
-    limitDb(() =>
-      selectChallenges()
-        .where(
-          and(
-            eq(challenges.status, "completed"),
-            or(eq(challenges.toUserId, userId), eq(challenges.fromUserId, userId)),
-          ),
-        )
-        .orderBy(desc(sql`coalesce(${challenges.completedAt}, ${challenges.createdAt})`))
-        .limit(cap),
-    ),
+    selectChallenges()
+      .where(and(eq(challenges.toUserId, userId), inArray(challenges.status, ["pending", "accepted"])))
+      .orderBy(desc(challenges.createdAt))
+      .limit(cap),
+    selectChallenges().where(eq(challenges.fromUserId, userId)).orderBy(desc(challenges.createdAt)).limit(cap),
+    selectChallenges()
+      .where(
+        and(
+          eq(challenges.status, "completed"),
+          or(eq(challenges.toUserId, userId), eq(challenges.fromUserId, userId)),
+        ),
+      )
+      .orderBy(desc(sql`coalesce(${challenges.completedAt}, ${challenges.createdAt})`))
+      .limit(cap),
   ]);
 
   // Comparison data in two batched queries.
@@ -390,14 +383,12 @@ export async function listChallengesFor(userId: string, limit = CHALLENGE_LIST_L
   const [completingAttempts, challengerAttempts] = completedRows.length
     ? await Promise.all([
         completingIds.length
-          ? limitDb(() => db.select(attemptColumns).from(attempts).where(inArray(attempts.id, completingIds)))
+          ? db.select(attemptColumns).from(attempts).where(inArray(attempts.id, completingIds))
           : Promise.resolve([]),
-        limitDb(() =>
-          db
-            .select(attemptColumns)
-            .from(attempts)
-            .where(and(inArray(attempts.userId, challengerIds), inArray(attempts.problemId, problemIds))),
-        ),
+        db
+          .select(attemptColumns)
+          .from(attempts)
+          .where(and(inArray(attempts.userId, challengerIds), inArray(attempts.problemId, problemIds))),
       ])
     : [[], []];
 
