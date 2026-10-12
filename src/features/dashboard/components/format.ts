@@ -2,7 +2,7 @@
  * Pure, server- and client-safe formatting helpers for the dashboard UI.
  */
 import type { MasteryLevel, MasteryView } from "@/features/dashboard/types";
-import { LANGUAGES, isLanguage } from "@/lib/language";
+import { LANGUAGES } from "@/lib/language";
 import type { MistakeCategory } from "@/types";
 
 const CATEGORY_LABELS: Partial<Record<MistakeCategory, string>> = {
