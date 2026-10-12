@@ -52,14 +52,16 @@ export type AttemptFlowProps = {
   problem: { id: string; url: string; patterns: { id: string; name: string }[] };
   statuses: Record<Language, AttemptFlowStatus>;
   timerMinutes: number;
+  /** Language to start in (from ?language= or a challenge); defaults to the global language. */
+  initialLanguage?: Language;
   /** Hidden while an attempt is in progress (history, insights, friends). */
   children?: React.ReactNode;
 };
 
-export function AttemptFlow({ problem, statuses, timerMinutes, children }: AttemptFlowProps) {
+export function AttemptFlow({ problem, statuses, timerMinutes, initialLanguage, children }: AttemptFlowProps) {
   const router = useRouter();
   const { language: globalLanguage } = useLanguage();
-  const [language, setLanguage] = useState<Language>(globalLanguage);
+  const [language, setLanguage] = useState<Language>(initialLanguage ?? globalLanguage);
   const [phase, setPhase] = useState<Phase>("idle");
   const [expired, setExpired] = useState(false);
   const [durationSeconds, setDurationSeconds] = useState(0);

@@ -52,10 +52,10 @@ describe("describeEvent", () => {
       }),
     );
     expect(d.text).toBe("Sam solved Two Sum II in Python in 12 min");
-    expect(d.href).toBe("/problems/two-sum-ii");
+    expect(d.href).toBe("/problems/two-sum-ii?language=python");
     expect(d.language).toBe("python");
     expect(d.duration).toBe("12 min");
-    expect(d.parts).toContainEqual({ kind: "link", text: "Two Sum II", href: "/problems/two-sum-ii" });
+    expect(d.parts).toContainEqual({ kind: "link", text: "Two Sum II", href: "/problems/two-sum-ii?language=python" });
     expect(d.parts).toContainEqual({ kind: "language", language: "python" });
   });
 

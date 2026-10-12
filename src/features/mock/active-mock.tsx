@@ -42,8 +42,9 @@ export type ActiveMockProps = {
   codeByProblem: Record<string, string>;
 };
 
-const GUARDED_PATHS = /^\/(patterns|drills)(\/|$)/;
-const LEAVE_MESSAGE = "You're in the middle of a mock. Opening pattern notes defeats the point — leave anyway?";
+// Problem pages show pattern badges, so they spoil the mock too.
+const GUARDED_PATHS = /^\/(patterns|drills|problems)(\/|$)/;
+const LEAVE_MESSAGE = "You're in the middle of a mock. Opening patterns or problem pages defeats the point — leave anyway?";
 
 // Client clock skew relative to the server (ms), set once per mount.
 let skewMs = 0;

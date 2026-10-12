@@ -102,6 +102,42 @@ export async function getChallengeProblem(problemId: string): Promise<ChallengeP
   return row ?? null;
 }
 
+export type ChallengeBannerData = {
+  id: string;
+  status: ChallengeStatus;
+  language: Language | null;
+  message: string | null;
+  from: { username: string; displayName: string };
+};
+
+/**
+ * The challenge behind a problem page's `?challenge=<id>`, only if it is addressed to `viewerId`
+ * and is for `problemId`; otherwise null (unknown ids and other people's challenges show nothing).
+ */
+export async function getChallengeBanner(
+  viewerId: string,
+  challengeId: string,
+  problemId: string,
+): Promise<ChallengeBannerData | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(challengeId)) return null;
+  const [row] = await db
+    .select({
+      id: challenges.id,
+      status: challenges.status,
+      language: challenges.language,
+      message: challenges.message,
+      username: profiles.username,
+      displayName: profiles.displayName,
+    })
+    .from(challenges)
+    .innerJoin(profiles, eq(profiles.userId, challenges.fromUserId))
+    .where(and(eq(challenges.id, challengeId), eq(challenges.toUserId, viewerId), eq(challenges.problemId, problemId)))
+    .limit(1);
+  if (!row) return null;
+  const { username, displayName, ...rest } = row;
+  return { ...rest, from: { username, displayName } };
+}
+
 /**
  * Challenges `toUserId` (an accepted friend) to solve `problemId`. If an open (pending/accepted)
  * challenge from the same user to the same friend for that problem exists, it's returned instead

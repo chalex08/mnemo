@@ -6,6 +6,7 @@
  *   d.parts  // [{ kind: "text", text: "solved " }, { kind: "link", text: "Two Sum II", href: "/problems/two-sum-ii" }, …]
  */
 import type { Language } from "@/lib/language";
+import { problemHref } from "@/lib/links";
 import type { FeedAuthor } from "@/lib/activity";
 import type { FeedUserRef } from "./types";
 
@@ -95,6 +96,11 @@ function slugHref(base: string, slug: string | null): string | null {
   return slug ? `${base}/${encodeURIComponent(slug)}` : null;
 }
 
+/** Problem page link carrying the event's language (and challenge), like every other entry point. */
+function problemLink(slug: string | null, language: Language | null, challengeId?: string | null): string | null {
+  return slug ? problemHref(slug, { language, challengeId }) : null;
+}
+
 // --- builders ----------------------------------------------------------------
 
 class Builder {
@@ -177,7 +183,7 @@ export function describeEvent(item: DescribableEvent): EventDescription {
     case "problem_solved":
     case "problem_redo": {
       const outcome = str(p, "outcome");
-      href = slugHref("/problems", str(p, "slug"));
+      href = problemLink(str(p, "slug"), language);
       duration = formatFeedDuration(num(p, "durationSeconds"));
       b.text(solveVerb(outcome, item.type === "problem_redo"))
         .link(str(p, "title") ?? "a problem", href)
@@ -253,7 +259,7 @@ export function describeEvent(item: DescribableEvent): EventDescription {
       b.text("challenged ")
         .user(to, "a friend")
         .text(" to ")
-        .link(str(p, "title") ?? "a problem", slugHref("/problems", str(p, "slug")))
+        .link(str(p, "title") ?? "a problem", problemLink(str(p, "slug"), language, str(p, "challengeId")))
         .language(language);
       break;
     }
@@ -263,7 +269,7 @@ export function describeEvent(item: DescribableEvent): EventDescription {
       b.text("completed ");
       if (from) b.user(from, "").text("’s challenge: ");
       else b.text("a challenge: ");
-      b.link(str(p, "title") ?? "a problem", slugHref("/problems", str(p, "slug")))
+      b.link(str(p, "title") ?? "a problem", problemLink(str(p, "slug"), language))
         .text(outcomeSuffix(str(p, "outcome")))
         .language(language);
       break;

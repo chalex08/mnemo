@@ -5,6 +5,7 @@ import { DifficultyBadge, formatDuration, LanguageBadge, UserLink } from "@/comp
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Language } from "@/lib/language";
+import { problemHref } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import type { ChallengeStatus } from "@/types";
 import type { ChallengeAttemptSummary, ChallengeListItem, CompletedChallengeItem } from "../../challenges";
@@ -30,8 +31,7 @@ const STATUS_VARIANTS: Record<ChallengeStatus, React.ComponentProps<typeof Badge
 
 /** Problem page link for solving a challenge (the problems feature reads ?language and ?challenge). */
 export function solveHref(challenge: Pick<ChallengeListItem, "id" | "language" | "problem">, fallback: Language) {
-  const params = new URLSearchParams({ language: challenge.language ?? fallback, challenge: challenge.id });
-  return `/problems/${challenge.problem.slug}?${params.toString()}`;
+  return problemHref(challenge.problem.slug, { language: challenge.language ?? fallback, challengeId: challenge.id });
 }
 
 function Member({ member, size = "sm" }: { member: MemberSummary; size?: "xs" | "sm" }) {

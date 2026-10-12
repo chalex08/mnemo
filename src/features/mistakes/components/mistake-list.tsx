@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { problemHref } from "@/lib/links";
 import { ChevronLeftIcon, ChevronRightIcon, SearchXIcon } from "lucide-react";
 
 import { EmptyState, LanguageBadge, PatternBadge } from "@/components/shared";
@@ -60,7 +61,7 @@ export function MistakeList({
                 {m.problem ? (
                   <p className="text-xs text-muted-foreground">
                     From an attempt on{" "}
-                    <Link href={`/problems/${m.problem.slug}`} className="font-medium text-foreground hover:underline">
+                    <Link href={problemHref(m.problem.slug, { language: m.language })} className="font-medium text-foreground hover:underline">
                       {m.problem.title}
                     </Link>
                   </p>

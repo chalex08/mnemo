@@ -32,6 +32,7 @@
  *  g. totalSeconds = sum of step estimates, which never exceeds the budget.
  */
 import type { Difficulty, Language, ReviewItemType } from "@/types";
+import { problemHref as problemLink } from "@/lib/links";
 import type {
   PlanLanguage,
   PlanStep,
@@ -80,12 +81,12 @@ export function templateHref(slug: string, lang: Language): string {
 
 /** Link to a problem workspace, launched from /today. */
 export function problemHref(slug: string, lang: Language): string {
-  return `/problems/${encodeURIComponent(slug)}?language=${lang}&from=today`;
+  return problemLink(slug, { language: lang, from: "today" });
 }
 
 /** Link to a challenge's problem workspace, launched from /today. */
 export function challengeHref(slug: string, lang: Language, challengeId: string): string {
-  return `${problemHref(slug, lang)}&challenge=${encodeURIComponent(challengeId)}`;
+  return problemLink(slug, { language: lang, challengeId, from: "today" });
 }
 
 /** Human estimate: "20s", "3 min", "1 h", "1 h 5 min". */

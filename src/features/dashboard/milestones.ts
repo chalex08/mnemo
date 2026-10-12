@@ -6,13 +6,13 @@ import "server-only";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { activityEvents } from "@/db/schema";
-import { recordActivity } from "@/lib/activity";
+import { recordActivityOnce } from "@/lib/activity";
 import { milestonesToPost } from "./stats-core";
 
 /**
  * Posts a `streak_milestone` activity event if `currentStreak` reached a milestone that hasn't been
- * posted yet. Returns the posted days, or null. Best-effort: never throws.
- * Not transactional — two concurrent calls could both post; callers run it once per page render.
+ * posted yet. Returns the posted days, or null. Best-effort: never throws. Safe under concurrent
+ * calls (/today and /dashboard both run it): a unique index makes the insert post at most once.
  */
 export async function postStreakMilestone(userId: string, currentStreak: number): Promise<number | null> {
   try {
@@ -23,8 +23,7 @@ export async function postStreakMilestone(userId: string, currentStreak: number)
     const posted = rows.map((r) => Number(r.days)).filter((d) => Number.isFinite(d));
     const days = milestonesToPost(currentStreak, posted);
     if (days === null) return null;
-    await recordActivity(userId, "streak_milestone", { days });
-    return days;
+    return (await recordActivityOnce(userId, "streak_milestone", { days })) ? days : null;
   } catch (err) {
     console.error("postStreakMilestone failed", err);
     return null;

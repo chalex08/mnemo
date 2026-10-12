@@ -21,6 +21,7 @@ import { formatEstimate } from "../planner";
 import type { PatternOption, QueueRecognition } from "../types";
 import { ProgressBar } from "./progress-bar";
 import { RecognitionReview } from "./recognition-review";
+import { useStudySession } from "./use-study-session";
 
 const PRESETS = [20, 45, 90] as const;
 const LANGUAGE_CHOICES: { value: PlanLanguage; label: string }[] = [
@@ -82,6 +83,8 @@ export function SessionBuilder({ userId, patterns }: { userId: string; patterns:
   const [language, setLanguage] = useState<PlanLanguage>(globalLanguage);
   const [plan, setPlan] = useState<BuiltPlan | null>(null);
   const [manual, setManual] = useState<string[]>([]);
+  // The in-plan recognition sprint records its study time like every other practice.
+  const sprintSession = useStudySession("sprint");
   const [autoDone, setAutoDone] = useState<string[]>([]);
   const [sprintItems, setSprintItems] = useState<QueueRecognition[] | null>(null);
   const [building, startBuilding] = useTransition();
@@ -284,7 +287,9 @@ export function SessionBuilder({ userId, patterns }: { userId: string; patterns:
                     patterns={patterns}
                     mode="sprint"
                     hotkeys={false}
+                    onFirstInteraction={sprintSession.ensureStarted}
                     onFinished={() => {
+                      sprintSession.end();
                       setSprintItems(null);
                       if (plan && !manual.includes("sprint")) save(plan, [...manual, "sprint"]);
                       toast.success("Sprint complete!");

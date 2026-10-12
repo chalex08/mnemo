@@ -1,7 +1,8 @@
 // OWNED BY: Problems session
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ExternalLinkIcon } from "lucide-react";
+import { ArrowLeftIcon, ExternalLinkIcon } from "lucide-react";
 
 import { DifficultyBadge, PageHeader } from "@/components/shared";
 import { Button } from "@/components/ui/button";
@@ -14,10 +15,17 @@ import { FriendsLocked } from "@/features/problems/detail/friends-locked";
 import { HidePatterns } from "@/features/problems/detail/hide-patterns";
 import { LanguageStatusSummary } from "@/features/problems/detail/language-status";
 import { getFriendSolutions } from "@/features/problems/friends";
+import { getChallengeBanner } from "@/features/social/challenges";
+import { ChallengeButton } from "@/features/social/components/challenge-button";
+import { ChallengeBanner } from "@/features/social/components/challenges/challenge-banner";
 import { getCurrentUser } from "@/lib/auth";
+import { isLanguage } from "@/lib/language";
 import { getUserSettings } from "@/lib/settings";
 
-type Props = { params: Promise<{ slug: string }> };
+type SearchParams = { language?: string | string[]; challenge?: string | string[]; from?: string | string[] };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<SearchParams> };
+
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -25,16 +33,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: problem?.title ?? "Problem" };
 }
 
-export default async function ProblemDetailPage({ params }: Props) {
+export default async function ProblemDetailPage({ params, searchParams }: Props) {
   const user = await getCurrentUser();
-  const { slug } = await params;
+  const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const problem = await getProblemBySlug(slug);
   if (!problem) notFound();
 
-  const [settings, myAttempts] = await Promise.all([
+  const challengeId = first(sp.challenge);
+  const [settings, myAttempts, challenge] = await Promise.all([
     getUserSettings(user.id),
     getMyAttempts(user.id, problem.id, 50),
+    challengeId ? getChallengeBanner(user.id, challengeId, problem.id) : Promise.resolve(null),
   ]);
+  // ?language= from the entry point; an open challenge with a required language wins. Without
+  // either, the attempt follows the global language (undefined here).
+  const requested = first(sp.language);
+  const openChallengeLanguage =
+    challenge && (challenge.status === "pending" || challenge.status === "accepted") ? challenge.language : null;
+  const initialLanguage = openChallengeLanguage ?? (isLanguage(requested) ? requested : undefined);
+  const fromToday = first(sp.from) === "today";
   const now = new Date();
   const hasAttempted = myAttempts.length > 0;
   const [statuses, friendSolutions] = await Promise.all([
@@ -49,20 +66,35 @@ export default async function ProblemDetailPage({ params }: Props) {
         title={problem.title}
         description={<DifficultyBadge difficulty={problem.difficulty} />}
         actions={
-          <Button asChild variant="outline" size="sm">
-            <a href={problem.url} target="_blank" rel="noopener noreferrer">
-              Open on LeetCode
-              <ExternalLinkIcon data-icon="inline-end" aria-hidden />
-            </a>
-          </Button>
+          <>
+            {fromToday ? (
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/today">
+                  <ArrowLeftIcon data-icon="inline-start" aria-hidden />
+                  Back to Today
+                </Link>
+              </Button>
+            ) : null}
+            <ChallengeButton problemId={problem.id} />
+            <Button asChild variant="outline" size="sm">
+              <a href={problem.url} target="_blank" rel="noopener noreferrer">
+                Open on LeetCode
+                <ExternalLinkIcon data-icon="inline-end" aria-hidden />
+              </a>
+            </Button>
+          </>
         }
       />
+      {challenge ? <ChallengeBanner challenge={challenge} /> : null}
       <div className="mb-6 space-y-3">
         {problem.summary ? <p className="max-w-prose text-sm text-pretty">{problem.summary}</p> : null}
         <HidePatterns patterns={problem.patterns} />
       </div>
 
       <AttemptFlow
+        // Remount when the requested language changes (e.g. following another link to this page).
+        key={`${problem.id}:${initialLanguage ?? "global"}`}
+        initialLanguage={initialLanguage}
         problem={{
           id: problem.id,
           url: problem.url,

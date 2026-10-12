@@ -120,7 +120,7 @@ describe("constants and helpers", () => {
     expect(problemHref("a b/c", "cpp")).toBe("/problems/a%20b%2Fc?language=cpp&from=today");
     expect(templateHref("a&b", "python")).toBe("/drills?pattern=a%26b&language=python&from=today");
     expect(challengeHref("two-sum", "cpp", "c1")).toBe(
-      "/problems/two-sum?language=cpp&from=today&challenge=c1",
+      "/problems/two-sum?language=cpp&challenge=c1&from=today",
     );
   });
 
@@ -353,7 +353,7 @@ describe("challenges", () => {
       kind: "challenge",
       title: "Two Sum",
       detail: "Challenge from Grace",
-      href: "/problems/two-sum?language=cpp&from=today&challenge=old",
+      href: "/problems/two-sum?language=cpp&challenge=old&from=today",
       language: "cpp",
       estimateSeconds: 1500,
       problemId: "p-two-sum",
