@@ -99,7 +99,11 @@ placeholder env vars on every push and pull request. Playwright doesn't run in C
 3. In Supabase *Authentication → URL Configuration*, set the Site URL to the production URL and add
    `https://<project>.vercel.app/auth/callback` to Redirect URLs. The GitHub OAuth App callback stays
    the Supabase URL.
-4. Run migrations and the content seed **from your machine** against the production database.
+4. Functions must run next to the database. `vercel.json` pins them to `syd1` (Sydney), matching
+   the Supabase project in `ap-southeast-2`. If your Supabase project is in another region, change
+   `regions` to the nearest Vercel region: each page makes several sequential DB round trips, so a
+   cross-ocean hop adds about a second to every page.
+5. Run migrations and the content seed **from your machine** against the production database.
    Point `DATABASE_URL` / `MIGRATION_DATABASE_URL` at it (for example in a temporary shell
    environment), then run `npm run db:migrate && npm run db:seed`. Vercel builds never touch the database.
 
