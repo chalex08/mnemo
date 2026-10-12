@@ -1,6 +1,8 @@
-# Mnemo contracts (Stage 0)
+# Mnemo contracts
 
-This document describes the stable foundation that the six feature sessions build on.
+This document describes the stable foundation that the six feature sessions build on. It was written
+in Stage 0 and updated in Stage 2 (integration) with the accepted change requests and the
+cross-feature hooks; see [`CHANGE_REQUESTS.md`](./CHANGE_REQUESTS.md) for what was accepted or rejected.
 **If something you need isn't here, don't edit the foundation — file a change request**
 (see [File ownership](#1-file-ownership-rule)).
 
@@ -21,6 +23,8 @@ Contents
 13. [App shell & nav](#13-app-shell--nav)
 14. [Content JSON formats & seeding](#14-content-json-formats--seeding)
 15. [Testing](#15-testing)
+16. [Pattern mastery](#16-pattern-mastery) · `@/lib/mastery`
+17. [Cross-feature hooks](#17-cross-feature-hooks) · `@/lib/links`, problem pages, challenges, sprints, mistakes
 
 ---
 
@@ -30,7 +34,7 @@ After Stage 0, **feature sessions may only create or edit**:
 
 - files inside **their own route folders** (see the table below),
 - files inside **`/src/features/<their-feature>/`** (components, queries, server actions, tests),
-- the **content files they own** (`/content/*.json`, see table).
+- nothing under `/content/`: **all content files belong to the content session (Session A)**.
 
 Everything else is foundation: `src/db/schema.ts`, `src/db/index.ts`, the `drizzle/` migrations,
 `src/lib/**`, `src/types/**`, `src/components/shared/**`, `src/components/shell/**` (including the nav),
@@ -53,14 +57,18 @@ Practical consequences:
 All app routes live in the `src/app/(app)/` route group (authenticated, with the shell).
 Every placeholder page has an `// OWNED BY:` comment at the top.
 
-| Feature session | Routes (under `src/app/(app)/`) | Feature folder | Content files |
-|---|---|---|---|
-| **1. Patterns & drills** | `patterns/`, `patterns/[slug]/`, `drills/` | `src/features/patterns/`, `src/features/drills/` | `content/patterns.json` |
-| **2. Problems & mistakes** | `problems/`, `problems/[slug]/`, `mistakes/` | `src/features/problems/`, `src/features/mistakes/` | `content/problems.json` |
-| **3. Flashcards & recognition** | `flashcards/` | `src/features/flashcards/` | `content/flashcards.json`, `content/recognition.json` |
-| **4. Today & dashboard** | `today/`, `dashboard/` | `src/features/today/`, `src/features/dashboard/` | — |
-| **5. Mock & sprints** | `mock/`, `sprints/` | `src/features/mock/`, `src/features/sprints/` | — |
-| **6. Social** | `friends/`, `feed/`, `leaderboard/`, `challenges/`, `u/[username]/` | `src/features/social/` | — |
+| Feature session | Routes (under `src/app/(app)/`) | Feature folder |
+|---|---|---|
+| **A. Content** | — | `/content/` (all of it: `patterns.json`, `problems.json`, `flashcards.json`, `recognition.json`, `validate.ts`, `smoke/`) |
+| **1. Patterns & drills** | `patterns/`, `patterns/[slug]/`, `drills/` | `src/features/patterns/`, `src/features/drills/` |
+| **2. Problems & mistakes** | `problems/`, `problems/[slug]/`, `mistakes/` | `src/features/problems/`, `src/features/mistakes/` |
+| **3. Flashcards & recognition** | `flashcards/` | `src/features/flashcards/` |
+| **4. Today & dashboard** | `today/`, `dashboard/` | `src/features/review/` (queue, planner), `src/features/dashboard/` |
+| **5. Mock & sprints** | `mock/`, `sprints/` | `src/features/mock/`, `src/features/sprints/` |
+| **6. Social** | `friends/`, `feed/`, `leaderboard/`, `challenges/`, `u/[username]/` | `src/features/social/` |
+
+Content changes (new patterns, problems, cards) go through the content owner; other features never edit
+`/content/*.json`. On a merge conflict in `/content/`, the content branch's version wins.
 
 Stage 0 owns (fully built): `/` (landing), `/login`, `/auth/callback`, `/invite/[token]`, `/invite-only`,
 `/onboarding`, `/settings`, `/admin`, `/admin/invites`.
@@ -91,8 +99,15 @@ A session may add **sub-routes** under its own folders (e.g. `problems/[slug]/at
 
 ## 4. Database schema
 
-- `src/db/schema.ts` — the schema (Drizzle). `src/db/index.ts` — `import { db } from "@/db"` (server-only;
-  postgres-js with `prepare: false` for the Supabase transaction pooler).
+- `src/db/schema.ts` — the schema (Drizzle). `src/db/index.ts` — `import { db } from "@/db"` (server-only), one
+  client per process, reused across hot reloads in dev.
+- `src/db/client.ts` — **the one connection setup** (`createSql(url, overrides?)`), also used by the seed
+  scripts and the e2e helpers. Defaults for the Supabase transaction pooler: `prepare: false`, `max: 5`,
+  `idle_timeout: 20`, `max_lifetime: 1800`, `connect_timeout: 10`, plus an **in-flight limit equal to `max`**:
+  postgres-js otherwise pipelines extra queries onto busy connections, and through Supavisor those queries
+  never return and the connection wedges (CR-R05). So `Promise.all` over many queries is fine; never build a
+  second client or a per-feature semaphore. Don't call `db` (the outer client) inside a `db.transaction`
+  callback: use the `tx` argument.
 - Migrations live in `drizzle/` and are generated by `npm run db:generate` and applied by `npm run db:migrate`
   (integrator only). drizzle-kit uses `MIGRATION_DATABASE_URL` if set, else `DATABASE_URL`.
 - `auth.users` is declared only so that FKs can reference it; drizzle-kit never migrates the `auth` schema.
@@ -104,10 +119,10 @@ A session may add **sub-routes** under its own folders (e.g. `problems/[slug]/at
 | Membership | `profiles` | PK `user_id` → `auth.users.id` (cascade). `username` unique, `is_admin`, `invited_by`, `onboarded`, `last_active_at`. |
 | | `invites` | `token` unique, `note`, `email` lock, `expires_at`, `used_by`/`used_at`, `revoked`. |
 | Social | `friendships` | One row per **unordered** pair (unique index on `least/greatest`), `status` pending/accepted/declined, no self-friendship. |
-| | `activity_events` | `type` (enum), `payload` jsonb typed by `ActivityPayloads`. |
+| | `activity_events` | `type` (enum), `payload` jsonb typed by `ActivityPayloads`. Partial unique indexes make `streak_milestone` (per days), `template_mastered` (per pattern + language) and `pattern_mastered` (per pattern) once-only. |
 | | `activity_reactions` | unique `(event_id, user_id, emoji)`; emoji ∈ `REACTION_EMOJIS`. |
-| | `challenges` | from → to, `problem_id`, `language` (null = either), `status`, `completed_attempt_id`. |
-| Settings | `user_settings` | PK `user_id`; created lazily by `getUserSettings()`. |
+| | `challenges` | from → to, `problem_id`, `language` (null = either), `status`, `accepted_at` (set on accept), `completed_attempt_id`. |
+| Settings | `user_settings` | PK `user_id`; created lazily by `getUserSettings()`. `time_zone` (IANA, default `UTC`). |
 | Content (global seed) | `patterns` | `slug` unique, templates per language, triggers/pitfalls jsonb `string[]`. |
 | | `problems` | `slug` unique, `difficulty`, `lists` jsonb `string[]`, original `summary`. |
 | | `problem_patterns` | M:N, PK `(problem_id, pattern_id)`. |
@@ -279,13 +294,17 @@ import { getUserSettings, updateUserSettings, DEFAULT_SETTINGS } from "@/lib/set
 
 const settings = await getUserSettings(user.id);   // inserts defaults on first call
 // { userId, preferredLanguage: "cpp", weeklyHoursTarget: 7, newFlashcardsPerDay: 20,
-//   problemTimerMinutes: 15, shareSolutionsWithFriends: true }
+//   problemTimerMinutes: 15, shareSolutionsWithFriends: true, timeZone: "UTC" }
 
 await updateUserSettings(user.id, { problemTimerMinutes: 20 });  // zod-validated; throws ZodError if invalid
 ```
 
 Bounds: `weeklyHoursTarget` 0–80, `newFlashcardsPerDay` 0–200, `problemTimerMinutes` 1–180 (integers).
-Client action: `setPreferredLanguageAction(language)` from `@/lib/settings/actions` (used by the global toggle).
+Client actions (`@/lib/settings/actions`): `setPreferredLanguageAction(language)` (the global toggle) and
+`setTimeZoneAction(timeZone)` (called by the shell's `TimeZoneSync`, which keeps `timeZone` equal to the
+browser's zone). **Local days** ("today", streaks, weekly totals, the daily new-card cap) use
+`settings.timeZone`; `getRequestTimeZone()` from `src/features/review/timezone.ts` returns it for the
+signed-in user. `isValidTimeZone(tz)` is exported from `@/lib/settings`.
 
 **Feature expectations:** the problem timer defaults to `problemTimerMinutes`, new flashcards per day are capped by
 `newFlashcardsPerDay`, and other users' attempt code is shown only if the owner has `shareSolutionsWithFriends`
@@ -353,6 +372,28 @@ const stats = await getReviewStats(user.id, settings.preferredLanguage);
 
 To show interval hints on `RatingButtons`, compute a preview with `applyRating` and `rowToCard` from `@/lib/srs/core`.
 
+**Template maturity (one definition).** `isTemplateMature(item)` from `@/lib/srs/core` (also re-exported by
+`@/lib/srs`): FSRS state Review and `scheduledDays >= TEMPLATE_MATURE_INTERVAL_DAYS` (21). It decides a
+template card's "Mastered" pill and the `template_mastered` event. Whether a whole pattern is mastered is
+the broader score in [§16](#16-pattern-mastery).
+
+**Bulk reads** (read-only, never create items; same language and flashcard-visibility rules as `getDueItems`):
+
+```ts
+getReviewItems(userId | userIds[], opts?: { types?; language?; refIds? }): Promise<ReviewItem[]>
+getItemsReviewedSince(userId, since, opts?: { types?; language? }): Promise<(ReviewItem & { lastReviewedAt: Date })[]>
+countNewFlashcardsIntroducedSince(userId, since): Promise<number>
+getDueCountsByLocalDate(userId, { timeZone, until, language? }): Promise<{ date: string; count: number }[]>
+reviewLocalDatesQuery(userId, timeZone, since)        // query builder: distinct local review dates, for UNIONs
+getUserIdsWithMatureTemplate(userIds, patternId): Promise<{ userId; language }[]>
+countMatureTemplates(userId): Promise<Record<Language, number>>
+deleteReviewItem(userId, itemType, refId, language?): Promise<boolean>   // e.g. when a custom card is deleted
+```
+
+Features must not copy lib's visibility filter or query `review_items` for scheduling data; add a lib
+function instead. (Remaining exception: the flashcard deck queries join `review_items` read-only for
+"new/due" counts.)
+
 ## 9. Study sessions
 
 `@/lib/sessions` is a `"use server"` module, so it can be called directly from client components. It authenticates via
@@ -401,13 +442,13 @@ REACTION_EMOJIS   // ["🔥", "👏", "🧠", "💪", "😂"]
 | Type | Posted by | Payload |
 |---|---|---|
 | `problem_solved` | Problems (first solve) | `{ attemptId, problemId, slug, title, language, outcome, durationSeconds }` |
-| `problem_redo` | Problems (later solve) | same as `problem_solved` |
+| `problem_redo` | Problems (a later **solve** in a language already attempted; failed/read-solution attempts post nothing) | same as `problem_solved` |
 | `template_mastered` | Patterns/drills | `{ patternId, slug, name, language }` |
 | `drill_completed` | Patterns/drills | `{ drillId, patternId, slug, name, language, rating, durationSeconds }` |
 | `mock_completed` | Mock | `{ mockSessionId, language, problemCount, solvedCount, durationMinutes }` |
-| `sprint_completed` | Sprints | `{ name, problemsSolved, minutes, language }` |
+| `sprint_completed` | Sprints | `{ name, problemsSolved, minutes, language: null, kind: "recognition", total, avgResponseMs, firstAttemptId }` — `problemsSolved` = correct out of `total`; sprints are language-neutral |
 | `streak_milestone` | Today/dashboard | `{ days }` |
-| `pattern_mastered` | Patterns/drills | `{ patternId, slug, name }` |
+| `pattern_mastered` | `postPatternMasteredEvents` in `@/lib/mastery` (after drills, problem attempts, mock finishes, sprints) | `{ patternId, slug, name }` |
 | `challenge_sent` | Social | `{ challengeId, toUserId, problemId, slug, title, language: Language \| null }` |
 | `challenge_completed` | Social / Problems | `{ challengeId, fromUserId, problemId, slug, title, language, outcome, attemptId }` |
 | `joined` | Stage 0 onboarding | `{ invitedBy: string \| null }` |
@@ -421,6 +462,10 @@ await recordActivity(user.id, "problem_solved", {
 
 Keep the feed meaningful: post only the events above (no events per review), and post at most one `drill_completed`
 per pattern and language per day.
+
+Once-only events go through `recordActivityOnce(userId, type, payload)` (types `streak_milestone`,
+`template_mastered`, `pattern_mastered`): it relies on the unique indexes, so concurrent calls can't double-post,
+and returns `null` when the event already existed.
 
 ## 11. Social helpers
 
@@ -518,6 +563,9 @@ the syntax-language rule, and unknown keys.
 
 // content/flashcards.json  (language required for deck "syntax", forbidden otherwise; pattern = optional slug)
 { "key": "syntax-cpp-sort-descending", "deck": "syntax", "language": "cpp", "front": "…", "back": "…" }
+// Cross-language pair: same <pair>, one card per language (content/validate.ts checks both sides exist).
+{ "key": "syntax.heap-min.cpp", "deck": "syntax", "language": "cpp", "front": "…", "back": "…" }
+{ "key": "syntax.heap-min.python", "deck": "syntax", "language": "python", "front": "…", "back": "…" }
 { "key": "trigger-sorted-pair-sum", "deck": "trigger", "front": "…", "back": "…", "pattern": "two-pointers" }
 
 // content/recognition.json  (pattern = slug, problem = optional slug)
@@ -525,15 +573,20 @@ the syntax-language rule, and unknown keys.
   "dataStructure": "Array", "complexity": "O(n) time, O(1) space", "problem": "two-sum-ii-input-array-is-sorted" }
 ```
 
-The demo seed exists for local testing of social features and must **never run in production**.
+**Syntax pairs:** the key convention `syntax.<pair>.<cpp|python>` is the source of truth for C++/Python
+pairs (no column; CR-002 was deferred). `parseSyntaxKey` in `src/features/flashcards/pairing.ts` reads it
+(and still accepts the older `syntax-<lang>-<concept>` form); the compare view shows every such pair.
+After `db:seed` the content has 39 pairs. `npx tsx content/validate.ts` checks the content files.
+
+The demo seed exists for testing social features on a **dev** database and must **never run in production**.
 
 | Command | What it does |
 |---|---|
-| `npm run db:seed:demo` | Seeds a local database (idempotent) |
-| `ALLOW_DEMO_SEED=1 npm run db:seed:demo` | Required for any non-local host (`true` also works; set it in `.env.local` only, never on Vercel) |
+| `npm run db:seed:demo -- --allow-demo` | Seeds a dev database (idempotent). The `--allow-demo` flag is required on every run |
 | `npm run db:unseed:demo` | Removes the demo users, the test profiles, and everything they created (same as `db:seed:demo -- --remove`) |
 
-`NODE_ENV=production` always refuses. Run `db:seed` first. The demo seed creates:
+`NODE_ENV=production` (or `VERCEL_ENV=production`) always refuses, with or without the flag. Run `db:seed`
+first. The demo seed creates:
 
 - `demo_ada` (C++) and `demo_grace` (Python): fake users (no login), with attempts, drills, review items, study sessions
   and feed events.
@@ -598,4 +651,71 @@ accounts' Supabase auth users (and passwords) are kept, so re-running `db:seed:d
     `NODE_ENV === "production"` (every `next build`, including Vercel). Don't add a password form or another bypass.
   - The admin pages call `notFound()` after `(app)/loading.tsx` has already streamed a 200, so a 404 page still has
     status 200. Assert on visible content, not `response.status()`.
+  - **Cleanup:** delete only rows your test created, identified by captured ids (or a unique marker in the data),
+    never "everything of this kind since the test started": the chromium and mobile projects and the other specs
+    run in parallel against the same accounts. Use `captureStudySessions(page)` from `e2e/helpers/study-sessions.ts`
+    to collect the study sessions a page starts. Give specs that write review items their own pattern/problem, and
+    let the two projects use different languages. Build any DB client with `createSql` from `src/db/client.ts`.
+- **DB burst test:** `src/db/client.test.ts` fires repeated bursts of concurrent queries and transactions at the real
+  database when `DATABASE_URL` is set (it is skipped in CI) and fails if anything hangs.
 - **CI** runs typecheck, lint, unit tests and build on every push and PR. Keep all four green.
+
+## 16. Pattern mastery
+
+`@/lib/mastery` (server-only; the pure formula and types are in `@/lib/mastery/core`, client-safe) is the **one**
+definition of pattern mastery. /patterns, /dashboard, profiles, the leaderboard, the session planner and the
+`pattern_mastered` event all use it.
+
+For pattern *p* and language *L*, three components in [0, 1]:
+
+- **Template T** — the user's template card for (*p*, *L*): 0 without a reviewed card; 1 when `isTemplateMature`;
+  otherwise `min(1, stability / 21)`, halved while relearning.
+- **Problems P** — latest attempt per linked problem in *L* (mock or not), scored solved_clean 1, solved_hints 0.6,
+  read_solution 0.2, failed 0; `P = min(1, sum / min(3, linked problems))`.
+- **Recognition R** (language-neutral) — last 20 recognition attempts on *p*: `correct / max(attempts, 5)`.
+
+`score = round(100 × (0.4 T + 0.4 P + 0.2 R))`. **A pattern is mastered at `score >= 80`**
+(`MASTERED_THRESHOLD`): e.g. a mature template plus three clean solves. The **combined** view is the user's better
+language for that pattern, so "patterns mastered" with no language means mastered in at least one language.
+
+```ts
+import { computeMasteryByView, computeMasteryByViewForUsers, countMastered } from "@/lib/mastery";
+const byView = await computeMasteryByView(user.id);              // { cpp, python, combined }: PatternMastery[]
+countMastered(byView.combined);
+const many = await computeMasteryByViewForUsers(friendIds);      // Map<userId, MasteryByView>, 5 queries total
+await postPatternMasteredEvents(user.id, patternIds);            // posts pattern_mastered once per newly mastered pattern
+```
+
+`PatternMastery = { patternId, slug, name, category, orderIndex, score, level: 0–4, mastered, components, started }`.
+These helpers don't check permissions: check `canViewUserData` before computing someone else's mastery.
+
+## 17. Cross-feature hooks
+
+**Problem page links.** Every link to a problem goes through `problemHref(slug, { language?, challengeId?, from? })`
+from `@/lib/links`. `/problems/[slug]` reads:
+
+- `?language=cpp|python` — the attempt starts in that language (otherwise it follows the global language);
+- `?challenge=<id>` — shows a banner for that challenge if it is addressed to the viewer (pending ones can be
+  accepted from the banner); an open challenge with a required language also sets the attempt language;
+- `?from=today` — shows "Back to Today".
+
+The page also shows `<ChallengeButton problemId />` (`src/features/social/components/challenge-button.tsx`).
+Friends' solutions are only loaded after the viewer's own first attempt on the problem.
+
+**Challenge completion.** `completeChallengesForAttempt(attemptId)` in `src/features/social/challenges.ts` is the only
+completion path. A challenge completes when its recipient saves a solved_clean/solved_hints attempt, in the
+challenge's language if one was set, that started at or after `accepted_at`. Callers: the problem attempt action
+(right after the attempt is saved) and `finishMockAction` (once per mock attempt, after the finish commits).
+
+**Mistake stats.** `getMistakeStats(userId, now?)` in `src/features/mistakes/stats.ts` →
+`{ total, last30Days, byCategory: CategoryStat[], byPattern: PatternStat[], topFailureModes, weekly }`. The dashboard
+panel adapts it (`src/features/dashboard/mistake-stats.ts`).
+
+**Sprints.** `getSprintStats(userId)` and `getConfusionPairs(userId, { limit? })` in `src/features/sprints/stats.ts`
+(profiles show the sprint panel behind `canViewUserData`). **Ranking rule** (`compareSprints` /
+`getBestSprintsForUsers`): only sprints with at least 10 answered items count; higher accuracy wins, then the longer
+sprint, then the earlier one. The leaderboard, the friends' best list and the personal best all use it. Sprints are
+language-neutral: no language label or filter anywhere.
+
+**Auto-friend.** Completing onboarding calls `autoFriendInviter(userId)` (`src/features/social/friends.ts`), so an
+invited member starts out as an accepted friend of whoever invited them.

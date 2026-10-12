@@ -68,6 +68,9 @@ Example (commented out — copy the shape, not the content):
   `syntax.<pair-key>.python` (e.g. `syntax.heap-max.cpp`). `content/validate.ts` checks that both sides
   exist with the matching `language`. Once the column lands, the seeder can derive it with
   `/^syntax\.(.+)\.(cpp|python)$/.exec(key)?.[1] ?? null`, so no keys have to change (and keys must never change).
+- Urgency: nice-to-have
+- Status: rejected
+- Resolution: Deferred: pairs are derivable from the key (`syntax.<pair>.<lang>`) and nothing would read a column. The key convention is documented in CONTRACTS §14 and the compare view now parses it (E-1). Revisit if a feature needs to query pairs in SQL.
 
 ### CR-PAT-1: Batch read helpers for template review items in `@/lib/srs`
 - Date: 2026-10-12
@@ -84,8 +87,8 @@ Example (commented out — copy the shape, not the content):
   (no writes; scheduling still goes only through `ensureReviewItem` / `recordReview`). Swapping the adapter's
   bodies for the lib calls is a 10-line change.
 - Urgency: soon (local read-only adapter in place)
-- Status: open
-- Resolution:
+- Status: done
+- Resolution: Merged into one bulk-read API in `@/lib/srs`: `getReviewItems(userId | userIds, { types, language, refIds })` and `getUserIdsWithMatureTemplate(userIds, patternId)`. `src/features/patterns/srs-adapter.ts` is deleted.
 
 ### CR-PAT-2: Drop dead pooled DB connections (`idle_timeout`) in `src/db/index.ts`
 - Date: 2026-10-12
@@ -98,8 +101,8 @@ Example (commented out — copy the shape, not the content):
   idle sockets forever; when the pooler drops them, queries wait on dead sockets. Closing idle connections
   after 20s (the postgres-js recommendation for serverless/poolers) avoids this. Restarting the dev server was the workaround.
 - Urgency: soon
-- Status: open
-- Resolution:
+- Status: done
+- Resolution: Fixed with CR-R05/CR-501/CR-S04 in `src/db/client.ts`: idle/lifetime/connect timeouts plus an in-flight limit equal to the pool size (the real cause was pipelining, see CR-R05).
 
 ### CR-PAT-3: Record the drill mode on `template_drills`
 - Date: 2026-10-12
@@ -110,6 +113,8 @@ Example (commented out — copy the shape, not the content):
 - Reason: translate drills are saved as normal drills for the target language (per spec), so history can't
   show which drills were translations. Nothing depends on it today; the history would show a "Translated from C++" tag.
 - Urgency: nice-to-have
+- Status: rejected
+- Resolution: Deferred: no consumer yet and it needs a migration. Revisit when drill history shows a translation tag.
 
 ### CR-101: Add `recharts` dependency
 - Date: 2026-10-12
@@ -120,8 +125,8 @@ Example (commented out — copy the shape, not the content):
   language split). It isn't installed and parallel sessions can't touch `package.json`.
 - Urgency: soon — workaround in place: lightweight SVG/CSS charts in `src/features/mistakes/charts/`
   driven by the same `getMistakeStats()` data shape, so they can be swapped for recharts later.
-- Status: open
-- Resolution:
+- Status: rejected
+- Resolution: Not for now: the hand-built SVG/CSS charts work, have table views for accessibility and add no bundle weight. Revisit if the charts need more interaction.
 
 ### CR-102: Bulk read of a user's review items in `@/lib/srs`
 - Date: 2026-10-12
@@ -134,6 +139,8 @@ Example (commented out — copy the shape, not the content):
   or reading `review_items` directly (which the contract forbids).
 - Urgency: nice-to-have — workaround in place: "due" comes from `getDueItems(userId, { types: ["problem"], limit: 1000 })`
   and "mastered" is derived from attempts (latest two attempts in that language solved clean and not due).
+- Status: done
+- Resolution: `getReviewItems(userId, { types, language, refIds })` in `@/lib/srs`.
 
 ### CR-501: DB client wedges permanently under concurrent load through the transaction pooler
 - Date: 2026-10-12
@@ -153,8 +160,8 @@ Example (commented out — copy the shape, not the content):
   with 30 concurrent selects and 8 transactions on `max: 5` did NOT reproduce it, so `max_pipeline: 1` is a
   likely fix, not a proven one. Production (Vercel, a pool per instance) is probably less exposed but not immune.
 - Urgency: soon (workaround: feature code avoids large `Promise.all` fan-outs, and e2e runs with `--workers=1`)
-- Status: open
-- Resolution:
+- Status: done
+- Resolution: Root cause confirmed: when every pooled connection is busy, postgres-js pipelines the next query onto a busy connection (even with `max_pipeline: 1`, which only takes effect after the first pipelined send), and Supavisor in transaction mode never answers it. `src/db/client.ts` caps in-flight queries and transactions at `max` so queries only go to idle connections. Bursts of 8, 12, 20 and 50 queries plus transactions now all resolve (`src/db/client.test.ts` runs this against the real pooler when DATABASE_URL is set). Feature workarounds removed.
 
 ### CR-502: score fields on the `sprint_completed` activity payload
 - Date: 2026-10-12
@@ -168,8 +175,8 @@ Example (commented out — copy the shape, not the content):
   type), plus the extra fields above via `ActivityPayloads["sprint_completed"] & SprintPayloadExtras`
   (src/features/sprints/core.ts). The feed renderer (social) can show `problemsSolved/total` once this lands.
 - Urgency: soon (extra fields already written; nothing breaks)
-- Status: open
-- Resolution:
+- Status: done
+- Resolution: `sprint_completed` is `{ name, problemsSolved, minutes, language: Language | null, kind?, total?, avgResponseMs?, firstAttemptId? }`; sprints post `language: null`.
 
 ### CR-503: read-only SRS helpers for "which refs has this user started" and deleting a review item
 - Date: 2026-10-12
@@ -184,8 +191,8 @@ Example (commented out — copy the shape, not the content):
   joins on review_items (getDeckOverview, getStudyQueue, countNewIntroducedToday). (2) Deleting a custom flashcard
   leaves an orphaned review item (already hidden by getDueItems/getReviewStats).
 - Urgency: nice-to-have
-- Status: open
-- Resolution:
+- Status: done
+- Resolution: (1) Not added: `countNewFlashcardsIntroducedSince` moved into `@/lib/srs`, and the flashcard deck queries' read-only joins on review_items stay in the feature for now. (2) `deleteReviewItem(userId, itemType, refId, language?)` added and used when a custom card is deleted.
 
 ### CR-504: per-user time zone for "today" boundaries
 - Date: 2026-10-12
@@ -194,6 +201,8 @@ Example (commented out — copy the shape, not the content):
 - Requested change: `time_zone text not null default 'UTC'` (IANA), exposed by getUserSettings.
 - Reason: the daily new-flashcard cap (and server-formatted dates in sprint/mock history) use a UTC day.
 - Urgency: nice-to-have
+- Status: done
+- Resolution: Implemented with CR-R04: `user_settings.time_zone`.
 
 ### CR-R01: Record `src/features/review/` as a Today/dashboard feature folder
 - Date: 2026-10-12
@@ -204,8 +213,8 @@ Example (commented out — copy the shape, not the content):
 - Reason: the session brief puts the planner at `src/features/review/planner.ts`. The table in CONTRACTS.md
   says `src/features/today/`. Nothing lives in `src/features/today/`.
 - Urgency: nice-to-have
-- Status: open
-- Resolution:
+- Status: done
+- Resolution: CONTRACTS §2 now lists `src/features/review/` and `src/features/dashboard/` for Today & dashboard.
 
 ### CR-R02: Bulk read helpers in `@/lib/srs`
 - Date: 2026-10-12
@@ -224,8 +233,8 @@ Example (commented out — copy the shape, not the content):
   For now, read-only adapters live in `src/features/review/srs-read.ts` and `src/features/dashboard/srs-read.ts`.
   They copy the flashcard visibility rule and never write. All writes go through `recordReview`.
 - Urgency: soon (the adapters work)
-- Status: open
-- Resolution:
+- Status: done
+- Resolution: `getItemsReviewedSince`, `countNewFlashcardsIntroducedSince`, `getDueCountsByLocalDate`, `reviewLocalDatesQuery`, `countMatureTemplates` and `getReviewItems` are in `@/lib/srs`; both `srs-read.ts` adapters are deleted.
 
 ### CR-R03: `getMistakeStats` signature for `src/features/mistakes/stats.ts`
 - Date: 2026-10-12
@@ -240,8 +249,8 @@ Example (commented out — copy the shape, not the content):
   `src/features/dashboard/mistake-stats.ts` has a local implementation (marked TODO Stage 2). When it lands, that
   file becomes a one-line re-export.
 - Urgency: nice-to-have
-- Status: open
-- Resolution:
+- Status: rejected
+- Resolution: The real, richer `getMistakeStats(userId, now?)` exists in the mistakes feature. `src/features/dashboard/mistake-stats.ts` is now an adapter over it (D-1); the signature is documented in CONTRACTS.
 
 ### CR-R04: Store the user's time zone
 - Date: 2026-10-12
@@ -253,8 +262,8 @@ Example (commented out — copy the shape, not the content):
   `src/features/review/timezone.ts` reads a `mnemo_tz` cookie that `<TimeZoneSync />` sets on /today and
   /dashboard, and falls back to UTC. Other features (leaderboards, "one drill_completed per day") need the same thing.
 - Urgency: soon (the cookie works)
-- Status: open
-- Resolution:
+- Status: done
+- Resolution: `user_settings.time_zone text not null default 'UTC'`, exposed by `getUserSettings`. The shell's `TimeZoneSync` saves the browser zone with `setTimeZoneAction`; `getRequestTimeZone()` reads the setting.
 
 ### CR-R05: DB pool hangs once more queries are in flight than `max` (Supabase transaction pooler)
 - Date: 2026-10-12
@@ -273,6 +282,8 @@ Example (commented out — copy the shape, not the content):
 - Reason: once concurrent requests from a few users exceed the pool, every page can hang. To reduce the risk,
   /today, /dashboard and the session builder now load in batches of 5 or fewer concurrent queries.
 - Urgency: blocking (e2e runs hang)
+- Status: done
+- Resolution: See CR-501: fixed in `src/db/client.ts`, and the batching in /today, /dashboard, the planner and mastery is back to plain `Promise.all`.
 
 ### CR-S01: Auto-friend new members with their inviter
 - Date: 2026-10-12
@@ -285,8 +296,8 @@ Example (commented out — copy the shape, not the content):
   appears once the new member has a real username.)
 - Reason: the spec wants invitees to start out as friends with whoever invited them; the onboarding/auth code is Stage 0-owned.
 - Urgency: soon (function implemented and unit-tested; just needs the one-line hook)
-- Status: open
-- Resolution:
+- Status: done
+- Resolution: The onboarding action calls `autoFriendInviter(profile.userId)` after recording `joined`; covered by an invite round-trip test (`src/app/onboarding/actions.test.ts`).
 
 ### CR-S02: Call `completeChallengesForAttempt` from the attempt flow (Stage 2 / Problems)
 - Date: 2026-10-12
@@ -301,8 +312,8 @@ Example (commented out — copy the shape, not the content):
 - Reason: challenges auto-complete on the recipient's solve. Until this is wired, `/challenges` reconciles on load
   (`reconcileChallengesFor`), so completion still happens the next time the recipient opens the page.
 - Urgency: soon (fallback in place)
-- Status: open
-- Resolution:
+- Status: done
+- Resolution: The problem attempt action and the mock finish call `completeChallengesForAttempt`; the problems feature's own completion logic and `reconcileChallengesFor` are deleted. `ChallengeButton` is on /problems/[slug], which honours `?language`, `?challenge` (with a banner) and `?from=today`.
 
 ### CR-S03: Add `challenges.accepted_at`
 - Date: 2026-10-12
@@ -314,8 +325,8 @@ Example (commented out — copy the shape, not the content):
   reconcile fallback (the direct `completeChallengesForAttempt` path is exact, since it runs at submit time and requires
   status `accepted`).
 - Urgency: nice-to-have
-- Status: open
-- Resolution:
+- Status: done
+- Resolution: `challenges.accepted_at`, set on accept; completion requires an attempt started at or after it. Existing accepted challenges were backfilled with `created_at`.
 
 ### CR-S04: Shared postgres-js client hangs when more than 5 queries are in flight
 - Date: 2026-10-12
@@ -332,5 +343,5 @@ Example (commented out — copy the shape, not the content):
   through `src/features/social/db-limit.ts` (at most 3 in flight) as a workaround. Any other feature that uses a big
   `Promise.all` of queries will hit the same hang.
 - Urgency: soon (workaround in social only)
-- Status: open
-- Resolution:
+- Status: done
+- Resolution: See CR-501. `src/features/social/db-limit.ts` is deleted.
