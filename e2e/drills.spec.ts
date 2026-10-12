@@ -1,12 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { loginAs } from "../tests/helpers/auth";
+import { captureStudySessions } from "./helpers/study-sessions";
 import { cleanupDrillData, patternIdFor, templateItemExists, testDb, userIdFor } from "./patterns-drills.helpers";
 
 /**
- * Template drill flow as test_member. Each Playwright project drills a different language so the
- * parallel runs never touch the same review item. Rated "Minor slip" so no feed event is posted.
+ * Template drill flow as test_member. Each Playwright project drills a different language, and
+ * this spec uses a different pattern from patterns.spec.ts, so parallel runs never touch the same
+ * review item. Rated "Minor slip" so no feed event is posted.
  */
-const SLUG = "sliding-window";
+const SLUG = "two-pointers";
 
 test("drill a template from memory, compare, rate and see it in the pattern history", async ({ page }, testInfo) => {
   const language = testInfo.project.name === "mobile" ? "python" : "cpp";
@@ -15,6 +17,7 @@ test("drill a template from memory, compare, rate and see it in the pattern hist
   const userId = await userIdFor(sql, "test_member");
   const patternId = await patternIdFor(sql, SLUG);
   const hadItem = await templateItemExists(sql, userId, patternId, language);
+  const sessionIds = captureStudySessions(page);
 
   try {
     await loginAs(page, "member");
@@ -22,7 +25,7 @@ test("drill a template from memory, compare, rate and see it in the pattern hist
 
     const session = page.getByTestId("drill-session").filter({ visible: true });
     await expect(session).toBeVisible();
-    await expect(session.getByRole("heading", { name: /sliding window/i })).toBeVisible();
+    await expect(session.getByRole("heading", { name: /two pointers/i })).toBeVisible();
     await expect(page.getByTestId("stopwatch")).toBeVisible();
 
     // Type into the (blank) Monaco editor.
@@ -48,7 +51,7 @@ test("drill a template from memory, compare, rate and see it in the pattern hist
     const history = page.getByTestId("drill-history");
     await expect(history.getByTestId("drill-history-row").first()).toContainText("Minor slip");
   } finally {
-    await cleanupDrillData(sql, { userId, patternId, language, since, hadItem });
+    await cleanupDrillData(sql, { userId, patternId, language, since, hadItem, sessionIds });
     await sql.end();
   }
 });

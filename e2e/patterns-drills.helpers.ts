@@ -33,14 +33,17 @@ export async function templateItemExists(sql: Sql, userId: string, patternId: st
 }
 
 /**
- * Removes what a drill test created after `since`. The template review item is only deleted when
- * it didn't exist before the test (`hadItem` false); its review_logs cascade.
+ * Removes what a drill test created after `since`: its template drills (and their feed events),
+ * the template review item only if it didn't exist before the test (`hadItem` false; logs
+ * cascade), and exactly the study sessions it started (`sessionIds`, see captureStudySessions).
+ * Each spec drills its own pattern and each project its own language, so nothing here can belong
+ * to a concurrently running test.
  */
 export async function cleanupDrillData(
   sql: Sql,
-  opts: { userId: string; patternId: string; language: string; since: Date; hadItem: boolean },
+  opts: { userId: string; patternId: string; language: string; since: Date; hadItem: boolean; sessionIds: string[] },
 ) {
-  const { userId, patternId, language, since, hadItem } = opts;
+  const { userId, patternId, language, since, hadItem, sessionIds } = opts;
   const drills = await sql<{ id: string }[]>`
     delete from template_drills
     where user_id = ${userId} and pattern_id = ${patternId} and language = ${language} and created_at >= ${since}
@@ -54,5 +57,7 @@ export async function cleanupDrillData(
       delete from review_items
       where user_id = ${userId} and item_type = 'template' and ref_id = ${patternId} and language = ${language}`;
   }
-  await sql`delete from study_sessions where user_id = ${userId} and kind = 'drill' and started_at >= ${since}`;
+  if (sessionIds.length > 0) {
+    await sql`delete from study_sessions where user_id = ${userId} and id in ${sql(sessionIds)}`;
+  }
 }

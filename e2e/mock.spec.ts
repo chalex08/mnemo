@@ -1,23 +1,20 @@
 import { expect, test } from "@playwright/test";
 
 import { loginAs } from "../tests/helpers/auth";
-import { closeTestDb, deleteActivity, deleteStudySessions, profileId, testDb } from "./helpers/practice-db";
+import { closeTestDb, deleteMockActivity, deleteStudySessionsById, profileId, testDb } from "./helpers/practice-db";
+import { captureStudySessions } from "./helpers/study-sessions";
 
 /**
  * Mock assessment happy path for test_member: configure → mark one problem done → finish →
  * debrief (patterns revealed) → save guess + insight → history.
  *
  * Cleanup removes only what this test created: its mock_sessions row, the mock attempts listed in
- * its results, and mock_completed events / "mock" study sessions since the test started.
+ * its results, the mock_completed events for that mock and the study sessions this page started.
  * Review items/logs written by finishing the mock can't be separated from other tests' reviews of
  * the same problems, so they are left in place.
  */
 const createdMockIds: string[] = [];
-let since: Date;
-
-test.beforeAll(() => {
-  since = new Date(Date.now() - 5_000);
-});
+const createdSessionIds: string[] = [];
 
 test.afterAll(async () => {
   const sql = testDb();
@@ -31,13 +28,14 @@ test.afterAll(async () => {
     }
     await sql`delete from mock_sessions where id = ${id} and user_id = ${userId}`;
   }
-  await deleteActivity(userId, "mock_completed", since);
-  await deleteStudySessions(userId, "mock", since);
+  await deleteMockActivity(userId, createdMockIds);
+  await deleteStudySessionsById(userId, createdSessionIds);
   await closeTestDb();
 });
 
 test("member runs a mock and reviews it in the debrief", async ({ page }) => {
   test.setTimeout(120_000);
+  captureStudySessions(page, createdSessionIds);
   await loginAs(page, "member");
   await page.goto("/mock");
   await expect(page.getByRole("heading", { level: 1, name: "Mock interview" })).toBeVisible();

@@ -29,12 +29,21 @@ export async function profileId(username: "test_admin" | "test_member"): Promise
   return row.user_id as string;
 }
 
-/** Study sessions of `kind` this user started at or after `since`. */
-export async function deleteStudySessions(userId: string, kind: "sprint" | "mock" | "review", since: Date) {
-  await testDb()`delete from study_sessions where user_id = ${userId} and kind = ${kind} and started_at >= ${since}`;
+/**
+ * Exactly these study sessions of the user (ids from captureStudySessions). Never "everything since
+ * the test started": parallel specs start sessions of the same kind for the same account.
+ */
+export async function deleteStudySessionsById(userId: string, ids: string[]) {
+  if (ids.length === 0) return;
+  const sql = testDb();
+  await sql`delete from study_sessions where user_id = ${userId} and id in ${sql(ids)}`;
 }
 
-/** Activity events of `type` this user posted at or after `since`. */
-export async function deleteActivity(userId: string, type: "sprint_completed" | "mock_completed", since: Date) {
-  await testDb()`delete from activity_events where user_id = ${userId} and type = ${type} and created_at >= ${since}`;
+/** The mock_completed events posted for these mock sessions. */
+export async function deleteMockActivity(userId: string, mockIds: string[]) {
+  if (mockIds.length === 0) return;
+  const sql = testDb();
+  await sql`
+    delete from activity_events
+    where user_id = ${userId} and type = 'mock_completed' and payload->>'mockSessionId' in ${sql(mockIds)}`;
 }

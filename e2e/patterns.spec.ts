@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { loginAs } from "../tests/helpers/auth";
+import { captureStudySessions } from "./helpers/study-sessions";
 import { cleanupDrillData, patternIdFor, templateItemExists, testDb, userIdFor } from "./patterns-drills.helpers";
 
 test("pattern library lists patterns with mastery and filters by category", async ({ page }) => {
@@ -33,6 +34,7 @@ test("pattern page shows the template, language pitfalls, problems and adds to t
   const userId = await userIdFor(sql, "test_member");
   const patternId = await patternIdFor(sql, slug);
   const hadItem = await templateItemExists(sql, userId, patternId, language);
+  const sessionIds = captureStudySessions(page);
 
   try {
     await loginAs(page, "member");
@@ -65,7 +67,7 @@ test("pattern page shows the template, language pitfalls, problems and adds to t
     await page.getByRole("navigation", { name: /filter drill history/i }).getByRole("link", { name: label }).click();
     await expect(page).toHaveURL(new RegExp(`hl=${language}`));
   } finally {
-    await cleanupDrillData(sql, { userId, patternId, language, since, hadItem });
+    await cleanupDrillData(sql, { userId, patternId, language, since, hadItem, sessionIds });
     await sql.end();
   }
 });
