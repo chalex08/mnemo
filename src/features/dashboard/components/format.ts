@@ -92,9 +92,7 @@ export const LEVEL_LABELS: Record<MasteryLevel, string> = {
   4: "Mastered",
 };
 
-export function isMasteryView(value: unknown): value is MasteryView {
-  return value === "combined" || isLanguage(value);
-}
+export { isMasteryView } from "@/lib/mastery/core";
 
 export function viewLabel(view: MasteryView): string {
   return view === "combined" ? "Combined" : LANGUAGES[view].displayName;

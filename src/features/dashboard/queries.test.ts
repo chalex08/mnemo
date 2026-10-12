@@ -194,11 +194,11 @@ describe("getLanguageStats", () => {
       { userId: other.userId, problemId: y.id, language: "python", outcome: "solved_clean", durationSeconds: 10 },
     ]);
     await db.insert(reviewItems).values([
-      { userId: u, itemType: "template", refId: p1.id, language: "cpp", state: 2, stability: 30 },
-      { userId: u, itemType: "template", refId: p2.id, language: "cpp", state: 2, stability: 21 },
-      { userId: u, itemType: "template", refId: p3.id, language: "cpp", state: 2, stability: 20.9 },
-      { userId: u, itemType: "template", refId: p1.id, language: "python", state: 3, stability: 40 },
-      { userId: other.userId, itemType: "template", refId: p2.id, language: "python", state: 2, stability: 40 },
+      { userId: u, itemType: "template", refId: p1.id, language: "cpp", state: 2, stability: 30, scheduledDays: 30 },
+      { userId: u, itemType: "template", refId: p2.id, language: "cpp", state: 2, stability: 21, scheduledDays: 21 },
+      { userId: u, itemType: "template", refId: p3.id, language: "cpp", state: 2, stability: 40, scheduledDays: 20 },
+      { userId: u, itemType: "template", refId: p1.id, language: "python", state: 3, stability: 40, scheduledDays: 40 },
+      { userId: other.userId, itemType: "template", refId: p2.id, language: "python", state: 2, stability: 40, scheduledDays: 40 },
     ]);
     expect(await getLanguageStats(u)).toEqual([
       { language: "cpp", problemsSolved: 1, templatesMastered: 2, avgSolveSeconds: 151 },

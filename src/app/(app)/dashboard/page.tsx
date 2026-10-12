@@ -21,8 +21,7 @@ import { MistakePanel } from "@/features/dashboard/components/mistake-panel";
 import { ProgressBar, StatCard } from "@/features/dashboard/components/stat-card";
 import { ViewTabs } from "@/features/dashboard/components/view-tabs";
 import { WeakestPatterns } from "@/features/dashboard/components/weakest-patterns";
-import { computeMasteryByView } from "@/features/dashboard/mastery";
-import { MASTERED_THRESHOLD, weakestPatterns } from "@/features/dashboard/mastery-core";
+import { computeMasteryByView, MASTERED_THRESHOLD, weakestPatterns } from "@/lib/mastery";
 import { postStreakMilestone } from "@/features/dashboard/milestones";
 import { getMistakeStats } from "@/features/dashboard/mistake-stats";
 import {

@@ -24,7 +24,7 @@ export function PatternBrowser({ patterns, initialCategory }: { patterns: Patter
   const [view, setView] = useState<"grid" | "list">("grid");
 
   const visible = category === ALL ? patterns : patterns.filter((p) => p.category === category);
-  const masteredCount = patterns.filter((p) => p.mastery[language] === "mastered").length;
+  const masteredCount = patterns.filter((p) => p.pattern[language].mastered).length;
 
   if (patterns.length === 0) {
     return <EmptyState icon={ShapesIcon} title="No patterns yet" description="Run npm run db:seed to load content." />;
@@ -52,7 +52,7 @@ export function PatternBrowser({ patterns, initialCategory }: { patterns: Patter
         </div>
         <div className="flex items-center justify-between gap-3 sm:justify-end">
           <p className="text-sm text-muted-foreground" data-testid="mastered-count">
-            {masteredCount}/{patterns.length} mastered in {language === "cpp" ? "C++" : "Python"}
+            {masteredCount}/{patterns.length} patterns mastered in {language === "cpp" ? "C++" : "Python"}
           </p>
           <div className="flex gap-1" role="group" aria-label="Layout">
             <Button
@@ -101,6 +101,13 @@ export function PatternBrowser({ patterns, initialCategory }: { patterns: Patter
                 </p>
               </div>
               <div className={cn("flex flex-wrap items-center gap-1.5", view === "grid" && "mt-auto pt-1")}>
+                <Badge
+                  variant={p.pattern[language].mastered ? "default" : "outline"}
+                  title="Pattern mastery: template, problems and recognition (mastered at 80)"
+                  data-testid="pattern-score"
+                >
+                  {p.pattern[language].mastered ? "Mastered" : `${p.pattern[language].score}/100`}
+                </Badge>
                 {LANGUAGE_IDS.map((l) => (
                   <MasteryPill key={l} language={l} level={p.mastery[l]} compact={view === "list"} />
                 ))}

@@ -4,35 +4,14 @@
  */
 import type { Language, MistakeCategory } from "@/types";
 
-/** Mastery view: one language, or both combined. */
-export type MasteryView = Language | "combined";
-
-/** Heatmap bucket: 0 = not started, 1 = <25, 2 = 25–49, 3 = 50–79, 4 = mastered (>= 80). */
-export type MasteryLevel = 0 | 1 | 2 | 3 | 4;
-
-/** Each component is in [0, 1]; see mastery-core.ts for the formula. */
-export type MasteryComponents = {
-  template: number;
-  problems: number;
-  recognition: number;
-};
-
-export type PatternMastery = {
-  patternId: string;
-  slug: string;
-  name: string;
-  category: string;
-  orderIndex: number;
-  /** 0–100 (integer). */
-  score: number;
-  level: MasteryLevel;
-  mastered: boolean;
-  components: MasteryComponents;
-  /** True if the user has any template review, attempt or recognition attempt for this pattern. */
-  started: boolean;
-};
-
-export type MasteryByView = Record<MasteryView, PatternMastery[]>;
+// Pattern mastery shapes are shared app-wide; the formula lives in @/lib/mastery/core.
+export type {
+  MasteryByView,
+  MasteryComponents,
+  MasteryLevel,
+  MasteryView,
+  PatternMastery,
+} from "@/lib/mastery/core";
 
 export type WeekHours = {
   /** Local date (YYYY-MM-DD) of the week's Monday. */

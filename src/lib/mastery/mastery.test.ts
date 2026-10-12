@@ -7,8 +7,8 @@ import { attempts, patterns, problemPatterns, recognitionAttempts, recognitionIt
 import { recordReview } from "@/lib/srs";
 import { createTestPattern, createTestProblem, createTestUser, resetDb } from "@/test/db";
 import { eq } from "drizzle-orm";
-import { computeMastery, computeMasteryByView } from "./mastery";
-import { masteryScore, templateComponent } from "./mastery-core";
+import { computeMastery, computeMasteryByView, computeMasteryByViewForUsers } from "./index";
+import { masteryScore, templateComponent } from "./core";
 
 const T0 = new Date("2026-09-01T10:00:00Z");
 const at = (days: number) => new Date(T0.getTime() + days * 86_400_000);
@@ -110,17 +110,28 @@ describe("computeMasteryByView", () => {
     expect(py2Row.components.problems).toBeCloseTo(0.6);
     expect(py2Row.score).toBe(24);
 
-    const comb1 = m.combined.find((p) => p.patternId === p1.id)!;
-    expect(comb1.components.template).toBeCloseTo((cppTemplate + pyTemplate) / 2);
-    expect(comb1.components.problems).toBeCloseTo((1.6 / 3 + 0.2 / 3) / 2);
-    expect(comb1.components.recognition).toBeCloseTo(0.5);
-    const comb2 = m.combined.find((p) => p.patternId === p2.id)!;
-    expect(comb2.score).toBe(Math.round(100 * 0.4 * ((0.5 + 0.6) / 2)));
+    // Combined = the better language per pattern.
+    expect(m.combined.find((p) => p.patternId === p1.id)).toEqual(cpp1);
+    expect(m.combined.find((p) => p.patternId === p2.id)).toEqual(py2Row);
 
     for (const view of ["cpp", "python", "combined"] as const) {
       const untouched = m[view].find((p) => p.patternId === p3.id)!;
       expect(untouched).toMatchObject({ score: 0, level: 0, mastered: false, started: false });
     }
+  });
+
+  it("computes several users in one call, each matching the single-user result", async () => {
+    const { user, other, p1, x } = await setup();
+    await recordReview(other.userId, "template", p1.id, "easy", 0, "cpp", T0);
+    await db.insert(attempts).values([
+      { userId: other.userId, problemId: x.id, language: "cpp", outcome: "solved_clean" },
+      { userId: user.userId, problemId: x.id, language: "python", outcome: "solved_hints" },
+    ]);
+    const many = await computeMasteryByViewForUsers([user.userId, other.userId, user.userId]);
+    expect(many.size).toBe(2);
+    expect(many.get(user.userId)).toEqual(await computeMasteryByView(user.userId));
+    expect(many.get(other.userId)).toEqual(await computeMasteryByView(other.userId));
+    expect((await computeMasteryByViewForUsers([])).size).toBe(0);
   });
 
   it("scopes everything by user", async () => {
@@ -143,7 +154,7 @@ describe("computeMasteryByView", () => {
     const cpp = await computeMastery(user.userId, "cpp");
     expect(python.find((p) => p.patternId === p2.id)!.components.problems).toBe(0.5);
     expect(cpp.find((p) => p.patternId === p2.id)!.started).toBe(false);
-    expect(combined.find((p) => p.patternId === p2.id)!.components.problems).toBe(0.25);
+    expect(combined.find((p) => p.patternId === p2.id)!.components.problems).toBe(0.5);
   });
 
   it("works with no patterns", async () => {

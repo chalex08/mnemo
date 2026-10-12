@@ -2,12 +2,17 @@ import "server-only";
 import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { attempts, patterns, problemPatterns, problems, profiles, templateDrills } from "@/db/schema";
+import { computeMasteryByView, computeMasteryByViewForUsers } from "@/lib/mastery";
 import { getFriendIds } from "@/lib/social";
-import type { AttemptOutcome, Difficulty, DrillRating, Language, Pattern } from "@/types";
+import { getReviewItems } from "@/lib/srs";
+import type { AttemptOutcome, Difficulty, DrillRating, Language, Pattern, ReviewItem } from "@/types";
 import { masteryLevel, type MasteryLevel } from "./mastery";
-import { getTemplateItems, getUsersWithMatureTemplate } from "./srs-adapter";
 
+/** Template mastery level per language (the template pills). */
 export type LanguageMastery = Record<Language, MasteryLevel>;
+
+/** Pattern mastery per language from @/lib/mastery (score 0–100, mastered at >= 80). */
+export type PatternScore = Record<Language, { score: number; mastered: boolean }>;
 
 export type PatternListItem = {
   id: string;
@@ -16,12 +21,16 @@ export type PatternListItem = {
   category: string;
   summary: string;
   problemCount: number;
+  /** Template card level per language. */
   mastery: LanguageMastery;
+  /** Pattern mastery per language. */
+  pattern: PatternScore;
 };
 
-function masteryByPattern(items: Awaited<ReturnType<typeof getTemplateItems>>) {
+function masteryByPattern(items: ReviewItem[]) {
   const map = new Map<string, LanguageMastery>();
   for (const item of items) {
+    if (!item.language) continue;
     const entry = map.get(item.refId) ?? { cpp: "none", python: "none" };
     entry[item.language] = masteryLevel(item);
     map.set(item.refId, entry);
@@ -29,9 +38,13 @@ function masteryByPattern(items: Awaited<ReturnType<typeof getTemplateItems>>) {
   return map;
 }
 
+function getTemplateItems(userId: string, patternIds?: string[]) {
+  return getReviewItems(userId, { types: ["template"], refIds: patternIds });
+}
+
 /** Every pattern in learning order with problem counts and the user's mastery per language. */
 export async function listPatternsWithProgress(userId: string): Promise<PatternListItem[]> {
-  const [rows, counts, items] = await Promise.all([
+  const [rows, counts, items, byView] = await Promise.all([
     db
       .select({
         id: patterns.id,
@@ -47,13 +60,19 @@ export async function listPatternsWithProgress(userId: string): Promise<PatternL
       .from(problemPatterns)
       .groupBy(problemPatterns.patternId),
     getTemplateItems(userId),
+    computeMasteryByView(userId),
   ]);
   const countMap = new Map(counts.map((c) => [c.patternId, c.n]));
   const mastery = masteryByPattern(items);
+  const scoreOf = (language: Language, patternId: string) => {
+    const m = byView[language].find((x) => x.patternId === patternId);
+    return { score: m?.score ?? 0, mastered: m?.mastered ?? false };
+  };
   return rows.map((r) => ({
     ...r,
     problemCount: countMap.get(r.id) ?? 0,
     mastery: mastery.get(r.id) ?? { cpp: "none", python: "none" },
+    pattern: { cpp: scoreOf("cpp", r.id), python: scoreOf("python", r.id) },
   }));
 }
 
@@ -128,15 +147,21 @@ export type FriendMastery = {
 };
 
 /**
- * Accepted friends of `userId` with a mature template card for the pattern. Only friends are
- * considered (getFriendIds), which is exactly the set canViewUserData allows.
+ * Accepted friends of `userId` who have mastered the pattern (@/lib/mastery) in at least one
+ * language, with those languages. Only friends are considered (getFriendIds), which is exactly
+ * the set canViewUserData allows.
  */
 export async function getFriendsWhoMastered(userId: string, patternId: string): Promise<FriendMastery[]> {
   const friendIds = await getFriendIds(userId);
-  const mature = await getUsersWithMatureTemplate(friendIds, patternId);
-  if (mature.length === 0) return [];
+  const mastery = await computeMasteryByViewForUsers(friendIds);
   const languages = new Map<string, Language[]>();
-  for (const m of mature) languages.set(m.userId, [...(languages.get(m.userId) ?? []), m.language].sort());
+  for (const [friendId, byView] of mastery) {
+    const langs = (["cpp", "python"] as const).filter(
+      (l) => byView[l].find((m) => m.patternId === patternId)?.mastered,
+    );
+    if (langs.length > 0) languages.set(friendId, [...langs]);
+  }
+  if (languages.size === 0) return [];
   const people = await db
     .select({
       userId: profiles.userId,

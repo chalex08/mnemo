@@ -70,18 +70,26 @@ describe("getLinkedProblems", () => {
 });
 
 describe("getFriendsWhoMastered", () => {
-  it("lists accepted friends with a mature card, never strangers or pending friends", async () => {
+  it("lists accepted friends who mastered the pattern, never strangers or pending friends", async () => {
     const me = await createTestUser(db);
     const friend = await createTestUser(db, { displayName: "Ada" });
     const pending = await createTestUser(db);
     const stranger = await createTestUser(db);
     const learning = await createTestUser(db);
-    await makeFriends(db, me.userId, friend.userId);
+    const templateOnly = await createTestUser(db);
+    for (const u of [friend, learning, templateOnly]) await makeFriends(db, me.userId, u.userId);
     await makeFriends(db, pending.userId, me.userId, "pending");
-    await makeFriends(db, learning.userId, me.userId);
     const pattern = await createTestPattern(db);
-    for (const u of [friend, pending, stranger]) await makeMature(u.userId, pattern.id, "python");
-    await makeMature(friend.userId, pattern.id, "cpp");
+    const problem = await createTestProblem(db);
+    await db.insert(problemPatterns).values({ problemId: problem.id, patternId: pattern.id });
+    // Mastered = mature template + clean solve of the linked problem (score 80) in that language.
+    const master = async (userId: string, language: "cpp" | "python") => {
+      await makeMature(userId, pattern.id, language);
+      await db.insert(attempts).values({ userId, problemId: problem.id, language, outcome: "solved_clean" });
+    };
+    for (const u of [friend, pending, stranger]) await master(u.userId, "python");
+    await master(friend.userId, "cpp");
+    await makeMature(templateOnly.userId, pattern.id, "cpp"); // score 40: not mastered
     await ensureReviewItem(learning.userId, "template", pattern.id, "cpp");
 
     const result = await getFriendsWhoMastered(me.userId, pattern.id);

@@ -234,8 +234,9 @@ describe("srs db functions", () => {
     await ensureReviewItem(u, "flashcard", s.cppCard.id);
     await ensureReviewItem(u, "flashcard", s.pyCard.id);
     await ensureReviewItem(u, "recognition", s.recog.id);
-    // Created "now" (real time) => due now relative to a future reference time.
-    const ref = new Date(Date.now() + 2 * DAY);
+    // Created "now" (real time) => due now relative to a future reference time. Midday UTC, so a
+    // learning step of a few minutes never crosses into the next day whatever time the suite runs.
+    const ref = new Date(Math.ceil((Date.now() + DAY) / DAY) * DAY + DAY / 2);
     await recordReview(u, "problem", s.problem.id, "good", 0, "cpp", ref); // learning, due in minutes
 
     const all = await getReviewStats(u, undefined, { now: ref });

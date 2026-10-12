@@ -6,8 +6,9 @@ import "server-only";
 import { and, eq, gte, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { activityEvents, patterns, templateDrills } from "@/db/schema";
-import { recordActivity } from "@/lib/activity";
-import { drillRatingToFsrs, getReviewItem, recordReview } from "@/lib/srs";
+import { recordActivity, recordActivityOnce } from "@/lib/activity";
+import { postPatternMasteredEvents } from "@/lib/mastery";
+import { drillRatingToFsrs, recordReview } from "@/lib/srs";
 import { startOfDay } from "@/lib/srs/core";
 import type { ActivityType, DrillRating, Language } from "@/types";
 import { isMature, masteryLevel, type MasteryLevel } from "@/features/patterns/mastery";
@@ -72,8 +73,8 @@ async function hasPatternEvent(
  * 1. inserts template_drills,
  * 2. recordReview("template", …, drillRatingToFsrs(rating), …, language),
  * 3. posts `drill_completed` for perfect ratings (at most once per pattern + language per day),
- *    `template_mastered` the first time the card is mature (see features/patterns/mastery.ts),
- *    and `pattern_mastered` the first time both languages are mature.
+ *    `template_mastered` the first time the card is mature (isTemplateMature), and
+ *    `pattern_mastered` the first time the pattern is mastered (@/lib/mastery). Both are once-only.
  */
 export async function saveDrill(userId: string, input: SaveDrillInput, now = new Date()): Promise<SaveDrillResult> {
   const [pattern] = await db
@@ -119,22 +120,16 @@ export async function saveDrill(userId: string, input: SaveDrillInput, now = new
     }
   }
 
-  if (isMature(item) && !(await hasPatternEvent(userId, "template_mastered", pattern.id, { language }))) {
-    await recordActivity(userId, "template_mastered", {
+  if (isMature(item)) {
+    const event = await recordActivityOnce(userId, "template_mastered", {
       patternId: pattern.id,
       slug: pattern.slug,
       name: pattern.name,
       language,
     });
-    posted.templateMastered = true;
-
-    const other: Language = language === "cpp" ? "python" : "cpp";
-    const otherItem = await getReviewItem(userId, "template", pattern.id, other);
-    if (isMature(otherItem) && !(await hasPatternEvent(userId, "pattern_mastered", pattern.id))) {
-      await recordActivity(userId, "pattern_mastered", { patternId: pattern.id, slug: pattern.slug, name: pattern.name });
-      posted.patternMastered = true;
-    }
+    posted.templateMastered = event !== null;
   }
+  posted.patternMastered = (await postPatternMasteredEvents(userId, [pattern.id])).length > 0;
 
   return { drillId: drill.id, slug: pattern.slug, mastery: masteryLevel(item), due: item.due, posted };
 }

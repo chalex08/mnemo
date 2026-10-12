@@ -1,16 +1,16 @@
 /**
- * Template mastery levels derived from a template review item's FSRS fields.
- * Pure and client-safe.
+ * Template mastery levels (the per-language template pill) derived from a template review item's
+ * FSRS fields. Pure and client-safe.
  *
- * Mature threshold (used for the "mastered" indicator, "Friends who've mastered this"
- * and the `template_mastered` feed event): the card is in the FSRS Review state (2) and
- * its current interval (`scheduledDays`) is at least {@link MATURE_INTERVAL_DAYS} days.
- * This mirrors Anki's long-standing "mature card" convention (interval >= 21 days): you
- * have recalled the template correctly several times, each after a longer gap.
+ * "Mastered" here is a single template card being mature: isTemplateMature from @/lib/srs/core
+ * (FSRS Review state, interval >= 21 days, Anki's "mature card" convention). It drives the pill
+ * and the `template_mastered` feed event. Whether a whole PATTERN is mastered is a different,
+ * broader score (template + problems + recognition) defined once in @/lib/mastery.
  */
+import { isTemplateMature, TEMPLATE_MATURE_INTERVAL_DAYS } from "@/lib/srs/core";
 import type { ReviewItem } from "@/types";
 
-export const MATURE_INTERVAL_DAYS = 21;
+export const MATURE_INTERVAL_DAYS = TEMPLATE_MATURE_INTERVAL_DAYS;
 
 /** ts-fsrs `State.Review`. */
 const STATE_REVIEW = 2;
@@ -21,7 +21,7 @@ export type MasteryFields = Pick<ReviewItem, "state" | "scheduledDays">;
 
 /** True when the card counts as mature (see the module comment for the threshold). */
 export function isMature(item: MasteryFields | null | undefined): boolean {
-  return !!item && item.state === STATE_REVIEW && item.scheduledDays >= MATURE_INTERVAL_DAYS;
+  return !!item && isTemplateMature(item);
 }
 
 /**

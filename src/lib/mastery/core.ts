@@ -1,5 +1,7 @@
 /**
- * Pattern mastery — pure scoring logic. Client-safe (no DB access).
+ * Pattern mastery: the ONE definition used by /patterns, /dashboard, profiles, the leaderboard and
+ * the `pattern_mastered` event. Pure scoring logic, client-safe (no DB access); the loaders live
+ * in "@/lib/mastery".
  *
  * ===========================================================================
  * MASTERY FORMULA
@@ -9,7 +11,8 @@
  *   Template  T(p, L)
  *     From the user's "template" review item for (p, L).
  *     - no item, or state 0 (new / never reviewed)  -> 0
- *     - otherwise min(1, stability / 21)            (FSRS stability in days; 21 ≈ solidly memorised)
+ *     - a mature card (isTemplateMature: Review state, interval >= 21 days) -> 1
+ *     - otherwise min(1, stability / 21)            (FSRS stability in days)
  *     - if state is 3 (relearning) the value is multiplied by 0.5
  *
  *   Problems  P(p, L)
@@ -26,20 +29,62 @@
  *
  *   Score(p, L) = round(100 * (0.4 T + 0.4 P + 0.2 R))
  *
- *   Combined view: round(100 * (0.4 avg(T_cpp, T_py) + 0.4 avg(P_cpp, P_py) + 0.2 R)),
- *   and the reported components are those averages (recognition unchanged).
+ *   MASTERED: Score >= 80 (MASTERED_THRESHOLD). For example a mature template plus three clean
+ *   solves is exactly 80; recognition practice makes up for hints or a missing solve.
+ *
+ *   Combined view (no language): the user's better language for that pattern — its score,
+ *   components and mastered flag. So "patterns mastered" with no language means "mastered in at
+ *   least one language", and a single-language user can master everything.
  *
  *   Level (heatmap bucket): 0 when score == 0, 1 for 1–24, 2 for 25–49, 3 for 50–79, 4 for >= 80.
- *   mastered = score >= 80 (MASTERED_THRESHOLD).
- *   started  = any template item with state != 0, any attempt, or any recognition attempt
- *              relevant to that view (recognition counts for every view).
+ *   started = any template item with state != 0, any attempt, or any recognition attempt
+ *             relevant to that view (recognition counts for every view).
  * ===========================================================================
+ *
+ * A single template card's own "mastered" state (the template pill, `template_mastered` events)
+ * is isTemplateMature from "@/lib/srs/core"; it is one input to T above.
  */
+import { isTemplateMature } from "@/lib/srs/core";
 import type { AttemptOutcome, Language } from "@/types";
-import type { MasteryByView, MasteryComponents, MasteryLevel, PatternMastery } from "./types";
+
+/** Mastery view: one language, or "combined" (the better language per pattern). */
+export type MasteryView = Language | "combined";
+
+/** Heatmap bucket: 0 = not started, 1 = <25, 2 = 25–49, 3 = 50–79, 4 = mastered (>= 80). */
+export type MasteryLevel = 0 | 1 | 2 | 3 | 4;
+
+/** Each component is in [0, 1]. */
+export type MasteryComponents = {
+  template: number;
+  problems: number;
+  recognition: number;
+};
+
+export type PatternMastery = {
+  patternId: string;
+  slug: string;
+  name: string;
+  category: string;
+  orderIndex: number;
+  /** 0–100 (integer). */
+  score: number;
+  level: MasteryLevel;
+  mastered: boolean;
+  components: MasteryComponents;
+  /** True if the user has any template review, attempt or recognition attempt for this pattern. */
+  started: boolean;
+};
+
+export type MasteryByView = Record<MasteryView, PatternMastery[]>;
+
+export const MASTERY_VIEWS: readonly MasteryView[] = ["cpp", "python", "combined"];
+
+export function isMasteryView(value: unknown): value is MasteryView {
+  return value === "cpp" || value === "python" || value === "combined";
+}
 
 export const MASTERY_WEIGHTS = { template: 0.4, problems: 0.4, recognition: 0.2 } as const;
-/** FSRS stability (days) at which the template component reaches 1. */
+/** FSRS stability (days) at which the template component of a not-yet-mature card reaches 1. */
 export const STABILITY_TARGET_DAYS = 21;
 /** Multiplier applied to the template component while the card is relearning (state 3). */
 export const RELEARNING_FACTOR = 0.5;
@@ -55,6 +100,7 @@ export const PROBLEM_TARGET = 3;
 export const RECOGNITION_WINDOW = 20;
 /** Denominator floor: this many correct answers are needed for full recognition credit. */
 export const RECOGNITION_MIN_ATTEMPTS = 5;
+/** A pattern is mastered (in a view) when its score is at least this. */
 export const MASTERED_THRESHOLD = 80;
 
 /** ts-fsrs states as stored in review_items.state. */
@@ -63,11 +109,12 @@ const STATE_RELEARNING = 3;
 
 const LANGS: readonly Language[] = ["cpp", "python"];
 
-export type TemplateCardSignal = { state: number; stability: number };
+export type TemplateCardSignal = { state: number; stability: number; scheduledDays: number };
 
 /** T(p, L) from the template review card (or its absence). */
 export function templateComponent(card: TemplateCardSignal | null | undefined): number {
   if (!card || card.state === STATE_NEW) return 0;
+  if (isTemplateMature(card)) return 1;
   const base = Math.min(1, Math.max(0, card.stability) / STABILITY_TARGET_DAYS);
   return card.state === STATE_RELEARNING ? base * RELEARNING_FACTOR : base;
 }
@@ -117,7 +164,7 @@ export type MasteryPatternInfo = {
 export type MasterySignals = {
   patterns: MasteryPatternInfo[];
   /** The user's template review items (refId = pattern id). */
-  templateCards: { patternId: string; language: Language; state: number; stability: number }[];
+  templateCards: ({ patternId: string; language: Language } & TemplateCardSignal)[];
   /** Latest attempt per (problem, language), one row per pattern the problem is linked to. */
   latestAttempts: { patternId: string; problemId: string; language: Language; outcome: AttemptOutcome }[];
   /** Number of problems linked to each pattern (missing = 0). */
@@ -185,23 +232,20 @@ export function buildMastery(signals: MasterySignals): MasteryByView {
         recognition,
       };
       const ownStarted = (card !== undefined && card.state !== STATE_NEW) || langOutcomes.length > 0;
-      return { lang, components, ownStarted };
+      return entry(p, components, ownStarted || recognitionStarted);
     });
 
-    for (const { lang, components, ownStarted } of perLang) {
-      result[lang].push(entry(p, components, ownStarted || recognitionStarted));
-    }
-    const avg = (f: (c: MasteryComponents) => number) =>
-      perLang.reduce((acc, x) => acc + f(x.components), 0) / perLang.length;
-    result.combined.push(
-      entry(
-        p,
-        { template: avg((c) => c.template), problems: avg((c) => c.problems), recognition },
-        perLang.some((x) => x.ownStarted) || recognitionStarted,
-      ),
-    );
+    perLang.forEach((m, i) => result[LANGS[i]].push(m));
+    // Combined = the better language (C++ wins a tie, so the result is deterministic).
+    const best = perLang.reduce((a, b) => (b.score > a.score ? b : a));
+    result.combined.push({ ...best, started: perLang.some((m) => m.started) });
   }
   return result;
+}
+
+/** Number of mastered patterns in a list (one view). */
+export function countMastered(list: readonly PatternMastery[]): number {
+  return list.reduce((n, p) => n + (p.mastered ? 1 : 0), 0);
 }
 
 /** The `n` weakest non-mastered patterns: lowest score first, ties by orderIndex then slug. */

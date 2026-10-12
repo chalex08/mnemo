@@ -3,9 +3,9 @@ vi.mock("@/db", async () => (await import("@/test/db")).createDbModule());
 
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { activityEvents, reviewLogs, templateDrills } from "@/db/schema";
+import { activityEvents, attempts, problemPatterns, reviewLogs, templateDrills } from "@/db/schema";
+import { createTestPattern, createTestProblem, createTestUser, resetDb } from "@/test/db";
 import { getReviewItem } from "@/lib/srs";
-import { createTestPattern, createTestUser, resetDb } from "@/test/db";
 import { saveDrill, safeTimeZone } from "./service";
 
 beforeEach(() => resetDb(db));
@@ -84,7 +84,7 @@ describe("saveDrill", () => {
     expect(await db.select().from(templateDrills)).toHaveLength(3);
   });
 
-  it("posts template_mastered once when the card first becomes mature, then pattern_mastered for both languages", async () => {
+  it("posts template_mastered once per language, and pattern_mastered once the pattern score reaches 80", async () => {
     const user = await createTestUser(db);
     const pattern = await createTestPattern(db);
     const { res, now } = await drillUntilMastered(user.userId, pattern.id, "cpp", new Date());
@@ -102,10 +102,22 @@ describe("saveDrill", () => {
 
     const py = await drillUntilMastered(user.userId, pattern.id, "python", now);
     expect(py.res.posted.templateMastered).toBe(true);
-    expect(py.res.posted.patternMastered).toBe(true);
-    const [pm] = await events(user.userId, "pattern_mastered");
-    expect(pm.payload).toEqual({ patternId: pattern.id, slug: pattern.slug, name: pattern.name });
+    // Mature templates alone score 40: not a mastered pattern yet.
+    expect(py.res.posted.patternMastered).toBe(false);
     expect(await events(user.userId, "template_mastered")).toHaveLength(2);
+
+    // A clean solve of the pattern's only linked problem brings C++ to 80; the next drill posts it.
+    const problem = await createTestProblem(db);
+    await db.insert(problemPatterns).values({ problemId: problem.id, patternId: pattern.id });
+    await db.insert(attempts).values({ userId: user.userId, problemId: problem.id, language: "cpp", outcome: "solved_clean" });
+    const later = new Date(new Date(py.res.due).getTime() + 60_000);
+    const drill = () =>
+      saveDrill(user.userId, { patternId: pattern.id, language: "cpp", code: "", rating: "perfect", durationSeconds: 1 }, later);
+    expect((await drill()).posted.patternMastered).toBe(true);
+    expect((await drill()).posted.patternMastered).toBe(false);
+    const pm = await events(user.userId, "pattern_mastered");
+    expect(pm).toHaveLength(1);
+    expect(pm[0].payload).toEqual({ patternId: pattern.id, slug: pattern.slug, name: pattern.name });
   });
 
   it("rejects unknown patterns and clamps durations", async () => {

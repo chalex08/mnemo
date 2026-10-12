@@ -29,6 +29,7 @@ import {
   type NeutralItemType,
   type ReviewStateName,
   startOfDay,
+  TEMPLATE_MATURE_INTERVAL_DAYS,
 } from "./core";
 
 export {
@@ -41,6 +42,8 @@ export {
   LANGUAGE_ITEM_TYPES,
   NEUTRAL_ITEM_TYPES,
   REVIEW_ITEM_TYPES,
+  isTemplateMature,
+  TEMPLATE_MATURE_INTERVAL_DAYS,
   type LanguageItemType,
   type NeutralItemType,
   type ReviewStateName,
@@ -232,12 +235,16 @@ export type DueItemsOptions = {
   now?: Date;
 };
 
-/** Shared visibility + language filter. Requires a left join of flashcards on the item's refId. */
-function visibilityFilter(userId: string, language?: Language): SQL {
+/**
+ * Shared visibility + language filter for one user or several. Requires a left join of flashcards
+ * on the item's refId (`flashcardJoin`). Flashcards that were deleted or are private to someone
+ * other than the item's owner are hidden.
+ */
+function visibilityFilter(userId: string | readonly string[], language?: Language): SQL {
   const flashcardVisible = and(
     eq(reviewItems.itemType, "flashcard"),
     sql`${flashcards.id} is not null`,
-    or(isNull(flashcards.createdBy), eq(flashcards.createdBy, userId)),
+    or(isNull(flashcards.createdBy), eq(flashcards.createdBy, reviewItems.userId)),
     language ? or(isNull(flashcards.language), eq(flashcards.language, language)) : undefined,
   );
   const others = language
@@ -246,7 +253,8 @@ function visibilityFilter(userId: string, language?: Language): SQL {
         eq(reviewItems.itemType, "recognition"),
       )
     : inArray(reviewItems.itemType, ["template", "problem", "recognition"]);
-  return and(eq(reviewItems.userId, userId), or(flashcardVisible, others))!;
+  const owner = typeof userId === "string" ? eq(reviewItems.userId, userId) : inArray(reviewItems.userId, [...userId]);
+  return and(owner, or(flashcardVisible, others))!;
 }
 
 const flashcardJoin = and(eq(reviewItems.itemType, "flashcard"), eq(flashcards.id, reviewItems.refId));
@@ -345,4 +353,186 @@ export async function getReviewStats(
     stats.byState[stateName(g.state)] += g.total;
   }
   return stats;
+}
+
+// ---------------------------------------------------------------------------
+// Bulk reads (read-only; they never create items)
+// ---------------------------------------------------------------------------
+
+export type ReviewItemsFilter = {
+  /** Only these item types (default: all). */
+  types?: ReviewItemType[];
+  /** Same language rule as getDueItems. */
+  language?: Language;
+  /** Only items for these refs. */
+  refIds?: string[];
+};
+
+/**
+ * Every review item (due or not) of one user, or of several users at once, matching the filter.
+ * One query; hides deleted/private flashcards like getDueItems. Callers reading other users'
+ * items must have checked canViewUserData.
+ */
+export async function getReviewItems(
+  userId: string | readonly string[],
+  opts: ReviewItemsFilter = {},
+): Promise<ReviewItem[]> {
+  if (typeof userId !== "string" && userId.length === 0) return [];
+  if ((opts.types && opts.types.length === 0) || (opts.refIds && opts.refIds.length === 0)) return [];
+  const rows = await db
+    .select({ item: reviewItems })
+    .from(reviewItems)
+    .leftJoin(flashcards, flashcardJoin)
+    .where(
+      and(
+        visibilityFilter(userId, opts.language),
+        opts.types ? inArray(reviewItems.itemType, opts.types) : undefined,
+        opts.refIds ? inArray(reviewItems.refId, opts.refIds) : undefined,
+      ),
+    );
+  return rows.map((r) => r.item);
+}
+
+export type ReviewedItem = ReviewItem & { lastReviewedAt: Date };
+
+/**
+ * Distinct review items of the user with at least one review at or after `since`, most recently
+ * reviewed first.
+ */
+export async function getItemsReviewedSince(
+  userId: string,
+  since: Date,
+  opts: { types?: ReviewItemType[]; language?: Language } = {},
+): Promise<ReviewedItem[]> {
+  if (opts.types && opts.types.length === 0) return [];
+  const rows = await db
+    .select({
+      item: reviewItems,
+      lastReviewedAt: sql<string>`max(${reviewLogs.reviewedAt})`.as("last_reviewed_at"),
+    })
+    .from(reviewItems)
+    .innerJoin(reviewLogs, eq(reviewLogs.reviewItemId, reviewItems.id))
+    .leftJoin(flashcards, flashcardJoin)
+    .where(
+      and(
+        visibilityFilter(userId, opts.language),
+        eq(reviewLogs.userId, userId),
+        gte(reviewLogs.reviewedAt, since),
+        opts.types ? inArray(reviewItems.itemType, opts.types) : undefined,
+      ),
+    )
+    .groupBy(reviewItems.id);
+  return rows
+    .map((r) => ({ ...r.item, lastReviewedAt: new Date(r.lastReviewedAt) }))
+    .sort((a, b) => b.lastReviewedAt.getTime() - a.lastReviewedAt.getTime());
+}
+
+/**
+ * Number of flashcards the user saw for the first time at or after `since` (their first review
+ * is >= since). Used for the daily new-card cap across visits.
+ */
+export async function countNewFlashcardsIntroducedSince(userId: string, since: Date): Promise<number> {
+  const firstReviews = db
+    .select({
+      id: reviewItems.id,
+      first: sql<string>`min(${reviewLogs.reviewedAt})`.as("first_reviewed_at"),
+    })
+    .from(reviewItems)
+    .innerJoin(reviewLogs, eq(reviewLogs.reviewItemId, reviewItems.id))
+    .where(and(eq(reviewItems.userId, userId), eq(reviewItems.itemType, "flashcard")))
+    .groupBy(reviewItems.id)
+    .as("first_reviews");
+  const [row] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(firstReviews)
+    .where(sql`${firstReviews.first} >= ${since.toISOString()}::timestamptz`);
+  return row?.n ?? 0;
+}
+
+/**
+ * Visible review items due before `until`, counted per local due date (YYYY-MM-DD) in `timeZone`
+ * (a valid IANA zone). Overdue items keep their past date; callers fold them into today.
+ */
+export async function getDueCountsByLocalDate(
+  userId: string,
+  opts: { timeZone: string; until: Date; language?: Language },
+): Promise<{ date: string; count: number }[]> {
+  const rows = await db
+    .select({
+      date: sql<string>`to_char(${reviewItems.due} at time zone ${opts.timeZone}, 'YYYY-MM-DD')`,
+      count: sql<number>`count(*)::int`,
+    })
+    .from(reviewItems)
+    .leftJoin(flashcards, flashcardJoin)
+    .where(
+      and(visibilityFilter(userId, opts.language), sql`${reviewItems.due} < ${opts.until.toISOString()}::timestamptz`),
+    )
+    .groupBy(sql`1`);
+  return rows.map((r) => ({ date: r.date, count: Number(r.count) }));
+}
+
+/**
+ * Query builder (not executed) for the distinct local dates (column `day`, YYYY-MM-DD) on which
+ * the user reviewed anything since `since`. Meant to be UNIONed with other activity sources.
+ */
+export function reviewLocalDatesQuery(userId: string, timeZone: string, since: Date) {
+  return db
+    .selectDistinct({
+      day: sql<string>`to_char(${reviewLogs.reviewedAt} at time zone ${timeZone}, 'YYYY-MM-DD')`.as("day"),
+    })
+    .from(reviewLogs)
+    .where(and(eq(reviewLogs.userId, userId), gte(reviewLogs.reviewedAt, since)));
+}
+
+/** SQL version of isTemplateMature. */
+const matureTemplate = and(
+  eq(reviewItems.itemType, "template"),
+  eq(reviewItems.state, 2),
+  gte(reviewItems.scheduledDays, TEMPLATE_MATURE_INTERVAL_DAYS),
+);
+
+/**
+ * Which of `userIds` have a mature template card (isTemplateMature) for the pattern, and in which
+ * language. Callers must only pass ids the viewer may see.
+ */
+export async function getUserIdsWithMatureTemplate(
+  userIds: readonly string[],
+  patternId: string,
+): Promise<{ userId: string; language: Language }[]> {
+  if (userIds.length === 0) return [];
+  const rows = await db
+    .select({ userId: reviewItems.userId, language: reviewItems.language })
+    .from(reviewItems)
+    .where(and(inArray(reviewItems.userId, [...userIds]), eq(reviewItems.refId, patternId), matureTemplate));
+  return rows.filter((r): r is { userId: string; language: Language } => r.language !== null);
+}
+
+/** Number of mature template cards (isTemplateMature) per language. */
+export async function countMatureTemplates(userId: string): Promise<Record<Language, number>> {
+  const rows = await db
+    .select({ language: reviewItems.language, count: sql<number>`count(*)::int` })
+    .from(reviewItems)
+    .where(and(eq(reviewItems.userId, userId), matureTemplate))
+    .groupBy(reviewItems.language);
+  const result: Record<Language, number> = { cpp: 0, python: 0 };
+  for (const r of rows) if (r.language) result[r.language] = Number(r.count);
+  return result;
+}
+
+/**
+ * Deletes the user's review item (its logs go by cascade), e.g. when a custom flashcard is
+ * deleted. Same language rules as ensureReviewItem. Returns whether a row was deleted.
+ */
+export async function deleteReviewItem(
+  userId: string,
+  itemType: ReviewItemType,
+  refId: string,
+  language?: Language,
+): Promise<boolean> {
+  const lang = normalizeItemLanguage(itemType, language);
+  const rows = await db
+    .delete(reviewItems)
+    .where(itemKey(userId, itemType, refId, lang))
+    .returning({ id: reviewItems.id });
+  return rows.length > 0;
 }

@@ -13,9 +13,10 @@ import {
   STABILITY_TARGET_DAYS,
   templateComponent,
   weakestPatterns,
+  countMastered,
   type MasterySignals,
-} from "./mastery-core";
-import type { PatternMastery } from "./types";
+  type PatternMastery,
+} from "./core";
 
 describe("constants", () => {
   it("match the documented formula", () => {
@@ -32,20 +33,25 @@ describe("templateComponent", () => {
   it("is 0 without a card or for new cards", () => {
     expect(templateComponent(undefined)).toBe(0);
     expect(templateComponent(null)).toBe(0);
-    expect(templateComponent({ state: 0, stability: 50 })).toBe(0);
+    expect(templateComponent({ state: 0, stability: 50, scheduledDays: 0 })).toBe(0);
   });
 
   it("scales stability up to 21 days", () => {
-    expect(templateComponent({ state: 1, stability: 2.1 })).toBeCloseTo(0.1);
-    expect(templateComponent({ state: 2, stability: 10.5 })).toBeCloseTo(0.5);
-    expect(templateComponent({ state: 2, stability: 21 })).toBe(1);
-    expect(templateComponent({ state: 2, stability: 300 })).toBe(1);
-    expect(templateComponent({ state: 2, stability: -1 })).toBe(0);
+    expect(templateComponent({ state: 1, stability: 2.1, scheduledDays: 0 })).toBeCloseTo(0.1);
+    expect(templateComponent({ state: 2, stability: 10.5, scheduledDays: 0 })).toBeCloseTo(0.5);
+    expect(templateComponent({ state: 2, stability: 21, scheduledDays: 0 })).toBe(1);
+    expect(templateComponent({ state: 2, stability: 300, scheduledDays: 0 })).toBe(1);
+    expect(templateComponent({ state: 2, stability: -1, scheduledDays: 0 })).toBe(0);
+  });
+
+  it("is 1 for a mature card (Review state, interval >= 21 days)", () => {
+    expect(templateComponent({ state: 2, stability: 15, scheduledDays: 21 })).toBe(1);
+    expect(templateComponent({ state: 2, stability: 15, scheduledDays: 20 })).toBeCloseTo(15 / 21);
   });
 
   it("halves while relearning", () => {
-    expect(templateComponent({ state: 3, stability: 10.5 })).toBeCloseTo(0.25);
-    expect(templateComponent({ state: 3, stability: 100 })).toBe(0.5);
+    expect(templateComponent({ state: 3, stability: 10.5, scheduledDays: 0 })).toBeCloseTo(0.25);
+    expect(templateComponent({ state: 3, stability: 100, scheduledDays: 0 })).toBe(0.5);
   });
 });
 
@@ -120,8 +126,8 @@ describe("buildMastery", () => {
       signals({
         patterns: [P("p", 0)],
         templateCards: [
-          { patternId: "p", language: "cpp", state: 2, stability: 21 },
-          { patternId: "p", language: "python", state: 3, stability: 10.5 },
+          { patternId: "p", language: "cpp", state: 2, stability: 21, scheduledDays: 21 },
+          { patternId: "p", language: "python", state: 3, stability: 10.5, scheduledDays: 0 },
         ],
         latestAttempts: [
           { patternId: "p", problemId: "x", language: "cpp", outcome: "solved_clean" },
@@ -146,32 +152,30 @@ describe("buildMastery", () => {
     expect(py.components.problems).toBeCloseTo(0.2 / 3);
     expect(py.score).toBe(Math.round(100 * (0.1 + 0.4 * (0.2 / 3) + 0.1)));
 
-    const combined = m.combined[0];
-    expect(combined.components.template).toBeCloseTo(0.625);
-    expect(combined.components.problems).toBeCloseTo(0.3);
-    expect(combined.components.recognition).toBeCloseTo(0.5);
-    expect(combined.score).toBe(Math.round(100 * (0.4 * 0.625 + 0.4 * 0.3 + 0.2 * 0.5)));
+    // Combined = the better language.
+    expect(m.combined[0]).toEqual(cpp);
   });
 
   it("marks mastered at >= 80", () => {
     const m = buildMastery(
       signals({
         patterns: [P("p", 0)],
-        templateCards: [{ patternId: "p", language: "cpp", state: 2, stability: 30 }],
+        templateCards: [{ patternId: "p", language: "cpp", state: 2, stability: 30, scheduledDays: 0 }],
         latestAttempts: [{ patternId: "p", problemId: "x", language: "cpp", outcome: "solved_clean" }],
         linkedProblemCounts: [{ patternId: "p", count: 1 }],
       }),
     );
     expect(m.cpp[0]).toMatchObject({ score: 80, level: 4, mastered: true });
     expect(m.python[0]).toMatchObject({ score: 0, level: 0, mastered: false, started: false });
-    expect(m.combined[0]).toMatchObject({ score: 40, level: 2, mastered: false, started: true });
+    // Combined is the better language, so a C++-only master counts as mastered.
+    expect(m.combined[0]).toMatchObject({ score: 80, level: 4, mastered: true, started: true });
   });
 
   it("tracks started per view; recognition counts for every view", () => {
     const m = buildMastery(
       signals({
         patterns: [P("new-card", 0), P("recog", 1), P("py-attempt", 2)],
-        templateCards: [{ patternId: "new-card", language: "cpp", state: 0, stability: 0 }],
+        templateCards: [{ patternId: "new-card", language: "cpp", state: 0, stability: 0, scheduledDays: 0 }],
         latestAttempts: [{ patternId: "py-attempt", problemId: "x", language: "python", outcome: "failed" }],
         linkedProblemCounts: [{ patternId: "py-attempt", count: 1 }],
         recognition: [{ patternId: "recog", attempts: 2, correct: 0 }],
@@ -188,7 +192,7 @@ describe("buildMastery", () => {
     const m = buildMastery(
       signals({
         patterns: [P("p", 0)],
-        templateCards: [{ patternId: "other", language: "cpp", state: 2, stability: 30 }],
+        templateCards: [{ patternId: "other", language: "cpp", state: 2, stability: 30, scheduledDays: 0 }],
       }),
     );
     expect(m.cpp).toHaveLength(1);
@@ -221,5 +225,38 @@ describe("weakestPatterns", () => {
 
   it("returns nothing when everything is mastered", () => {
     expect(weakestPatterns([pm("a", 80, 0), pm("b", 100, 1)])).toEqual([]);
+  });
+});
+
+describe("combined view", () => {
+  it("takes the better language, preferring C++ on a tie, and is started if either is", () => {
+    const m = buildMastery(
+      signals({
+        patterns: [P("py-better", 0), P("tie", 1)],
+        latestAttempts: [
+          { patternId: "py-better", problemId: "x", language: "python", outcome: "solved_clean" },
+          { patternId: "py-better", problemId: "y", language: "cpp", outcome: "failed" },
+        ],
+        linkedProblemCounts: [{ patternId: "py-better", count: 1 }],
+        recognition: [{ patternId: "tie", attempts: 5, correct: 5 }],
+      }),
+    );
+    expect(m.combined[0]).toEqual(m.python[0]);
+    expect(m.combined[0].started).toBe(true);
+    expect(m.combined[1]).toEqual(m.cpp[1]);
+  });
+
+  it("countMastered counts mastered patterns in a list", () => {
+    const m = buildMastery(
+      signals({
+        patterns: [P("a", 0), P("b", 1)],
+        templateCards: [{ patternId: "a", language: "python", state: 2, stability: 30, scheduledDays: 30 }],
+        latestAttempts: [{ patternId: "a", problemId: "x", language: "python", outcome: "solved_clean" }],
+        linkedProblemCounts: [{ patternId: "a", count: 1 }],
+      }),
+    );
+    expect(countMastered(m.python)).toBe(1);
+    expect(countMastered(m.cpp)).toBe(0);
+    expect(countMastered(m.combined)).toBe(1);
   });
 });

@@ -9,8 +9,7 @@ import { union } from "drizzle-orm/pg-core";
 import { db } from "@/db";
 import { attempts, recognitionAttempts, studySessions, templateDrills } from "@/db/schema";
 import type { Language } from "@/types";
-import { STABILITY_TARGET_DAYS } from "./mastery-core";
-import { getDueCountsByLocalDate, getMasteredTemplateCounts, reviewLogLocalDatesQuery } from "./srs-read";
+import { countMatureTemplates, getDueCountsByLocalDate, reviewLocalDatesQuery } from "@/lib/srs";
 import {
   addDays,
   computeStreak,
@@ -75,7 +74,7 @@ export async function getStreak(userId: string, timeZone: string, opts: NowOpts 
   // One query: UNION (deduplicating) of distinct local dates from every activity source.
   // review_logs comes from the read-only srs adapter (./srs-read.ts) — see its header comment.
   const rows = await union(
-    reviewLogLocalDatesQuery(userId, tz, since),
+    reviewLocalDatesQuery(userId, tz, since),
     db
       .selectDistinct({ day: localDay(attempts.startedAt) })
       .from(attempts)
@@ -114,7 +113,7 @@ export async function getReviewForecast(
   const tz = safeTimeZone(timeZone);
   const today = localDateString(opts.now ?? new Date(), tz);
   const until = startOfLocalDate(addDays(today, FORECAST_DAYS), tz);
-  const rows = await getDueCountsByLocalDate(userId, tz, until, language);
+  const rows = await getDueCountsByLocalDate(userId, { timeZone: tz, until, language });
   return fillForecast(rows, today, FORECAST_DAYS);
 }
 
@@ -132,15 +131,14 @@ export async function getLanguageStats(userId: string): Promise<LanguageStats[]>
       .from(attempts)
       .where(eq(attempts.userId, userId))
       .groupBy(attempts.language),
-    getMasteredTemplateCounts(userId, STABILITY_TARGET_DAYS),
+    countMatureTemplates(userId),
   ]);
   return (["cpp", "python"] as const).map((language) => {
     const a = attemptRows.find((r) => r.language === language);
-    const t = templateRows.find((r) => r.language === language);
     return {
       language,
       problemsSolved: Number(a?.problemsSolved ?? 0),
-      templatesMastered: t?.count ?? 0,
+      templatesMastered: templateRows[language],
       avgSolveSeconds: a?.avgSolveSeconds == null ? null : Number(a.avgSolveSeconds),
     };
   });

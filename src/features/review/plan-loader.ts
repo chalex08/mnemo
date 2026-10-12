@@ -7,14 +7,13 @@ import { and, asc, eq, gte, inArray, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { attempts, challenges, patterns, problemPatterns, problems, profiles, recognitionAttempts, recognitionItems } from "@/db/schema";
-import { computeMasteryByView } from "@/features/dashboard/mastery";
-import { getDueItems } from "@/lib/srs";
+import { computeMasteryByView } from "@/lib/mastery";
+import { countNewFlashcardsIntroducedSince, getDueItems, getItemsReviewedSince } from "@/lib/srs";
 import { startOfDay } from "@/lib/srs/core";
 import type { Language } from "@/types";
 
 import type { PlanLanguage, PlannerDueItem, PlannerInput, PlannerPattern, PlanStep } from "./plan-types";
 import { problemHref, templateHref } from "./planner";
-import { countNewFlashcardsIntroducedSince, getItemsReviewedSince } from "./srs-read";
 
 const DUE_LIMIT = 300;
 

@@ -7,12 +7,11 @@ import { and, asc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { challenges, flashcards, patterns, problems, recognitionItems } from "@/db/schema";
-import { getDueItems } from "@/lib/srs";
+import { countNewFlashcardsIntroducedSince, getDueItems, getItemsReviewedSince } from "@/lib/srs";
 import { endOfDay, startOfDay } from "@/lib/srs/core";
 import type { ReviewItem } from "@/types";
 
 import { problemHref, templateHref } from "./planner";
-import { countNewFlashcardsIntroducedSince, getItemsReviewedSince } from "./srs-read";
 import type {
   PatternOption,
   QueueFlashcard,

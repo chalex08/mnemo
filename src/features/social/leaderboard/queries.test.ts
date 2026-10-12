@@ -137,7 +137,9 @@ describe("getLeaderboard", () => {
       itemType: "template",
       refId: pattern.id,
       language: "python",
+      state: 2, // mature: Review state, 30-day interval (shared definition in @/lib/mastery)
       stability: 30,
+      scheduledDays: 30,
       reps: 4,
     });
     await db.insert(attempts).values({ userId: ann.userId, problemId: problem.id, language: "python", outcome: "solved_clean" });

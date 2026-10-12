@@ -25,7 +25,7 @@ export function MasteryPill({
   compact?: boolean;
   className?: string;
 }) {
-  const label = `${LANGUAGES[language].displayName}: ${MASTERY_LABELS[level]}`;
+  const label = `${LANGUAGES[language].displayName} template: ${MASTERY_LABELS[level]}`;
   return (
     <Badge variant="outline" className={cn("gap-1.5", TONE[level], className)} title={label} aria-label={label}>
       <span className="font-medium">{LANGUAGES[language].displayName}</span>
