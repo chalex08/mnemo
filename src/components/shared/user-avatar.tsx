@@ -19,13 +19,16 @@ export type UserAvatarProps = {
   className?: string;
 };
 
-/** Up to two initials from a display name ("Ada Lovelace" -> "AL", "ada" -> "A"). */
+/** Up to two initials from a display name ("Ada Lovelace" -> "AL", "Ada (demo)" -> "AD", "ada" -> "A"). */
 export function getInitials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return "?";
-  const first = words[0]![0] ?? "";
-  const last = words.length > 1 ? (words[words.length - 1]![0] ?? "") : "";
-  return (first + last).toUpperCase();
+  // First letter or digit of each word; words with none (e.g. "-") are skipped.
+  const letters = name
+    .trim()
+    .split(/\s+/)
+    .map((w) => w.match(/[\p{L}\p{N}]/u)?.[0])
+    .filter((c): c is string => !!c);
+  if (letters.length === 0) return "?";
+  return (letters[0] + (letters.length > 1 ? letters[letters.length - 1] : "")).toUpperCase();
 }
 
 /** Deterministic hue (0–359) from a string, so a user keeps the same colour everywhere. */

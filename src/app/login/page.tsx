@@ -35,7 +35,7 @@ export default async function LoginPage({
     <AuthShell>
       <Card>
         <CardHeader className="text-center">
-          <CardTitle className="text-xl">Welcome to Mnemo</CardTitle>
+          <CardTitle role="heading" aria-level={1} className="text-xl">Welcome to Mnemo</CardTitle>
           <CardDescription>
             Learn LeetCode patterns with spaced repetition — together with friends.
           </CardDescription>

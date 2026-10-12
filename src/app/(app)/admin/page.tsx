@@ -8,12 +8,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDate, formatRelative } from "@/features/auth/format";
-import { requireAdmin } from "@/lib/auth";
+import { getCurrentUserOrNull, requireAdmin } from "@/lib/auth";
 import { listInvites } from "@/lib/auth/invites";
 import { listMembers } from "@/lib/auth/membership";
 import { RemoveMemberButton } from "./admin-client";
 
-export const metadata: Metadata = { title: "Admin" };
+// Non-admins get the not-found page, so don't reveal the admin title in their tab either.
+export async function generateMetadata(): Promise<Metadata> {
+  const user = await getCurrentUserOrNull();
+  return { title: user?.isAdmin ? "Admin" : "Not found" };
+}
 
 export default async function AdminPage() {
   const admin = await requireAdmin();

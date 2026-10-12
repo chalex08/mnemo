@@ -28,7 +28,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
       <AuthShell>
         <Card className="text-center">
           <CardHeader>
-            <CardTitle className="text-xl">You&apos;re already a member</CardTitle>
+            <CardTitle role="heading" aria-level={1} className="text-xl">You&apos;re already a member</CardTitle>
             <CardDescription>This invite is for someone new — pass it on!</CardDescription>
           </CardHeader>
           <CardFooter>
@@ -49,7 +49,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
             <div className="mx-auto mb-2 grid size-12 place-items-center rounded-full bg-muted">
               <CircleAlert className="size-5 text-muted-foreground" />
             </div>
-            <CardTitle className="text-xl">This invite isn&apos;t valid</CardTitle>
+            <CardTitle role="heading" aria-level={1} className="text-xl">This invite isn&apos;t valid</CardTitle>
             <CardDescription className="text-pretty">
               {INVITE_REASON_MESSAGES[result.reason]} Ask whoever invited you for a new one.
             </CardDescription>
@@ -77,7 +77,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
           <div className="mx-auto mb-2 grid size-12 place-items-center rounded-full bg-primary/10">
             <PartyPopper className="size-5 text-primary" />
           </div>
-          <CardTitle className="text-xl">You&apos;re invited to Mnemo</CardTitle>
+          <CardTitle role="heading" aria-level={1} className="text-xl">You&apos;re invited to Mnemo</CardTitle>
           <CardDescription className="text-pretty">
             {inviter ? (
               <>

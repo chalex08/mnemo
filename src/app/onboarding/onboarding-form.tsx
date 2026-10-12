@@ -47,7 +47,7 @@ export function OnboardingForm({ defaults }: { defaults: Defaults }) {
           <div className="mx-auto mb-2">
             <UserAvatar displayName={displayName || "?"} avatarUrl={defaults.avatarUrl} size="lg" />
           </div>
-          <CardTitle className="text-xl">Welcome to Mnemo!</CardTitle>
+          <CardTitle role="heading" aria-level={1} className="text-xl">Welcome to Mnemo!</CardTitle>
           <CardDescription>Set up your profile — your friends will see this.</CardDescription>
         </CardHeader>
 

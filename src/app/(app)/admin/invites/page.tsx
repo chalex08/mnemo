@@ -9,13 +9,17 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDate } from "@/features/auth/format";
-import { requireAdmin } from "@/lib/auth";
+import { getCurrentUserOrNull, requireAdmin } from "@/lib/auth";
 import type { InviteStatus } from "@/lib/auth/invite-rules";
 import { listInvites } from "@/lib/auth/invites";
 import { getSiteUrl } from "@/lib/auth/site-url";
 import { CopyButton, CreateInviteForm, RevokeInviteButton } from "../admin-client";
 
-export const metadata: Metadata = { title: "Invites" };
+// Non-admins get the not-found page, so don't reveal the admin title in their tab either.
+export async function generateMetadata(): Promise<Metadata> {
+  const user = await getCurrentUserOrNull();
+  return { title: user?.isAdmin ? "Invites" : "Not found" };
+}
 
 const STATUS_BADGE: Record<InviteStatus, { label: string; variant: "default" | "secondary" | "outline" | "destructive" }> = {
   active: { label: "Active", variant: "default" },

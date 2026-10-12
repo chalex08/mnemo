@@ -23,7 +23,7 @@ export default async function InviteOnlyPage({
           <div className="mx-auto mb-2 grid size-12 place-items-center rounded-full bg-muted">
             <Lock className="size-5 text-muted-foreground" />
           </div>
-          <CardTitle className="text-xl">Mnemo is invite-only</CardTitle>
+          <CardTitle role="heading" aria-level={1} className="text-xl">Mnemo is invite-only</CardTitle>
           <CardDescription className="text-pretty">
             Mnemo is a small study group for friends. To join, ask a member for an invite link, open it,
             and then sign in.

@@ -113,7 +113,10 @@ export function MasteryHeatmap({ mastery, ownerName, viewerMastery }: MasteryHea
                     ) : (
                       <span className="flex-1" style={cellStyle(theirs)} />
                     )}
-                    <span className="absolute inset-0 line-clamp-2 p-1 font-medium break-words text-foreground">{m.name}</span>
+                    <span className="absolute inset-0 p-1">
+                      {/* Clamp an inner span: on the padded box a third line would show below the ellipsis. */}
+                      <span className="line-clamp-2 font-medium break-words text-foreground">{m.name}</span>
+                    </span>
                   </Link>
                 );
               })}
