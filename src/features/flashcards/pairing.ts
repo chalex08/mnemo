@@ -1,16 +1,21 @@
 /**
- * Pure pairing of C++/Python syntax cards by their content key:
- * `syntax-cpp-<concept>` pairs with `syntax-python-<concept>`.
+ * Pure pairing of C++/Python syntax cards by their content key. The content's convention (the
+ * source of truth, checked by content/validate.ts and documented in CONTRACTS §14) is
+ * `syntax.<pair>.<cpp|python>`: `syntax.heap-min.cpp` pairs with `syntax.heap-min.python`.
+ * The older `syntax-<cpp|python>-<concept>` form is still understood.
  */
 import type { Language } from "@/types";
 
-const SYNTAX_KEY = /^syntax-(cpp|python)-(.+)$/;
+const PAIR_KEY = /^syntax\.(.+)\.(cpp|python)$/;
+const LEGACY_KEY = /^syntax-(cpp|python)-(.+)$/;
 
-/** Parses a syntax-card key into language + concept, or null if it doesn't follow the convention. */
+/** Parses a syntax-card key into language + concept, or null if it doesn't follow a convention. */
 export function parseSyntaxKey(key: string): { language: Language; concept: string } | null {
-  const m = SYNTAX_KEY.exec(key);
-  if (!m) return null;
-  return { language: m[1] as Language, concept: m[2] };
+  const pair = PAIR_KEY.exec(key);
+  if (pair) return { language: pair[2] as Language, concept: pair[1] };
+  const legacy = LEGACY_KEY.exec(key);
+  if (legacy) return { language: legacy[1] as Language, concept: legacy[2] };
+  return null;
 }
 
 export type SyntaxPair<T> = { concept: string; cpp: T; python: T };

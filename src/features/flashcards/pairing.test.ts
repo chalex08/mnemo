@@ -3,7 +3,25 @@ import { formatInterval, intervalHints } from "./intervals";
 import { conceptLabel, pairSyntaxCards, parseSyntaxKey } from "./pairing";
 
 describe("parseSyntaxKey", () => {
-  it("parses the syntax-<lang>-<concept> convention", () => {
+  it("parses the content's syntax.<pair>.<lang> convention", () => {
+    expect(parseSyntaxKey("syntax.heap-min.cpp")).toEqual({ language: "cpp", concept: "heap-min" });
+    expect(parseSyntaxKey("syntax.heap-min.python")).toEqual({ language: "python", concept: "heap-min" });
+    expect(parseSyntaxKey("syntax.dotted.name.python")).toEqual({ language: "python", concept: "dotted.name" });
+    expect(parseSyntaxKey("syntax.heap-min.java")).toBeNull();
+    expect(parseSyntaxKey("syntax..cpp")).toBeNull();
+  });
+
+  it("pairs cards keyed syntax.<pair>.<lang>", () => {
+    const { pairs, onlyCpp } = pairSyntaxCards([
+      { key: "syntax.heap-min.cpp", card: "c" },
+      { key: "syntax.heap-min.python", card: "p" },
+      { key: "syntax.only-cpp.cpp", card: "x" },
+    ]);
+    expect(pairs).toEqual([{ concept: "heap-min", cpp: "c", python: "p" }]);
+    expect(onlyCpp).toEqual([{ concept: "only-cpp", card: "x" }]);
+  });
+
+  it("still parses the older syntax-<lang>-<concept> form", () => {
     expect(parseSyntaxKey("syntax-cpp-sort-descending")).toEqual({ language: "cpp", concept: "sort-descending" });
     expect(parseSyntaxKey("syntax-python-max-heap")).toEqual({ language: "python", concept: "max-heap" });
   });
