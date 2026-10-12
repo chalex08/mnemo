@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { loginAs } from "../tests/helpers/auth";
 import { captureStudySessions } from "./helpers/study-sessions";
-import { cleanupDrillData, patternIdFor, templateItemExists, testDb, userIdFor } from "./patterns-drills.helpers";
+import { cleanupDrillData, patternIdFor, snapshotTemplateItem, testDb, userIdFor } from "./patterns-drills.helpers";
 
 /**
  * Template drill flow as test_member. Each Playwright project drills a different language, and
@@ -16,7 +16,7 @@ test("drill a template from memory, compare, rate and see it in the pattern hist
   const since = new Date(Date.now() - 5_000);
   const userId = await userIdFor(sql, "test_member");
   const patternId = await patternIdFor(sql, SLUG);
-  const hadItem = await templateItemExists(sql, userId, patternId, language);
+  const before = await snapshotTemplateItem(sql, userId, patternId, language);
   const sessionIds = captureStudySessions(page);
 
   try {
@@ -51,7 +51,7 @@ test("drill a template from memory, compare, rate and see it in the pattern hist
     const history = page.getByTestId("drill-history");
     await expect(history.getByTestId("drill-history-row").first()).toContainText("Minor slip");
   } finally {
-    await cleanupDrillData(sql, { userId, patternId, language, since, hadItem, sessionIds });
+    await cleanupDrillData(sql, { userId, patternId, language, since, before, sessionIds });
     await sql.end();
   }
 });

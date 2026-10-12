@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { loginAs } from "../tests/helpers/auth";
 import { captureStudySessions } from "./helpers/study-sessions";
-import { cleanupDrillData, patternIdFor, templateItemExists, testDb, userIdFor } from "./patterns-drills.helpers";
+import { cleanupDrillData, patternIdFor, snapshotTemplateItem, templateItemExists, testDb, userIdFor } from "./patterns-drills.helpers";
 
 test("pattern library lists patterns with mastery and filters by category", async ({ page }) => {
   await loginAs(page, "member");
@@ -11,8 +11,8 @@ test("pattern library lists patterns with mastery and filters by category", asyn
   await expect(items.first()).toBeVisible();
   const total = await items.count();
   expect(total).toBeGreaterThanOrEqual(2);
-  await expect(items.first().getByLabel(/C\+\+: /)).toBeVisible();
-  await expect(items.first().getByLabel(/Python: /)).toBeVisible();
+  await expect(items.first().getByLabel(/C\+\+ template: /)).toBeVisible();
+  await expect(items.first().getByLabel(/Python template: /)).toBeVisible();
 
   const filters = page.getByRole("group", { name: /filter by category/i }).getByRole("button");
   await filters.nth(1).click();
@@ -33,7 +33,7 @@ test("pattern page shows the template, language pitfalls, problems and adds to t
   const since = new Date(Date.now() - 5_000);
   const userId = await userIdFor(sql, "test_member");
   const patternId = await patternIdFor(sql, slug);
-  const hadItem = await templateItemExists(sql, userId, patternId, language);
+  const before = await snapshotTemplateItem(sql, userId, patternId, language);
   const sessionIds = captureStudySessions(page);
 
   try {
@@ -67,7 +67,7 @@ test("pattern page shows the template, language pitfalls, problems and adds to t
     await page.getByRole("navigation", { name: /filter drill history/i }).getByRole("link", { name: label }).click();
     await expect(page).toHaveURL(new RegExp(`hl=${language}`));
   } finally {
-    await cleanupDrillData(sql, { userId, patternId, language, since, hadItem, sessionIds });
+    await cleanupDrillData(sql, { userId, patternId, language, since, before, sessionIds });
     await sql.end();
   }
 });

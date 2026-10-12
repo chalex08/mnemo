@@ -3,7 +3,7 @@
  * Never offered in the login UI, and always 404s when NODE_ENV === "production"
  * (which includes every `next build` / Vercel deployment).
  *
- *   POST /auth/password  { email, password }  → 200 { ok: true, redirectTo } + session cookies | 400 | 401 | 404
+ *   POST /auth/password  { email, password }  → 200 { ok: true, redirectTo } + session cookies | 400 | 401 | 404 | 429
  *
  * After signing in it runs the same membership decision as /auth/callback (completeSignIn):
  * existing members go to /today, a new user with a valid `mnemo_invite` cookie gets a profile and
@@ -33,6 +33,10 @@ export async function POST(request: NextRequest) {
     email: parsed.data.email,
     password: parsed.data.password,
   });
+  if (error?.status === 429) {
+    // Supabase Auth rate limit (e.g. many parallel e2e logins): say so instead of "wrong password".
+    return NextResponse.json({ error: "Rate limited by Supabase Auth" }, { status: 429 });
+  }
   if (error || !data.user) return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
   const redirectTo = await completeSignIn(supabase, {
     id: data.user.id,

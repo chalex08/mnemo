@@ -32,18 +32,54 @@ export async function templateItemExists(sql: Sql, userId: string, patternId: st
   return rows.length > 0;
 }
 
+const CARD_COLUMNS = [
+  "due",
+  "stability",
+  "difficulty",
+  "elapsed_days",
+  "scheduled_days",
+  "learning_steps",
+  "reps",
+  "lapses",
+  "state",
+  "last_review",
+] as const;
+
+export type TemplateItemSnapshot = { id: string } & Record<(typeof CARD_COLUMNS)[number], unknown>;
+
+/** The user's template card for the pattern + language as it is now (null if none), to restore later. */
+export async function snapshotTemplateItem(
+  sql: Sql,
+  userId: string,
+  patternId: string,
+  language: string,
+): Promise<TemplateItemSnapshot | null> {
+  const [row] = await sql<TemplateItemSnapshot[]>`
+    select id, ${sql(CARD_COLUMNS as unknown as string[])} from review_items
+    where user_id = ${userId} and item_type = 'template' and ref_id = ${patternId} and language = ${language}`;
+  return row ?? null;
+}
+
 /**
  * Removes what a drill test created after `since`: its template drills (and their feed events),
- * the template review item only if it didn't exist before the test (`hadItem` false; logs
- * cascade), and exactly the study sessions it started (`sessionIds`, see captureStudySessions).
+ * the template review item if it didn't exist before the test (logs cascade) — or, if it did
+ * (`before`), puts its FSRS state back and deletes the review logs added since — and exactly the
+ * study sessions it started (`sessionIds`, see captureStudySessions).
  * Each spec drills its own pattern and each project its own language, so nothing here can belong
  * to a concurrently running test.
  */
 export async function cleanupDrillData(
   sql: Sql,
-  opts: { userId: string; patternId: string; language: string; since: Date; hadItem: boolean; sessionIds: string[] },
+  opts: {
+    userId: string;
+    patternId: string;
+    language: string;
+    since: Date;
+    before: TemplateItemSnapshot | null;
+    sessionIds: string[];
+  },
 ) {
-  const { userId, patternId, language, since, hadItem, sessionIds } = opts;
+  const { userId, patternId, language, since, before, sessionIds } = opts;
   const drills = await sql<{ id: string }[]>`
     delete from template_drills
     where user_id = ${userId} and pattern_id = ${patternId} and language = ${language} and created_at >= ${since}
@@ -52,10 +88,14 @@ export async function cleanupDrillData(
     const ids = drills.map((d) => d.id);
     await sql`delete from activity_events where user_id = ${userId} and payload->>'drillId' in ${sql(ids)}`;
   }
-  if (!hadItem) {
+  if (!before) {
     await sql`
       delete from review_items
       where user_id = ${userId} and item_type = 'template' and ref_id = ${patternId} and language = ${language}`;
+  } else {
+    const { id, ...card } = before;
+    await sql`delete from review_logs where review_item_id = ${id} and reviewed_at >= ${since}`;
+    await sql`update review_items set ${sql(card as Record<string, unknown>, ...(CARD_COLUMNS as unknown as string[]))} where id = ${id}`;
   }
   if (sessionIds.length > 0) {
     await sql`delete from study_sessions where user_id = ${userId} and id in ${sql(sessionIds)}`;

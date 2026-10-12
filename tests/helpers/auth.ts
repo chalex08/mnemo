@@ -22,14 +22,21 @@ function credentials(role: TestRole) {
 }
 
 export async function loginAs(page: Page, role: TestRole): Promise<void> {
-  const res = await page.request.post("/auth/password", { data: credentials(role) });
+  let res = await page.request.post("/auth/password", { data: credentials(role) });
+  // Supabase Auth rate-limits sign-ins; many parallel tests can hit it. Back off and retry.
+  for (let attempt = 1; res.status() === 429 && attempt <= 5; attempt++) {
+    await page.waitForTimeout(2_000 * attempt);
+    res = await page.request.post("/auth/password", { data: credentials(role) });
+  }
   if (!res.ok()) {
     const hint =
       res.status() === 404
         ? "password sign-in is disabled in production builds — run against `npm run dev`"
         : res.status() === 401
           ? "wrong TEST_*_EMAIL / TEST_*_PASSWORD"
-          : "unexpected response";
+          : res.status() === 429
+            ? "Supabase Auth rate limit — run with fewer workers"
+            : "unexpected response";
     throw new Error(`loginAs(${role}) failed with HTTP ${res.status()}: ${hint}`);
   }
   await page.goto("/today");
