@@ -21,6 +21,7 @@ import {
 } from "@/features/patterns/queries";
 import { getCurrentUser } from "@/lib/auth";
 import { pitfallsOf, templatesOf } from "@/features/patterns/language-fields";
+import { getCustomTemplates } from "@/features/patterns/user-templates";
 import { isLanguage } from "@/lib/language";
 
 type Props = {
@@ -43,11 +44,12 @@ export default async function PatternDetailPage({ params, searchParams }: Props)
   const historyLanguage = typeof sp.hl === "string" && isLanguage(sp.hl) ? sp.hl : undefined;
   const historyPage = Math.max(1, Number.parseInt(typeof sp.hp === "string" ? sp.hp : "1", 10) || 1);
 
-  const [mastery, linkedProblems, friends, history] = await Promise.all([
+  const [mastery, linkedProblems, friends, history, custom] = await Promise.all([
     getPatternMastery(user.id, pattern.id),
     getLinkedProblems(user.id, pattern.id),
     getFriendsWhoMastered(user.id, pattern.id),
     getDrillHistory(user.id, pattern.id, { language: historyLanguage, page: historyPage }),
+    getCustomTemplates(user.id, [pattern.id]),
   ]);
 
   return (
@@ -86,7 +88,8 @@ export default async function PatternDetailPage({ params, searchParams }: Props)
         <TemplateSection
           patternId={pattern.id}
           slug={pattern.slug}
-          templates={templatesOf(pattern)}
+          referenceTemplates={templatesOf(pattern)}
+          customTemplates={custom.get(pattern.id) ?? {}}
           pitfallsCommon={pattern.pitfallsCommon}
           pitfallsByLanguage={pitfallsOf(pattern)}
           mastery={mastery}

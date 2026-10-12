@@ -13,7 +13,7 @@ type SearchParams = { pattern?: string | string[]; language?: string | string[];
 
 export default async function DrillsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const user = await getCurrentUser();
-  const [sp, patterns, due] = await Promise.all([searchParams, getDrillPatterns(), getDueTemplates(user.id)]);
+  const [sp, patterns, due] = await Promise.all([searchParams, getDrillPatterns(user.id), getDueTemplates(user.id)]);
   const pattern = typeof sp.pattern === "string" ? sp.pattern : undefined;
   const language = typeof sp.language === "string" && isLanguage(sp.language) ? sp.language : undefined;
 
@@ -21,7 +21,7 @@ export default async function DrillsPage({ searchParams }: { searchParams: Promi
     <div className="mx-auto w-full max-w-6xl">
       <PageHeader
         title="Template drills"
-        description="Write pattern templates from memory, compare against the reference and rate your recall."
+        description="Write pattern templates from memory, compare against the reference (or your own template) and rate your recall."
       />
       <DrillWorkbench
         // Remount when the query changes (e.g. navigating from a pattern page while already here).

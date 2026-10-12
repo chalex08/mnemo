@@ -131,6 +131,7 @@ A session may add **sub-routes** under its own folders (e.g. `problems/[slug]/at
 | Practice (per user) | `attempts` | problem × language, `outcome`, `code`, `key_insight`, `is_mock`. |
 | | `mistakes` | category enum, optional attempt/pattern/language. |
 | | `template_drills` | pattern × language, `rating` perfect/minor_slip/forgot. |
+| | `user_templates` | the user's own template, `(user_id, pattern_id, language)` UNIQUE; replaces the reference for that user. |
 | | `recognition_attempts` | chosen pattern/complexity, `correct`, `response_ms`. |
 | | `mock_sessions` | `problem_ids` jsonb `string[]`, `results` jsonb `MockResult[]`. |
 | SRS (via `@/lib/srs` only) | `review_items` | `(user_id, item_type, ref_id, language)` UNIQUE NULLS NOT DISTINCT; FSRS card fields; check: language set ⇔ type is template/problem. |
@@ -727,6 +728,15 @@ panel adapts it (`src/features/dashboard/mistake-stats.ts`).
 `getBestSprintsForUsers`): only sprints with at least 10 answered items count; higher accuracy wins, then the longer
 sprint, then the earlier one. The leaderboard, the friends' best list and the personal best all use it. Sprints are
 language-neutral: no language label or filter anywhere.
+
+**Own templates.** A user can replace a pattern's reference template with their own, per language, on the pattern
+page ("Use my own template" / "Edit my template" / "Reset to reference"). Every template feature uses the
+**effective** template: theirs where it exists, otherwise the reference. Don't read `patterns.template_*` directly
+for a user-facing template feature; combine it with `getCustomTemplates(userId, patternIds?)`
+(`src/features/patterns/user-templates.ts`, server-only) via `effectiveTemplates(reference, custom)` /
+`customFlags(custom)` (`user-templates-core.ts`, client-safe). `getDrillPatterns(userId)` already returns effective
+`templates` plus `custom` flags. Writes go through `saveCustomTemplateAction` / `resetCustomTemplateAction`
+(`src/features/patterns/actions.ts`). Review items, drill history and mastery are unaffected by switching templates.
 
 **Auto-friend.** Completing onboarding calls `autoFriendInviter(userId)` (`src/features/social/friends.ts`), so an
 invited member starts out as an accepted friend of whoever invited them.

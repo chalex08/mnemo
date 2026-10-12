@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CalendarClockIcon, DumbbellIcon, LanguagesIcon, PlayIcon, ShapesIcon } from "lucide-react";
 
@@ -190,6 +191,14 @@ export function DrillWorkbench({
 
             {selected && !canStart ? (
               <p className="text-sm text-destructive">This pattern has no template in that language yet.</p>
+            ) : null}
+            {selected && canStart && selected.custom[language] ? (
+              <p className="text-sm text-muted-foreground" data-testid="drill-own-template">
+                You&apos;ll be compared against your own {LANGUAGES[language].displayName} template.{" "}
+                <Link href={`/patterns/${selected.slug}`} className="underline underline-offset-2">
+                  Edit it
+                </Link>
+              </p>
             ) : null}
 
             <Button

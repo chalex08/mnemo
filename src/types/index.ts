@@ -36,6 +36,7 @@ import type {
   studySessionKindEnum,
   studySessions,
   templateDrills,
+  userTemplates,
   userSettings,
 } from "@/db/schema";
 
@@ -58,6 +59,7 @@ export type RecognitionItem = typeof recognitionItems.$inferSelect;
 export type Attempt = typeof attempts.$inferSelect;
 export type Mistake = typeof mistakes.$inferSelect;
 export type TemplateDrill = typeof templateDrills.$inferSelect;
+export type UserTemplate = typeof userTemplates.$inferSelect;
 export type RecognitionAttempt = typeof recognitionAttempts.$inferSelect;
 export type MockSession = typeof mockSessions.$inferSelect;
 export type ReviewItem = typeof reviewItems.$inferSelect;

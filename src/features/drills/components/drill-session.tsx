@@ -47,7 +47,8 @@ function scoreTone(score: number) {
 }
 
 /**
- * One drill: blank editor + stopwatch → diff vs the canonical template with a similarity hint
+ * One drill: blank editor + stopwatch → diff vs the template (the user's own if they have one, else
+ * the reference) with a similarity hint
  * → self-rating → saved. Logs a "drill" study session from start until it's rated (or left).
  */
 export function DrillSession({
@@ -69,6 +70,8 @@ export function DrillSession({
 }) {
   const { pattern, language, sourceLanguage } = spec;
   const reference = pattern.templates[language];
+  const ownTemplate = pattern.custom[language];
+  const referenceLabel = ownTemplate ? "Your template" : "Reference";
   const [code, setCode] = useState("");
   const [phase, setPhase] = useState<Phase>("writing");
   const [hideComments, setHideComments] = useState(false);
@@ -169,7 +172,10 @@ export function DrillSession({
             {sourceLanguage ? (
               <div className="min-w-0 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium">{LANGUAGES[sourceLanguage].displayName} template</span>
+                  <span className="text-sm font-medium">
+                    {pattern.custom[sourceLanguage] ? "Your " : ""}
+                    {LANGUAGES[sourceLanguage].displayName} template
+                  </span>
                   <div className="flex items-center gap-2">
                     <Switch id="hide-source-comments" size="sm" checked={hideComments} onCheckedChange={setHideComments} />
                     <Label htmlFor="hide-source-comments" className="text-sm font-normal">
@@ -216,11 +222,13 @@ export function DrillSession({
         <Card>
           <CardHeader className="gap-3">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <CardTitle className="text-base">Compare with the reference</CardTitle>
+              <CardTitle className="text-base">
+                {ownTemplate ? "Compare with your template" : "Compare with the reference"}
+              </CardTitle>
               <div className="flex items-center gap-2">
                 <Switch id="hide-ref-comments" size="sm" checked={hideComments} onCheckedChange={setHideComments} />
                 <Label htmlFor="hide-ref-comments" className="text-sm font-normal">
-                  Hide comments in reference
+                  Hide comments in {ownTemplate ? "your template" : "reference"}
                 </Label>
               </div>
             </div>
@@ -236,8 +244,8 @@ export function DrillSession({
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 text-xs text-muted-foreground">
-              <span>Reference</span>
-              <span className="text-right md:text-left">Yours</span>
+              <span>{referenceLabel}</span>
+              <span className="text-right md:text-left">This attempt</span>
             </div>
             <CodeDiff original={shownReference} modified={code} language={language} height={editorHeight} />
 

@@ -458,6 +458,28 @@ export const templateDrills = pgTable(
   (t) => [index("template_drills_user_pattern_idx").on(t.userId, t.patternId)],
 );
 
+/**
+ * A user's own template for a pattern in one language. When present it replaces the reference
+ * template (patterns.template_*) for that user in every template feature (pattern page, drills).
+ */
+export const userTemplates = pgTable(
+  "user_templates",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.userId, { onDelete: "cascade" }),
+    patternId: uuid("pattern_id")
+      .notNull()
+      .references(() => patterns.id, { onDelete: "cascade" }),
+    language: languageEnum("language").notNull(),
+    code: text("code").notNull(),
+    createdAt: createdAt(),
+    updatedAt: ts("updated_at").notNull().defaultNow(),
+  },
+  (t) => [unique("user_templates_uq").on(t.userId, t.patternId, t.language)],
+);
+
 export const recognitionAttempts = pgTable(
   "recognition_attempts",
   {
