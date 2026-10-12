@@ -19,7 +19,7 @@ import { aliasedTable, and, asc, desc, eq, inArray, isNotNull, ne, sql } from "d
 import { db } from "@/db";
 import { activityEvents, patterns, profiles, recognitionAttempts, recognitionItems } from "@/db/schema";
 import { getFriendIds } from "@/lib/social";
-import { percent } from "./core";
+import { compareSprints, percent, RANKED_SPRINT_MIN_ITEMS } from "./core";
 
 /** One "actual pattern → pattern I picked" confusion with how often it happened. */
 export type ConfusionPair = {
@@ -48,7 +48,7 @@ export type SprintPatternStat = {
 export type SprintStats = {
   /** Number of finished recognition sprints. */
   sprintsCompleted: number;
-  /** Highest percentage (ties: more correct, then earliest); null if no sprints. */
+  /** Best ranked sprint (see compareSprints: 10+ items, accuracy, then length); null if none. */
   bestScore: SprintScore | null;
   /** Most recent sprint's score; null if no sprints. */
   lastScore: SprintScore | null;
@@ -90,6 +90,42 @@ function sprintEventsWhere(userIds: string[]) {
     eq(activityEvents.type, "sprint_completed"),
     sql`${activityEvents.payload}->>'kind' = 'recognition'`,
   );
+}
+
+/** Sprints that can rank (RANKED_SPRINT_MIN_ITEMS or more answered items). */
+const rankedSprint = sql`${sprintTotal} >= ${RANKED_SPRINT_MIN_ITEMS}`;
+/** SQL order matching compareSprints: accuracy, then length, then earliest. */
+const rankedOrder = [sql`${sprintRatio} desc nulls last`, desc(sprintTotal), asc(activityEvents.createdAt)] as const;
+
+export type BestSprint = { correct: number; total: number; pct: number; minutes: number; achievedAt: Date };
+
+/**
+ * Each user's best ranked sprint (compareSprints), optionally only since `since`. Users without a
+ * ranked sprint are absent. Callers must only pass ids the viewer may see.
+ */
+export async function getBestSprintsForUsers(
+  userIds: readonly string[],
+  opts: { since?: Date } = {},
+): Promise<Map<string, BestSprint>> {
+  if (userIds.length === 0) return new Map();
+  const rows = await db
+    .selectDistinctOn([activityEvents.userId], {
+      userId: activityEvents.userId,
+      correct: sprintCorrect,
+      total: sprintTotal,
+      minutes: sql<number>`coalesce((${activityEvents.payload}->>'minutes')::int, 0)`,
+      achievedAt: activityEvents.createdAt,
+    })
+    .from(activityEvents)
+    .where(
+      and(
+        sprintEventsWhere([...userIds]),
+        rankedSprint,
+        opts.since ? sql`${activityEvents.createdAt} >= ${opts.since.toISOString()}::timestamptz` : undefined,
+      ),
+    )
+    .orderBy(activityEvents.userId, ...rankedOrder);
+  return new Map(rows.map(({ userId, ...r }) => [userId, { ...r, pct: percent(r.correct, r.total) }]));
 }
 
 const toScore = (r: { correct: number; total: number }): SprintScore => ({
@@ -143,8 +179,8 @@ export async function getSprintStats(userId: string): Promise<SprintStats> {
     db
       .select({ correct: sprintCorrect, total: sprintTotal })
       .from(activityEvents)
-      .where(where)
-      .orderBy(sql`${sprintRatio} desc nulls last`, desc(sprintCorrect), asc(activityEvents.createdAt))
+      .where(and(where, rankedSprint))
+      .orderBy(...rankedOrder)
       .limit(1),
     db
       .select({ createdAt: activityEvents.createdAt, correct: sprintCorrect, total: sprintTotal })
@@ -190,34 +226,26 @@ export async function getSprintStats(userId: string): Promise<SprintStats> {
 }
 
 /**
- * Best recognition-sprint score of `userId` and each accepted friend (people without a finished
- * sprint are omitted), sorted by percent desc, then correct desc, then earliest.
+ * Best ranked sprint of `userId` and each accepted friend (people without a ranked sprint are
+ * omitted), best first (compareSprints: 10+ items, accuracy, then length, then earliest).
  */
 export async function getFriendsBestSprints(userId: string): Promise<FriendSprintBest[]> {
   const ids = [userId, ...(await getFriendIds(userId))];
-  const rows = await db
-    .selectDistinctOn([activityEvents.userId], {
-      userId: activityEvents.userId,
+  const best = await getBestSprintsForUsers(ids);
+  if (best.size === 0) return [];
+  const people = await db
+    .select({
+      userId: profiles.userId,
       username: profiles.username,
       displayName: profiles.displayName,
       avatarUrl: profiles.avatarUrl,
-      correct: sprintCorrect,
-      total: sprintTotal,
-      achievedAt: activityEvents.createdAt,
     })
-    .from(activityEvents)
-    .innerJoin(profiles, eq(profiles.userId, activityEvents.userId))
-    .where(sprintEventsWhere(ids))
-    .orderBy(
-      activityEvents.userId,
-      sql`${sprintRatio} desc nulls last`,
-      desc(sprintCorrect),
-      asc(activityEvents.createdAt),
-    );
-  return rows
-    .map((r) => ({ ...r, pct: percent(r.correct, r.total), isMe: r.userId === userId }))
-    .sort(
-      (a, b) =>
-        b.pct - a.pct || b.correct - a.correct || a.achievedAt.getTime() - b.achievedAt.getTime(),
-    );
+    .from(profiles)
+    .where(inArray(profiles.userId, [...best.keys()]));
+  return people
+    .map((p) => {
+      const b = best.get(p.userId)!;
+      return { ...p, correct: b.correct, total: b.total, pct: b.pct, achievedAt: b.achievedAt, isMe: p.userId === userId };
+    })
+    .sort((a, b) => compareSprints({ ...a, at: a.achievedAt }, { ...b, at: b.achievedAt }));
 }

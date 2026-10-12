@@ -103,8 +103,13 @@ describe("describeEvent", () => {
   });
 
   it("sprint_completed", () => {
-    const d = describeEvent(ev("sprint_completed", { name: "Arrays", problemsSolved: 5, minutes: 30, language: "cpp" }));
-    expect(d.text).toBe("Sam finished the sprint “Arrays” in C++: 5 problems in 30 min");
+    const d = describeEvent(
+      ev("sprint_completed", { name: "Recognition sprint · 17/20", problemsSolved: 17, total: 20, minutes: 6, language: null }),
+    );
+    expect(d.text).toBe("Sam finished a recognition sprint: 17/20 correct in 6 min");
+    // Older events that carried a language still render without one.
+    const legacy = describeEvent(ev("sprint_completed", { name: "x", problemsSolved: 5, minutes: 30, language: "cpp" }));
+    expect(legacy.text).toBe("Sam finished a recognition sprint: 5 correct in 30 min");
     expect(d.href).toBe("/sprints");
   });
 
@@ -175,7 +180,7 @@ describe("describeEvent", () => {
     expect(describeEvent(ev("problem_solved", {})).text).toBe("Sam solved a problem");
     expect(describeEvent(ev("streak_milestone", {})).text).toBe("Sam kept their streak going 🔥");
     expect(describeEvent(ev("pattern_mastered", {})).text).toBe("Sam mastered a new pattern");
-    expect(describeEvent(ev("sprint_completed", {})).text).toBe("Sam finished a sprint");
+    expect(describeEvent(ev("sprint_completed", {})).text).toBe("Sam finished a recognition sprint");
     expect(describeEvent(ev("mock_completed", {})).text).toBe("Sam finished a mock interview");
     expect(describeEvent(ev("something_new", {})).text).toBe("Sam was active");
     expect(describeEvent({ type: "joined", payload: {}, author: { username: "", displayName: "" } }).text).toBe(

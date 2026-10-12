@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/db", async () => (await import("@/test/db")).createDbModule());
 
 import { db } from "@/db";
-import { activityEvents, attempts, reviewItems, reviewLogs, studySessions } from "@/db/schema";
+import { attempts, reviewItems, reviewLogs, studySessions } from "@/db/schema";
 import { createTestPattern, createTestProblem, createTestUser, resetDb } from "@/test/db";
-import { getActiveDays, getBestSprints, getUserStats } from "./stats";
+import { getActiveDays, getUserStats } from "./stats";
 
 // Wednesday 2026-10-14 12:00 UTC; the week started Monday 2026-10-12.
 const NOW = new Date("2026-10-14T12:00:00Z");
@@ -112,41 +112,5 @@ describe("getUserStats", () => {
     expect(stats.get(a.userId)!.minutesThisWeek).toBe(20);
     expect(stats.get(a.userId)!.currentStreak).toBe(1);
     expect(stats.get(b.userId)!.minutesThisWeek).toBe(40);
-  });
-});
-
-describe("getBestSprints", () => {
-  const sprint = (userId: string, name: string, problemsSolved: number, minutes: number, language: "cpp" | "python", createdAt: Date) => ({
-    userId,
-    type: "sprint_completed" as const,
-    payload: { name, problemsSolved, minutes, language },
-    createdAt,
-  });
-
-  it("picks the most problems, then fewer minutes, with since/language filters", async () => {
-    const a = await createTestUser(db);
-    const b = await createTestUser(db);
-    await db.insert(activityEvents).values([
-      sprint(a.userId, "Old big", 6, 60, "cpp", at("2026-09-01T10:00:00Z")),
-      sprint(a.userId, "Slow five", 5, 50, "python", at("2026-10-13T10:00:00Z")),
-      sprint(a.userId, "Fast five", 5, 30, "cpp", at("2026-10-13T11:00:00Z")),
-      sprint(b.userId, "Only one", 2, 20, "python", at("2026-10-14T10:00:00Z")),
-      { userId: b.userId, type: "drill_completed" as const, payload: { problemsSolved: 99 }, createdAt: at("2026-10-14T10:00:00Z") },
-    ]);
-
-    const all = await getBestSprints([a.userId, b.userId]);
-    expect(all.get(a.userId)).toMatchObject({ name: "Old big", problemsSolved: 6, minutes: 60, language: "cpp" });
-    expect(all.get(b.userId)).toMatchObject({ name: "Only one", problemsSolved: 2 });
-
-    const week = await getBestSprints([a.userId, b.userId], { since: at("2026-10-12T00:00:00Z") });
-    expect(week.get(a.userId)).toMatchObject({ name: "Fast five", problemsSolved: 5, minutes: 30 });
-
-    const python = await getBestSprints([a.userId, b.userId], { language: "python" });
-    expect(python.get(a.userId)).toMatchObject({ name: "Slow five", language: "python" });
-
-    const cpp = await getBestSprints([b.userId], { language: "cpp" });
-    expect(cpp.has(b.userId)).toBe(false);
-
-    expect((await getBestSprints([])).size).toBe(0);
   });
 });

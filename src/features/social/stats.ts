@@ -4,11 +4,10 @@
  * Callers must already have checked canViewUserData for every user id they pass.
  */
 import "server-only";
-import { and, eq, gte, inArray, sql, type SQL } from "drizzle-orm";
+import { and, gte, inArray, sql, type SQL } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { db } from "@/db";
 import {
-  activityEvents,
   attempts,
   mockSessions,
   recognitionAttempts,
@@ -145,51 +144,6 @@ export async function getUserStats(userIds: string[], now = new Date()): Promise
       solvedAllTime: solvedAll.get(id) ?? emptyCounts(),
       solvedThisWeek: solvedWeek.get(id) ?? emptyCounts(),
     });
-  }
-  return result;
-}
-
-export type SprintBest = { problemsSolved: number; minutes: number; name: string; language: Language | null; at: Date };
-
-/**
- * Best sprint per user from `sprint_completed` events: most problems solved, ties broken by fewer
- * minutes, then the earliest. Optionally only since `since` and/or in one language.
- */
-export async function getBestSprints(
-  userIds: string[],
-  opts: { since?: Date; language?: Language } = {},
-): Promise<Map<string, SprintBest>> {
-  const result = new Map<string, SprintBest>();
-  if (userIds.length === 0) return result;
-  const rows = await db
-    .select({ userId: activityEvents.userId, payload: activityEvents.payload, createdAt: activityEvents.createdAt })
-    .from(activityEvents)
-    .where(
-      and(
-        inArray(activityEvents.userId, userIds),
-        eq(activityEvents.type, "sprint_completed"),
-        opts.since ? gte(activityEvents.createdAt, opts.since) : undefined,
-        opts.language ? sql`${activityEvents.payload}->>'language' = ${opts.language}` : undefined,
-      ),
-    );
-  for (const r of rows) {
-    const p = r.payload as { name?: unknown; problemsSolved?: unknown; minutes?: unknown; language?: unknown };
-    const candidate: SprintBest = {
-      problemsSolved: Number(p.problemsSolved) || 0,
-      minutes: Number(p.minutes) || 0,
-      name: typeof p.name === "string" ? p.name : "Sprint",
-      language: p.language === "cpp" || p.language === "python" ? p.language : null,
-      at: r.createdAt,
-    };
-    const best = result.get(r.userId);
-    if (
-      !best ||
-      candidate.problemsSolved > best.problemsSolved ||
-      (candidate.problemsSolved === best.problemsSolved &&
-        (candidate.minutes < best.minutes || (candidate.minutes === best.minutes && candidate.at < best.at)))
-    ) {
-      result.set(r.userId, candidate);
-    }
   }
   return result;
 }

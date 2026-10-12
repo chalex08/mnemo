@@ -9,7 +9,7 @@ import { z } from "zod";
 import type { ActivityPayloads } from "@/lib/activity";
 import { recordActivity } from "@/lib/activity";
 import { getCurrentUser } from "@/lib/auth";
-import { getUserSettings } from "@/lib/settings";
+import { postPatternMasteredEvents } from "@/lib/mastery";
 import { ensureReviewItem, recordReview } from "@/lib/srs";
 import type { ReviewRating } from "@/types";
 import {
@@ -22,7 +22,6 @@ import {
   sprintName,
   type ComplexityOption,
   type SprintPatternResult,
-  type SprintPayloadExtras,
 } from "./core";
 import {
   getOwnSprintAttempts,
@@ -200,12 +199,12 @@ export async function finishSprintAction(raw: unknown): Promise<FinishSprintResu
 
   let posted = false;
   if (!(await sprintEventExists(user.id, first.id))) {
-    const { preferredLanguage } = await getUserSettings(user.id);
-    const payload: ActivityPayloads["sprint_completed"] & SprintPayloadExtras = {
+    // Sprints are language-neutral: no language on the event (CR-502).
+    const payload: ActivityPayloads["sprint_completed"] = {
       name: sprintName(correct, total),
       problemsSolved: correct,
       minutes,
-      language: preferredLanguage,
+      language: null,
       kind: "recognition",
       total,
       avgResponseMs,
@@ -213,6 +212,8 @@ export async function finishSprintAction(raw: unknown): Promise<FinishSprintResu
     };
     await recordActivity(user.id, "sprint_completed", payload);
     posted = true;
+    // Recognition accuracy is part of pattern mastery.
+    await postPatternMasteredEvents(user.id, byPattern.map((p) => p.patternId));
   }
 
   const confusions = await getConfusionPairs(user.id, { limit: 10 });

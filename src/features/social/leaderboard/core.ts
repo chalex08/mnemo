@@ -54,11 +54,11 @@ export const METRIC_CONFIG: Record<LeaderboardMetric, MetricConfig> = {
   },
   sprint: {
     label: "Best sprint",
-    description: "Most problems solved in one sprint (ties: fewer minutes)",
+    description: "Best accuracy in one recognition sprint of 10+ items (ties: the longer sprint)",
     periods: ["week", "all"],
     defaultPeriod: "all",
-    languages: ["all", "cpp", "python"],
-    defaultLanguage: "all",
+    languages: null,
+    defaultLanguage: null,
   },
 };
 
@@ -146,7 +146,7 @@ export type RankInput = {
   displayName: string;
   /** Higher is better. */
   value: number;
-  /** Secondary key where lower is better (e.g. sprint minutes); null/undefined sorts last. */
+  /** Secondary key where lower is better (e.g. minus sprint length); null/undefined sorts last. */
   tiebreak?: number | null;
 };
 

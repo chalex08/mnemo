@@ -159,22 +159,32 @@ export function percent(correct: number, total: number): number {
   return total > 0 ? Math.round((correct / total) * 100) : 0;
 }
 
+/**
+ * Sprint ranking rule, used wherever sprints are compared ("best sprint" on /sprints, the
+ * leaderboard, profiles): only sprints of at least RANKED_SPRINT_MIN_ITEMS answered items count;
+ * higher accuracy (correct / total) wins, then the longer sprint, then the earlier one.
+ * Sprints are language-neutral.
+ */
+export const RANKED_SPRINT_MIN_ITEMS = 10;
+
+export type RankableSprint = { correct: number; total: number; at: Date };
+
+/** Negative when `a` ranks above `b` (see RANKED_SPRINT_MIN_ITEMS). */
+export function compareSprints(a: RankableSprint, b: RankableSprint): number {
+  // Cross-multiply to compare accuracies exactly (no float rounding).
+  return b.correct * a.total - a.correct * b.total || b.total - a.total || a.at.getTime() - b.at.getTime();
+}
+
+/** "8/10 (80%)" */
+export function formatSprintScore(correct: number, total: number): string {
+  return `${correct}/${total} (${percent(correct, total)}%)`;
+}
+
 /** "12.3s" style formatting for response times. */
 export function formatResponseMs(ms: number | null | undefined): string {
   if (ms === null || ms === undefined || !Number.isFinite(ms)) return "—";
   return `${(ms / 1000).toFixed(1)}s`;
 }
-
-/**
- * Extra fields sprints add to the `sprint_completed` payload (the contract payload has no score).
- * `firstAttemptId` makes finishing idempotent (one event per sprint).
- */
-export type SprintPayloadExtras = {
-  kind: "recognition";
-  total: number;
-  avgResponseMs: number;
-  firstAttemptId: string;
-};
 
 /** Per-pattern result row for one finished sprint. */
 export type SprintPatternResult = {

@@ -52,7 +52,7 @@ describe("parseLeaderboardParams", () => {
     expect(parseLeaderboardParams({ metric: "solved" })).toEqual({ metric: "solved", period: "week", language: "all" });
     expect(parseLeaderboardParams({ metric: "streak" })).toEqual({ metric: "streak", period: "current", language: null });
     expect(parseLeaderboardParams({ metric: "patterns" })).toEqual({ metric: "patterns", period: null, language: "combined" });
-    expect(parseLeaderboardParams({ metric: "sprint" })).toEqual({ metric: "sprint", period: "all", language: "all" });
+    expect(parseLeaderboardParams({ metric: "sprint" })).toEqual({ metric: "sprint", period: "all", language: null });
   });
 
   it("keeps valid options", () => {
@@ -100,8 +100,9 @@ describe("leaderboardHref", () => {
   });
 
   it("carries over options that stay valid when switching metric", () => {
+    // Sprints are language-neutral, so the language filter is dropped.
     expect(leaderboardHref({ metric: "sprint", period: "week", language: "cpp" })).toBe(
-      "/leaderboard?metric=sprint&period=week&lang=cpp",
+      "/leaderboard?metric=sprint&period=week",
     );
     expect(leaderboardHref({ metric: "streak", period: "week", language: "cpp" })).toBe(
       "/leaderboard?metric=streak&period=current",

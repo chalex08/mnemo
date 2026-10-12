@@ -107,7 +107,7 @@ describe("sprint actions", () => {
     expect(events[0].payload).toMatchObject({
       name: "Recognition sprint · 1/2",
       problemsSolved: 1,
-      language: "cpp",
+      language: null, // sprints are language-neutral
       kind: "recognition",
       total: 2,
       avgResponseMs: 25_000,

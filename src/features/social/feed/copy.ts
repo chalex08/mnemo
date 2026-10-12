@@ -220,15 +220,15 @@ export function describeEvent(item: DescribableEvent): EventDescription {
     }
     case "sprint_completed": {
       href = "/sprints";
-      const name = str(p, "name");
-      const solved = num(p, "problemsSolved");
+      // Sprints are language-neutral: no language label, score is correct out of total.
+      const correct = num(p, "problemsSolved");
+      const total = num(p, "total");
       const minutes = num(p, "minutes");
       duration = minutes !== null ? formatFeedDuration(minutes * 60) : null;
-      if (name) b.text("finished the sprint ").link(`“${name}”`, href);
-      else b.text("finished a ").link("sprint", href);
-      b.language(language);
+      b.text("finished a ").link("recognition sprint", href);
       const bits: string[] = [];
-      if (solved !== null) bits.push(`${solved} ${solved === 1 ? "problem" : "problems"}`);
+      if (correct !== null && total !== null && total > 0) bits.push(`${correct}/${total} correct`);
+      else if (correct !== null) bits.push(`${correct} correct`);
       if (duration) bits.push(`in ${duration}`);
       if (bits.length) b.text(`: ${bits.join(" ")}`);
       break;

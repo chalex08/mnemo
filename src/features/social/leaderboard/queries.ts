@@ -6,12 +6,13 @@ import "server-only";
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { attempts, profiles, studySessions } from "@/db/schema";
-import { LANGUAGES } from "@/lib/language";
 import { getFriendIds } from "@/lib/social";
 import { countMastered, type MasteryView } from "../mastery-core";
 import { computeMasteryForUsers } from "../mastery";
 import { computeStreaks, formatHours, startOfWeekUtc } from "../stats-core";
-import { getActiveDays, getBestSprints } from "../stats";
+import { formatSprintScore } from "@/features/sprints/core";
+import { getBestSprintsForUsers } from "@/features/sprints/stats";
+import { getActiveDays } from "../stats";
 import {
   normalizeLeaderboardState,
   plural,
@@ -114,19 +115,19 @@ async function scoreUsers(
       break;
     }
     case "sprint": {
-      const lang = language === "cpp" || language === "python" ? language : undefined;
-      const best = await getBestSprints(userIds, { since: weekStart ?? undefined, language: lang });
+      // The sprints feature's ranking rule: 10+ items, accuracy, then the longer sprint.
+      const best = await getBestSprintsForUsers(userIds, { since: weekStart ?? undefined });
       for (const id of userIds) {
         const b = best.get(id);
         if (!b) {
-          scores.set(id, { value: 0, display: "No sprint", tiebreak: null });
+          scores.set(id, { value: -1, display: "No sprint", tiebreak: null });
           continue;
         }
         scores.set(id, {
-          value: b.problemsSolved,
-          tiebreak: b.minutes,
-          display: `${plural(b.problemsSolved, "problem")} · ${b.minutes} min`,
-          detail: lang || !b.language ? b.name : `${b.name} · ${LANGUAGES[b.language].displayName}`,
+          value: b.correct / b.total,
+          tiebreak: -b.total,
+          display: formatSprintScore(b.correct, b.total),
+          detail: `${b.total}-item sprint · ${b.minutes} min`,
         });
       }
       break;

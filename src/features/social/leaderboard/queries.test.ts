@@ -152,38 +152,35 @@ describe("getLeaderboard", () => {
     expect(cpp.every((r) => r.value === 0)).toBe(true);
   });
 
-  it("ranks best sprints with fewer minutes breaking ties", async () => {
+  it("ranks best sprints by accuracy, longer sprints breaking ties, 10+ items only", async () => {
     const { me, ann, bob } = await setup();
-    const sprint = (userId: string, name: string, problemsSolved: number, minutes: number, language: "cpp" | "python", createdAt: Date) => ({
+    const sprint = (userId: string, correct: number, total: number, minutes: number, createdAt: Date) => ({
       userId,
       type: "sprint_completed" as const,
-      payload: { name, problemsSolved, minutes, language },
+      payload: { name: `Recognition sprint · ${correct}/${total}`, problemsSolved: correct, total, minutes, language: null, kind: "recognition" },
       createdAt,
     });
     await db.insert(activityEvents).values([
-      sprint(me.userId, "Morning", 5, 30, "cpp", THIS_WEEK),
-      sprint(ann.userId, "Evening", 5, 45, "python", THIS_WEEK),
-      sprint(bob.userId, "Ancient", 8, 60, "cpp", LAST_WEEK),
+      sprint(me.userId, 8, 10, 4, THIS_WEEK),
+      sprint(me.userId, 5, 5, 2, THIS_WEEK), // 100% but under 10 items: ignored
+      sprint(ann.userId, 16, 20, 9, THIS_WEEK), // 80% like me, but longer
+      sprint(bob.userId, 27, 30, 12, LAST_WEEK), // 90%
     ]);
 
     const all = await getLeaderboard(me.userId, { metric: "sprint" }, NOW);
     expect(all.map((r) => [r.displayName, r.rank, r.display, r.detail])).toEqual([
-      ["Bob", 1, "8 problems · 60 min", "Ancient · C++"],
-      ["Me", 2, "5 problems · 30 min", "Morning · C++"],
-      ["Ann", 3, "5 problems · 45 min", "Evening · Python"],
+      ["Bob", 1, "27/30 (90%)", "30-item sprint · 12 min"],
+      ["Ann", 2, "16/20 (80%)", "20-item sprint · 9 min"],
+      ["Me", 3, "8/10 (80%)", "10-item sprint · 4 min"],
     ]);
 
     const week = await getLeaderboard(me.userId, { metric: "sprint", period: "week" }, NOW);
-    expect(week.map((r) => r.displayName)).toEqual(["Me", "Ann", "Bob"]);
-    expect(week[2]).toMatchObject({ value: 0, display: "No sprint", rank: 3 });
+    expect(week.map((r) => r.displayName)).toEqual(["Ann", "Me", "Bob"]);
+    expect(week[2]).toMatchObject({ display: "No sprint", rank: 3 });
     expect(week[2].detail).toBeUndefined();
 
-    const python = await getLeaderboard(me.userId, { metric: "sprint", period: "all", language: "python" }, NOW);
-    expect(python[0]).toMatchObject({ displayName: "Ann", detail: "Evening" });
-    // Me and Bob have no python sprint → tied at the bottom.
-    expect(python.slice(1).map((r) => [r.displayName, r.rank])).toEqual([
-      ["Bob", 2],
-      ["Me", 2],
-    ]);
+    // Sprints are language-neutral: a language filter changes nothing.
+    const python = await getLeaderboard(me.userId, { metric: "sprint", language: "python" }, NOW);
+    expect(python.map((r) => r.displayName)).toEqual(["Bob", "Ann", "Me"]);
   });
 });

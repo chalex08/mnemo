@@ -101,16 +101,17 @@ describe("getSprintStats", () => {
 
     await sprintEvent(me.userId, 7, 10, new Date("2026-01-01T00:00:00Z"));
     await sprintEvent(me.userId, 9, 10, new Date("2026-01-02T00:00:00Z"));
-    await sprintEvent(me.userId, 2, 2, new Date("2026-01-03T00:00:00Z")); // 100% → best
+    await sprintEvent(me.userId, 18, 20, new Date("2026-01-02T12:00:00Z")); // 90% too, but longer → best
+    await sprintEvent(me.userId, 2, 2, new Date("2026-01-03T00:00:00Z")); // 100%, but under 10 items: unranked
     await sprintEvent(me.userId, 1, 4, new Date("2026-01-04T00:00:00Z")); // last
     await sprintEvent(me.userId, 5, 5, new Date("2026-01-05T00:00:00Z"), null); // not a recognition sprint
     await sprintEvent(other.userId, 10, 10, new Date("2026-01-05T00:00:00Z"));
 
     const stats = await getSprintStats(me.userId);
-    expect(stats.sprintsCompleted).toBe(4);
-    expect(stats.bestScore).toEqual({ correct: 2, total: 2, pct: 100 });
+    expect(stats.sprintsCompleted).toBe(5);
+    expect(stats.bestScore).toEqual({ correct: 18, total: 20, pct: 90 });
     expect(stats.lastScore).toEqual({ correct: 1, total: 4, pct: 25 });
-    expect(stats.recent.map((r) => r.pct)).toEqual([25, 100, 90, 70]);
+    expect(stats.recent.map((r) => r.pct)).toEqual([25, 100, 90, 90, 70]);
     expect(stats.totalAttempts).toBe(4);
     expect(stats.accuracy).toBe(0.75);
     expect(stats.avgResponseMs).toBe(3000);
@@ -122,7 +123,7 @@ describe("getSprintStats", () => {
 });
 
 describe("getFriendsBestSprints", () => {
-  it("includes me and accepted friends only, each with their best", async () => {
+  it("includes me and accepted friends only, each with their best ranked sprint", async () => {
     const me = await createTestUser(db);
     const friend = await createTestUser(db);
     const reverseFriend = await createTestUser(db);
@@ -139,7 +140,9 @@ describe("getFriendsBestSprints", () => {
     await sprintEvent(me.userId, 8, 10, t(2));
     await sprintEvent(friend.userId, 9, 10, t(3));
     await sprintEvent(friend.userId, 3, 10, t(4));
-    await sprintEvent(reverseFriend.userId, 2, 4, t(5));
+    await sprintEvent(reverseFriend.userId, 4, 4, t(5)); // under 10 items: never ranked
+    await sprintEvent(reverseFriend.userId, 10, 20, t(6));
+    await sprintEvent(noSprints.userId, 3, 3, t(6)); // only a short sprint → omitted
     await sprintEvent(pending.userId, 10, 10, t(6));
     await sprintEvent(stranger.userId, 10, 10, t(7));
 
@@ -147,9 +150,23 @@ describe("getFriendsBestSprints", () => {
     expect(best.map((b) => [b.username, b.correct, b.total, b.pct, b.isMe])).toEqual([
       [friend.username, 9, 10, 90, false],
       [me.username, 8, 10, 80, true],
-      [reverseFriend.username, 2, 4, 50, false],
+      [reverseFriend.username, 10, 20, 50, false],
     ]);
     expect(best[0].achievedAt).toEqual(t(3));
+  });
+
+  it("breaks accuracy ties with the longer sprint, then the earlier one", async () => {
+    const me = await createTestUser(db);
+    const a = await createTestUser(db);
+    const b = await createTestUser(db);
+    await makeFriends(db, me.userId, a.userId);
+    await makeFriends(db, me.userId, b.userId);
+    const t = (d: number) => new Date(Date.UTC(2026, 0, d));
+    await sprintEvent(me.userId, 8, 10, t(1));
+    await sprintEvent(a.userId, 24, 30, t(2)); // 80%, longest
+    await sprintEvent(b.userId, 8, 10, t(3)); // 80%, same length as me but later
+    const best = await getFriendsBestSprints(me.userId);
+    expect(best.map((r) => r.userId)).toEqual([a.userId, me.userId, b.userId]);
   });
 });
 
