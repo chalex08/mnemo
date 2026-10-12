@@ -1,20 +1,13 @@
 /**
- * OAuth / magic-link landing point. Exchanges the PKCE code for a session,
- * then decides membership:
+ * OAuth / magic-link landing point. Exchanges the PKCE code for a session, then decides
+ * membership with completeSignIn (@/lib/auth/sign-in):
  *   existing profile          → sync is_admin → /today (or `next`) | /onboarding
  *   admin email or valid invite → create profile + settings, redeem invite → /onboarding
  *   otherwise                 → sign out → /invite-only[?reason=…]
  */
 import type { EmailOtpType } from "@supabase/supabase-js";
-import { eq } from "drizzle-orm";
 import { NextResponse, type NextRequest } from "next/server";
-import { db } from "@/db";
-import { profiles } from "@/db/schema";
-import { isAdminEmail } from "@/lib/auth";
-import { clearInviteCookie, getInviteCookie } from "@/lib/auth/invite-cookie";
-import { InviteUnavailableError, validateInvite } from "@/lib/auth/invites";
-import { createMemberProfile } from "@/lib/auth/membership";
-import { safeNextPath } from "@/lib/auth/redirect";
+import { completeSignIn } from "@/lib/auth/sign-in";
 import type { SessionUser } from "@/lib/auth/state";
 import { createClient } from "@/lib/supabase/server";
 
@@ -58,45 +51,5 @@ export async function GET(request: NextRequest) {
     email: authUser.email ?? null,
     metadata: authUser.user_metadata ?? {},
   };
-  const isAdmin = isAdminEmail(sessionUser.email);
-  const inviteToken = await getInviteCookie();
-
-  // 1. Existing member.
-  const [existing] = await db
-    .select({ onboarded: profiles.onboarded, isAdmin: profiles.isAdmin })
-    .from(profiles)
-    .where(eq(profiles.userId, sessionUser.id))
-    .limit(1);
-  if (existing) {
-    if (existing.isAdmin !== isAdmin) {
-      await db.update(profiles).set({ isAdmin }).where(eq(profiles.userId, sessionUser.id));
-    }
-    if (inviteToken) await clearInviteCookie();
-    return go(existing.onboarded ? safeNextPath(params.get("next")) : "/onboarding");
-  }
-
-  // 2. New member: admin email or a valid invite (with email-lock check).
-  const inviteCheck = inviteToken ? await validateInvite(inviteToken, sessionUser.email) : null;
-  if (isAdmin || inviteCheck?.ok) {
-    try {
-      await createMemberProfile({
-        sessionUser,
-        isAdmin,
-        // Admins don't consume an invite.
-        invite: !isAdmin && inviteCheck?.ok ? inviteCheck.invite : null,
-      });
-    } catch (err) {
-      if (!(err instanceof InviteUnavailableError)) throw err;
-      await supabase.auth.signOut();
-      await clearInviteCookie();
-      return go("/invite-only?reason=used");
-    }
-    if (inviteToken) await clearInviteCookie();
-    return go("/onboarding");
-  }
-
-  // 3. Not allowed in.
-  await supabase.auth.signOut();
-  if (inviteToken) await clearInviteCookie();
-  return go(inviteCheck && !inviteCheck.ok ? `/invite-only?reason=${inviteCheck.reason}` : "/invite-only");
+  return go(await completeSignIn(supabase, sessionUser, params.get("next")));
 }
