@@ -28,6 +28,10 @@ checks the current user in the data layer (`@/lib/auth`).
 
 ### 2. Supabase project
 
+> Development and e2e tests should use their **own** Supabase project, separate from production
+> (tests create and delete data, and the demo seed adds fake users). See
+> [Separate dev database](#separate-dev-database) for the full setup.
+
 1. Create a free project at [supabase.com](https://supabase.com). Save the database password.
 2. **GitHub sign-in.** On GitHub go to *Settings → Developer settings → OAuth Apps → New OAuth App*:
    - Homepage URL: `http://localhost:3000` (or your production URL)
@@ -119,6 +123,97 @@ runs `select 1` against the database every 3 days.
 - GitHub **disables scheduled workflows after 60 days without repository activity**. If that happens,
   re-enable the workflow from the Actions tab. If the project does get paused, restore it from the
   Supabase dashboard.
+
+## Separate dev database
+
+Production and development currently share one Supabase project. Before the next round of feature
+work, move development and testing to a second free project (the free plan allows two), so e2e runs,
+the demo seed and experimental migrations never touch real members' data. Production stays exactly
+as it is.
+
+### 1. Create the dev project
+
+1. In the Supabase dashboard, *New project*. Name it e.g. `mnemo-dev`, pick the **same region** as
+   production (`ap-southeast-2`, Sydney) and save the database password somewhere safe.
+2. Wait for it to finish provisioning.
+
+### 2. Configure auth for local development
+
+1. *Authentication → URL Configuration*:
+   - Site URL: `http://localhost:3000`
+   - Redirect URLs: `http://localhost:3000/**` (add `http://localhost:3100/**` etc. if you run
+     the dev server or Playwright on other ports)
+2. *Authentication → Sign In / Providers → Email*: leave it enabled (the test accounts use email +
+   password).
+3. Optional, for GitHub sign-in locally: create a **second** GitHub OAuth App (*GitHub → Settings →
+   Developer settings → OAuth Apps → New OAuth App*) with Homepage URL `http://localhost:3000` and
+   callback `https://<dev-project-ref>.supabase.co/auth/v1/callback`, then enable *GitHub* under
+   *Sign In / Providers* in the dev project with its client ID and secret. Don't reuse the production
+   OAuth App: its callback points at the production project.
+
+### 3. Create the two test accounts
+
+In the dev project, *Authentication → Users → Add user → Create new user*, twice, with **Auto Confirm
+User** ticked:
+
+- an admin test account (e.g. `you+mnemo-admin@yourdomain`), and
+- a member test account (e.g. `you+mnemo-member@yourdomain`),
+
+each with a strong password. These exist only in the dev project.
+
+### 4. Point `.env.local` at the dev project
+
+From the dev project (*Connect* button, and *Project Settings → API*), set in `.env.local`:
+
+| Variable | Value |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://<dev-project-ref>.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | the dev project's publishable (anon) key |
+| `DATABASE_URL` | dev **transaction** pooler string (port 6543) |
+| `MIGRATION_DATABASE_URL` | dev **session** pooler string (port 5432) |
+| `ADMIN_EMAILS` | your own email **and** the admin test account's email |
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` |
+| `TEST_ADMIN_EMAIL` / `TEST_ADMIN_PASSWORD` | the admin test account |
+| `TEST_MEMBER_EMAIL` / `TEST_MEMBER_PASSWORD` | the member test account |
+
+After this, `.env.local` contains **no production values**. Production's are only in Vercel's
+environment variables and the GitHub `DATABASE_URL` secret (keep a copy of the production
+connection strings in your password manager for running production migrations). To double-check,
+the project ref in `NEXT_PUBLIC_SUPABASE_URL` must differ from the one in Vercel.
+
+### 5. Migrate and seed the dev database
+
+```sh
+npm run db:migrate                      # all migrations in ./drizzle
+npm run db:seed                         # patterns, problems, flashcards, recognition items
+npm run db:seed:demo -- --allow-demo    # demo friends + profiles for the two test accounts
+```
+
+### 6. Check it works
+
+```sh
+npm run dev          # sign in at http://localhost:3000 (GitHub, if you set up the dev OAuth App)
+npm test             # unit tests; src/db/client.test.ts also runs a burst test against the dev DB
+npm run test:e2e     # Playwright against the dev server and dev database
+```
+
+### From then on
+
+- Day-to-day development, `db:seed:demo`, `db:unseed:demo` and `test:e2e` all run against the dev
+  project through `.env.local`.
+- Free projects pause after about 7 days without activity. The keepalive workflow only pings
+  production; if the dev project pauses, restore it from the Supabase dashboard.
+- **Production migrations** are run deliberately from a temporary shell that overrides `.env.local`
+  (variables already in the environment win over the file). For example, in PowerShell:
+
+  ```powershell
+  $env:MIGRATION_DATABASE_URL = "<production session pooler URL>"
+  $env:DATABASE_URL = "<production transaction pooler URL>"
+  npm run db:migrate
+  npm run db:seed        # only if content changed; never db:seed:demo or test:e2e here
+  ```
+
+  Close that shell afterwards so the production variables don't linger.
 
 ## How invites work
 
