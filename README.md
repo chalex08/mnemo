@@ -65,10 +65,10 @@ npm run db:seed        # load patterns / problems / flashcards content (safe to 
 - drizzle-kit uses `MIGRATION_DATABASE_URL` if set (session pooler or direct connection, the better
   choice for DDL), otherwise `DATABASE_URL`.
 - `npm run db:studio` opens Drizzle Studio.
-- **Demo data (local only):** `ALLOW_DEMO_SEED=1 npm run db:seed:demo` creates fake users and
-  activity (PowerShell: `$env:ALLOW_DEMO_SEED="1"; npm run db:seed:demo`), plus profiles for the
-  Playwright test accounts. It refuses to run without the flag. Seeded users only befriend each other.
-  `npm run db:unseed:demo` removes them again. Never run it against production.
+- **Demo data (dev databases only):** `npm run db:seed:demo -- --allow-demo` creates fake users and
+  activity, plus profiles for the Playwright test accounts. It refuses to run without the
+  `--allow-demo` flag, and always refuses when `NODE_ENV=production`. Seeded users only befriend
+  each other. `npm run db:unseed:demo` removes them again. Never run it against production.
 
 ### 5. Run
 
@@ -95,7 +95,7 @@ placeholder env vars on every push and pull request. Playwright doesn't run in C
 1. Push to GitHub and import the repo in Vercel (framework preset Next.js; the defaults are fine).
 2. Set these environment variables (Production, and Preview if you use it): `NEXT_PUBLIC_SUPABASE_URL`,
    `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `DATABASE_URL` (transaction pooler, port 6543), `ADMIN_EMAILS`,
-   and `NEXT_PUBLIC_SITE_URL=https://<project>.vercel.app`. Do **not** set `ALLOW_DEMO_SEED`.
+   and `NEXT_PUBLIC_SITE_URL=https://<project>.vercel.app`. Never set the `TEST_*` variables there.
 3. In Supabase *Authentication → URL Configuration*, set the Site URL to the production URL and add
    `https://<project>.vercel.app/auth/callback` to Redirect URLs. The GitHub OAuth App callback stays
    the Supabase URL.

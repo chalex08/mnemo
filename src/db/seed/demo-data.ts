@@ -67,25 +67,27 @@ export function testUserEmailsFromEnv(env: Record<string, string | undefined>): 
   return admin && member ? { admin, member } : null;
 }
 
-const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]", "host.docker.internal", "db", "postgres"]);
+/** Command-line flag that must be passed explicitly to seed demo data. */
+export const ALLOW_DEMO_FLAG = "--allow-demo";
 
 /**
- * Returns why the demo seed must not run, or null if it may.
- * - NODE_ENV=production: always refused.
- * - DATABASE_URL pointing at a non-local host (e.g. Supabase): refused unless ALLOW_DEMO_SEED=1 (or true).
+ * Returns why the demo script must not run, or null if it may.
+ * - NODE_ENV=production (or a Vercel production environment): always refused, even with the flag.
+ * - Seeding (not `--remove`) requires the explicit `--allow-demo` flag on every run, so nothing
+ *   (an env var, a CI step, a copied command) can seed demo users by accident.
  */
-export function demoSeedBlockReason(env: Record<string, string | undefined>): string | null {
-  if (env.NODE_ENV === "production") return "NODE_ENV=production — the demo seed never runs in production";
-  const url = env.DATABASE_URL;
-  if (!url) return "DATABASE_URL is not set";
-  let host: string;
+export function demoSeedBlockReason(env: Record<string, string | undefined>, argv: readonly string[] = []): string | null {
+  if (env.NODE_ENV === "production" || env.VERCEL_ENV === "production") {
+    return "NODE_ENV=production — the demo seed never runs in production";
+  }
+  if (!env.DATABASE_URL) return "DATABASE_URL is not set";
   try {
-    host = new URL(url).hostname;
+    new URL(env.DATABASE_URL);
   } catch {
     return "DATABASE_URL is not a valid URL";
   }
-  if (!LOCAL_HOSTS.has(host) && !["1", "true"].includes(env.ALLOW_DEMO_SEED?.trim().toLowerCase() ?? "")) {
-    return `DATABASE_URL host "${host}" is not local. Re-run with ALLOW_DEMO_SEED=1 if this really is a dev database.`;
+  if (!argv.includes("--remove") && !argv.includes(ALLOW_DEMO_FLAG)) {
+    return `pass ${ALLOW_DEMO_FLAG} to confirm this is a dev database: npm run db:seed:demo -- ${ALLOW_DEMO_FLAG}`;
   }
   return null;
 }

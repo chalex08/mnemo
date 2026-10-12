@@ -9,7 +9,7 @@ because the app needs a real Supabase project at request time.
 2. Add the test accounts' credentials to `.env.local`: `TEST_ADMIN_EMAIL`, `TEST_ADMIN_PASSWORD`,
    `TEST_MEMBER_EMAIL` and `TEST_MEMBER_PASSWORD`. Create both users in Supabase (Authentication -> Users -> Add user,
    with a password, auto-confirmed), and put `TEST_ADMIN_EMAIL` in `ADMIN_EMAILS`.
-3. Give them profiles once: `npm run db:seed` then `npm run db:seed:demo` (non-local DB: `ALLOW_DEMO_SEED=1`).
+3. Give them profiles once: `npm run db:seed` then `npm run db:seed:demo -- --allow-demo`.
 4. Install the browser once: `npx playwright install chromium`
 5. Run: `npm run test:e2e`
    - Playwright starts `npm run dev -- --port $PORT` for you (`PORT` defaults to 3000), or reuses a server

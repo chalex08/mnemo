@@ -7,19 +7,18 @@
  * password-enabled) Supabase auth users onboarded profiles test_admin / test_member, makes
  * them friends and adds a little history, for Playwright's loginAs().
  *
- *   npm run db:seed:demo                       # local Postgres only
- *   ALLOW_DEMO_SEED=1 npm run db:seed:demo     # required for a remote (e.g. Supabase) dev database ("true" also works)
+ *   npm run db:seed:demo -- --allow-demo       # the flag is required on every run
  *   npm run db:unseed:demo                     # delete the demo users + test profiles and all their data
  *                                              # (same as: npm run db:seed:demo -- --remove)
  *
- * Never runs with NODE_ENV=production. Run `npm run db:seed` first so there is content.
+ * Never runs with NODE_ENV=production, flag or not. Run `npm run db:seed` first so there is content.
  */
 import { createScriptDb } from "./client";
 import { demoSeedBlockReason, removeDemo, seedDemo, testUserEmailsFromEnv } from "./demo-data";
 
 async function main() {
   // client.ts loads .env.local/.env on import, so DATABASE_URL is available here.
-  const blocked = demoSeedBlockReason(process.env);
+  const blocked = demoSeedBlockReason(process.env, process.argv.slice(2));
   if (blocked) {
     console.error(`Refusing to run the demo seed: ${blocked}`);
     process.exit(1);

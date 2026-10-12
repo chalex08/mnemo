@@ -217,18 +217,20 @@ describe("seedContent + seedDemo (PGlite)", () => {
     expect(Number(testRows.rows[0].n)).toBe(0);
   });
 
-  it("guards against production / remote databases", () => {
-    expect(demoSeedBlockReason({ NODE_ENV: "production", DATABASE_URL: "postgres://localhost/x", ALLOW_DEMO_SEED: "1" })).toMatch(/production/);
-    expect(demoSeedBlockReason({ DATABASE_URL: "postgres://u:p@localhost:5432/x" })).toBeNull();
-    expect(demoSeedBlockReason({ DATABASE_URL: "postgres://u:p@aws-0-ap-southeast-2.pooler.supabase.com:6543/postgres" })).toMatch(/ALLOW_DEMO_SEED/);
-    for (const allow of ["1", "true", "TRUE"]) {
-      expect(
-        demoSeedBlockReason({ DATABASE_URL: "postgres://u:p@aws-0-ap-southeast-2.pooler.supabase.com:6543/postgres", ALLOW_DEMO_SEED: allow }),
-      ).toBeNull();
-    }
-    expect(
-      demoSeedBlockReason({ DATABASE_URL: "postgres://u:p@aws-0-ap-southeast-2.pooler.supabase.com:6543/postgres", ALLOW_DEMO_SEED: "0" }),
-    ).toMatch(/ALLOW_DEMO_SEED/);
-    expect(demoSeedBlockReason({})).toMatch(/not set/);
+  it("requires --allow-demo and never runs in production", () => {
+    const remote = "postgres://u:p@aws-0-ap-southeast-2.pooler.supabase.com:6543/postgres";
+    const local = "postgres://u:p@localhost:5432/x";
+    // The flag is required on every run, local or remote; an env var is not enough.
+    expect(demoSeedBlockReason({ DATABASE_URL: local })).toMatch(/--allow-demo/);
+    expect(demoSeedBlockReason({ DATABASE_URL: remote, ALLOW_DEMO_SEED: "1" })).toMatch(/--allow-demo/);
+    expect(demoSeedBlockReason({ DATABASE_URL: remote }, ["--allow-demo"])).toBeNull();
+    expect(demoSeedBlockReason({ DATABASE_URL: local }, ["--allow-demo"])).toBeNull();
+    // Production always refuses, even with the flag.
+    expect(demoSeedBlockReason({ NODE_ENV: "production", DATABASE_URL: local }, ["--allow-demo"])).toMatch(/production/);
+    expect(demoSeedBlockReason({ VERCEL_ENV: "production", DATABASE_URL: remote }, ["--allow-demo"])).toMatch(/production/);
+    expect(demoSeedBlockReason({ NODE_ENV: "production", DATABASE_URL: local }, ["--remove"])).toMatch(/production/);
+    // Removing demo data doesn't need the flag (outside production).
+    expect(demoSeedBlockReason({ DATABASE_URL: remote }, ["--remove"])).toBeNull();
+    expect(demoSeedBlockReason({}, ["--allow-demo"])).toMatch(/not set/);
   });
 });
