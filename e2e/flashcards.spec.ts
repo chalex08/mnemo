@@ -1,13 +1,19 @@
 import { expect, test } from "@playwright/test";
 import { loginAs } from "../tests/helpers/auth";
-import { closeTestDb, profileId, testDb } from "./helpers/practice-db";
+import { closeTestDb, deleteStudySessionsById, profileId, testDb } from "./helpers/practice-db";
+import { captureStudySessions } from "./helpers/study-sessions";
 
 /**
  * Flashcards: overview, browser (create / search / delete a custom card) and study mode.
  * Every card this file creates has a front starting with RUN (unique per worker), and afterAll
- * deletes exactly those cards plus test_member's review items for them. Study sessions are left
- * alone (other specs create "review" sessions for the same account, so they can't be told apart).
+ * deletes exactly those cards plus test_member's review items for them, and the study sessions
+ * this file's pages started (captured by id).
  */
+const sessionIds: string[] = [];
+test.beforeEach(({ page }) => {
+  captureStudySessions(page, sessionIds);
+});
+
 const RUN = `e2e-fc-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
 test.afterAll(async () => {
@@ -19,6 +25,7 @@ test.afterAll(async () => {
     where user_id = ${userId} and item_type = 'flashcard'
       and ref_id in (select id from flashcards where created_by = ${userId} and front like ${pattern})`;
   await sql`delete from flashcards where created_by = ${userId} and front like ${pattern}`;
+  await deleteStudySessionsById(userId, sessionIds);
   await closeTestDb();
 });
 

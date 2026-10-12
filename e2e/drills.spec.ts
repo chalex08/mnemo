@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { loginAs } from "../tests/helpers/auth";
 import { captureStudySessions } from "./helpers/study-sessions";
 import { cleanupDrillData, patternIdFor, snapshotTemplateItem, testDb, userIdFor } from "./patterns-drills.helpers";
@@ -51,12 +51,31 @@ test("drill a template from memory, compare, rate and see it in the pattern hist
     const history = page.getByTestId("drill-history");
     await expect(history.getByTestId("drill-history-row").first()).toContainText("Minor slip");
   } finally {
+    await page.waitForLoadState("networkidle").catch(() => {});
     await cleanupDrillData(sql, { userId, patternId, language, since, before, sessionIds });
     await sql.end();
   }
 });
 
 test("drill picker offers patterns, translate mode and the due queue", async ({ page }) => {
+  // Starting a drill opens a study session even though it's cancelled: delete exactly those.
+  const sessionIds = captureStudySessions(page);
+  try {
+    await pickerFlow(page);
+  } finally {
+    // Let in-flight startStudySession calls (React StrictMode starts two in dev) finish first.
+    await page.waitForLoadState("networkidle").catch(() => {});
+    const sql = testDb();
+    try {
+      const userId = await userIdFor(sql, "test_member");
+      if (sessionIds.length) await sql`delete from study_sessions where user_id = ${userId} and id in ${sql(sessionIds)}`;
+    } finally {
+      await sql.end();
+    }
+  }
+});
+
+async function pickerFlow(page: Page) {
   await loginAs(page, "member");
   await page.goto("/drills");
   await expect(page.getByRole("heading", { level: 1, name: /template drills/i })).toBeVisible();
@@ -69,4 +88,4 @@ test("drill picker offers patterns, translate mode and the due queue", async ({ 
 
   await page.getByRole("tab", { name: /what's due/i }).click();
   await expect(page.getByRole("switch", { name: /include both languages/i })).toBeVisible();
-});
+}
