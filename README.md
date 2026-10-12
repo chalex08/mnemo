@@ -150,6 +150,28 @@ Mnemo is built to stay well inside them for a handful of users.
 - **GitHub Actions:** unlimited minutes for public repos, and a monthly free-minute quota for private
   repos. CI is a single job, and the keepalive runs for a few seconds every 3 days.
 
+### Expected monthly usage for ~10 users
+
+A rough estimate, assuming 10 active members practising about 45 minutes on 20 days a month, with
+about 60 page loads or server actions per member per day (so about **12,000 requests a month**):
+
+| Resource | Estimate per month | Free allowance (approx.) |
+|---|---|---|
+| Vercel function invocations | ~12k | 1M |
+| Vercel active CPU | ~20–40 min (most requests take 50–150 ms, mostly waiting on the DB) | 4 h |
+| Vercel edge requests (pages + static assets) | ~150–300k | 1M |
+| Vercel bandwidth | ~1–2 GB (Monaco itself loads from the jsDelivr CDN, not Vercel) | 100 GB |
+| Supabase database growth | ~5 MB (review logs, attempts with code, drills, events); content is ~3 MB once | 500 MB total |
+| Supabase egress | ~0.5–1.5 GB (query results to Vercel; /dashboard is the heaviest page) | 5 GB |
+| Supabase auth | 10 monthly active users; GitHub sign-in sends no email | 50k MAU |
+| Pooler connections | ≤ 5 per warm Vercel instance (`src/db/client.ts`) | 200 clients |
+| GitHub Actions | CI ~1.5 min per push + keepalive ~10 × 10 s | 2,000 min (private repo) |
+
+So the app uses well under 10% of every limit. The only limit you're likely to hit is the
+built-in auth email rate limit, if people rely on magic links instead of GitHub. No function runs
+anywhere near the Hobby timeout: every page and action is a handful of bounded queries, there is
+no cron, and nothing runs in the background.
+
 ## Project workflow
 
 Mnemo is built in stages:

@@ -1,7 +1,8 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { createSql } from "../src/db/client";
 import { loginAs } from "../tests/helpers/auth";
+import { createTempAuthUser, deleteTempAuthUser } from "./helpers/temp-user";
 
 /**
  * Real invite round trip: test_admin creates an invite in /admin/invites, a brand-new person opens
@@ -19,9 +20,7 @@ const sql = () => createSql(process.env.DATABASE_URL!, { max: 1, onnotice: () =>
 test("an invited friend signs in, onboards and is auto-friended with the inviter", async ({ browser, page }) => {
   test.setTimeout(120_000);
   const db = sql();
-  const newUserId = randomUUID();
-  const email = `e2e-invite-${Date.now()}-${randomBytes(3).toString("hex")}@example.test`;
-  const password = `pw-${randomBytes(12).toString("hex")}`;
+  let newUserId: string | null = null;
   const username = `e2e_${randomBytes(4).toString("hex")}`;
   const note = `e2e invite ${username}`;
 
@@ -36,20 +35,9 @@ test("an invited friend signs in, onboards and is auto-friended with the inviter
     expect(token).toMatch(/^[A-Za-z0-9_-]{20,}$/);
 
     // 2. A temporary auth user that has never signed in to Mnemo.
-    await db`
-      insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
-                              raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
-                              -- Supabase Auth can't read NULLs in these token columns: use empty strings.
-                              confirmation_token, recovery_token, email_change, email_change_token_new,
-                              email_change_token_current, phone_change, phone_change_token, reauthentication_token)
-      values (${newUserId}, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', ${email},
-              extensions.crypt(${password}, extensions.gen_salt('bf')), now(),
-              '{"provider":"email","providers":["email"]}', '{"full_name":"Invited Friend"}', now(), now(),
-              '', '', '', '', '', '', '', '')`;
-    await db`
-      insert into auth.identities (id, user_id, provider_id, provider, identity_data, created_at, updated_at)
-      values (${randomUUID()}, ${newUserId}, ${newUserId}, 'email',
-              ${db.json({ sub: newUserId, email, email_verified: true })}, now(), now())`;
+    const newUser = await createTempAuthUser(db, "Invited Friend");
+    newUserId = newUser.id;
+    const { email, password } = newUser;
 
     // 3. Without the invite, signing in is turned away.
     const stranger = await browser.newContext();
@@ -90,7 +78,7 @@ test("an invited friend signs in, onboards and is auto-friended with the inviter
     await friend.close();
   } finally {
     await db`delete from invites where note = ${note}`;
-    await db`delete from auth.users where id = ${newUserId}`; // profile and data cascade
+    if (newUserId) await deleteTempAuthUser(db, newUserId); // profile and data cascade
     await db.end();
   }
 });
