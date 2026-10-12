@@ -44,6 +44,7 @@
  * A single template card's own "mastered" state (the template pill, `template_mastered` events)
  * is isTemplateMature from "@/lib/srs/core"; it is one input to T above.
  */
+import { LANGUAGE_IDS, byLanguage, isLanguage } from "@/lib/language";
 import { isTemplateMature } from "@/lib/srs/core";
 import type { AttemptOutcome, Language } from "@/types";
 
@@ -77,10 +78,10 @@ export type PatternMastery = {
 
 export type MasteryByView = Record<MasteryView, PatternMastery[]>;
 
-export const MASTERY_VIEWS: readonly MasteryView[] = ["cpp", "python", "combined"];
+export const MASTERY_VIEWS: readonly MasteryView[] = [...LANGUAGE_IDS, "combined"];
 
 export function isMasteryView(value: unknown): value is MasteryView {
-  return value === "cpp" || value === "python" || value === "combined";
+  return isLanguage(value) || value === "combined";
 }
 
 export const MASTERY_WEIGHTS = { template: 0.4, problems: 0.4, recognition: 0.2 } as const;
@@ -107,7 +108,7 @@ export const MASTERED_THRESHOLD = 80;
 const STATE_NEW = 0;
 const STATE_RELEARNING = 3;
 
-const LANGS: readonly Language[] = ["cpp", "python"];
+const LANGS: readonly Language[] = LANGUAGE_IDS;
 
 export type TemplateCardSignal = { state: number; stability: number; scheduledDays: number };
 
@@ -193,7 +194,7 @@ function entry(p: MasteryPatternInfo, components: MasteryComponents, started: bo
   };
 }
 
-/** Builds the cpp, python and combined mastery lists, each sorted by orderIndex then slug. */
+/** Builds one mastery list per language plus the combined one, each sorted by orderIndex then slug. */
 export function buildMastery(signals: MasterySignals): MasteryByView {
   const key = (patternId: string, language: Language) => `${patternId}:${language}`;
 
@@ -216,7 +217,7 @@ export function buildMastery(signals: MasterySignals): MasteryByView {
   const linked = new Map(signals.linkedProblemCounts.map((l) => [l.patternId, Number(l.count)]));
   const recog = new Map(signals.recognition.map((r) => [r.patternId, r]));
 
-  const result: MasteryByView = { cpp: [], python: [], combined: [] };
+  const result: MasteryByView = { ...byLanguage((): PatternMastery[] => []), combined: [] };
   for (const p of [...signals.patterns].sort(comparePatterns)) {
     const r = recog.get(p.id);
     const recognition = recognitionComponent(r?.correct ?? 0, r?.attempts ?? 0);
@@ -236,7 +237,7 @@ export function buildMastery(signals: MasterySignals): MasteryByView {
     });
 
     perLang.forEach((m, i) => result[LANGS[i]].push(m));
-    // Combined = the better language (C++ wins a tie, so the result is deterministic).
+    // Combined = the best language (ties go to the earlier one in LANGUAGE_IDS, so the result is deterministic).
     const best = perLang.reduce((a, b) => (b.score > a.score ? b : a));
     result.combined.push({ ...best, started: perLang.some((m) => m.started) });
   }

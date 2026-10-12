@@ -13,7 +13,7 @@ export function LanguageStatusSummary({
   now: Date;
 }) {
   return (
-    <ul className="grid gap-2 sm:grid-cols-2" aria-label="Status by language">
+    <ul className="grid gap-2 sm:grid-cols-3" aria-label="Status by language">
       {LANGUAGE_IDS.map((lang) => {
         const s = statuses[lang];
         return (

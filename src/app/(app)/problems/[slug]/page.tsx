@@ -19,7 +19,7 @@ import { getChallengeBanner } from "@/features/social/challenges";
 import { ChallengeButton } from "@/features/social/components/challenge-button";
 import { ChallengeBanner } from "@/features/social/components/challenges/challenge-banner";
 import { getCurrentUser } from "@/lib/auth";
-import { isLanguage } from "@/lib/language";
+import { byLanguage, isLanguage } from "@/lib/language";
 import { getUserSettings } from "@/lib/settings";
 
 type SearchParams = { language?: string | string[]; challenge?: string | string[]; from?: string | string[] };
@@ -101,14 +101,11 @@ export default async function ProblemDetailPage({ params, searchParams }: Props)
           url: problem.url,
           patterns: problem.patterns.map((p) => ({ id: p.id, name: p.name })),
         }}
-        statuses={{
-          cpp: { attemptCount: statuses.cpp.attemptCount, due: statuses.cpp.due, solved: statuses.cpp.solved },
-          python: {
-            attemptCount: statuses.python.attemptCount,
-            due: statuses.python.due,
-            solved: statuses.python.solved,
-          },
-        }}
+        statuses={byLanguage((l) => ({
+          attemptCount: statuses[l].attemptCount,
+          due: statuses[l].due,
+          solved: statuses[l].solved,
+        }))}
         timerMinutes={settings.problemTimerMinutes || DEFAULT_TIMER_MINUTES}
       >
         <section className="space-y-3" aria-labelledby="history-heading">

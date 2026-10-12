@@ -11,7 +11,7 @@ import { countNewIntroducedToday, getDeckOverview, remainingNewToday } from "@/f
 import { studyHref, type StudyParams } from "@/features/flashcards/schemas";
 import type { DeckCounts } from "@/features/flashcards/types";
 import { getCurrentUser } from "@/lib/auth";
-import { LANGUAGES, type Language } from "@/lib/language";
+import { LANGUAGE_IDS, LANGUAGES, type Language } from "@/lib/language";
 import { getUserSettings } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 
@@ -36,8 +36,7 @@ export default async function FlashcardsPage() {
   ]);
   const newLeft = remainingNewToday(settings.newFlashcardsPerDay, introducedToday);
   const preferred = settings.preferredLanguage;
-  const other: Language = preferred === "cpp" ? "python" : "cpp";
-  const syntaxCounts = { cpp: overview.syntaxCpp, python: overview.syntaxPython };
+  const others = LANGUAGE_IDS.filter((l) => l !== preferred);
 
   const syntaxTile = (language: Language, highlighted: boolean): DeckTile => ({
     id: `syntax-${language}`,
@@ -45,7 +44,7 @@ export default async function FlashcardsPage() {
     description: `Idioms and standard-library calls in ${LANGUAGES[language].displayName}.`,
     language,
     highlighted,
-    counts: syntaxCounts[language],
+    counts: overview.syntax[language],
     study: { deck: "syntax", language },
   });
 
@@ -58,7 +57,6 @@ export default async function FlashcardsPage() {
       counts: overview.trigger,
       study: { deck: "trigger" },
     },
-    syntaxTile(other, false),
     {
       id: "complexity",
       title: "Complexity",
@@ -66,6 +64,7 @@ export default async function FlashcardsPage() {
       counts: overview.complexity,
       study: { deck: "complexity" },
     },
+    ...others.map((language) => syntaxTile(language, false)),
   ];
 
   const allDue = overview.all.due;
@@ -86,7 +85,7 @@ export default async function FlashcardsPage() {
             <Button asChild variant="outline" size="sm">
               <Link href="/flashcards/compare">
                 <ColumnsIcon aria-hidden />
-                C++ vs Python
+                Compare languages
               </Link>
             </Button>
             <Button asChild size="sm" variant={allDue > 0 ? "default" : "secondary"}>

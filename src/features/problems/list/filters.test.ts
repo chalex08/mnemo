@@ -30,6 +30,7 @@ function row(
     status: {
       python: computeProblemStatus(opts.python ?? [], opts.pythonDue ?? false),
       cpp: computeProblemStatus(opts.cpp ?? [], false),
+      python2: computeProblemStatus([], false),
     },
   };
 }

@@ -650,8 +650,16 @@
     "key": "syntax.heap-min.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: create a min-heap of ints, push x, then read and remove the smallest.",
+    "front": "Python 3: create a min-heap of ints, push x, then read and remove the smallest.",
     "back": "import heapq\nh = []\nheapq.heappush(h, x)\nsmallest = h[0]              # peek\nsmallest = heapq.heappop(h)  # remove and return\nheapq works on a plain list and is min-only.",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "syntax.heap-min.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: create a min-heap of ints, push x, then read and remove the smallest.",
+    "back": "import heapq\nh = []\nheapq.heappush(h, x)\nsmallest = h[0]              # peek\nsmallest = heapq.heappop(h)  # remove and return\nSame as Python 3: heapq works on a plain list and is min-only. Python 2 nuance: pushing values of mixed types (None next to ints) does not raise, they just get an arbitrary type-based order.",
     "pattern": "heap-top-k"
   },
   {
@@ -666,8 +674,16 @@
     "key": "syntax.heap-dist-node.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: keep (distance, node) entries in a heap and always pop the smallest distance (Dijkstra).",
+    "front": "Python 3: keep (distance, node) entries in a heap and always pop the smallest distance (Dijkstra).",
     "back": "h = [(0, src)]\nheapq.heappush(h, (du + w, v))\ndu, u = heapq.heappop(h)\nTuples compare element by element, so the smallest distance pops first. Put dist FIRST in the tuple.",
+    "pattern": "dijkstra"
+  },
+  {
+    "key": "syntax.heap-dist-node.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: keep (distance, node) entries in a heap and always pop the smallest distance (Dijkstra).",
+    "back": "h = [(0, src)]\nheapq.heappush(h, (du + w, v))\ndu, u = heapq.heappop(h)\nTuples compare element by element, so the smallest distance pops first. Put dist FIRST in the tuple. On a distance tie Python 2 compares the nodes too, but never raises (see the tie-breaker card).",
     "pattern": "dijkstra"
   },
   {
@@ -682,8 +698,16 @@
     "key": "syntax.frequency-count.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: count how many times each value in nums occurs.",
+    "front": "Python 3: count how many times each value in nums occurs.",
     "back": "from collections import Counter\ncnt = Counter(nums)\n# manual: cnt[x] = cnt.get(x, 0) + 1",
+    "pattern": "arrays-hashing"
+  },
+  {
+    "key": "syntax.frequency-count.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: count how many times each value in nums occurs.",
+    "back": "from collections import Counter\ncnt = Counter(nums)   # Counter is new in 2.7\n# manual: cnt[x] = cnt.get(x, 0) + 1",
     "pattern": "arrays-hashing"
   },
   {
@@ -698,8 +722,16 @@
     "key": "syntax.map-get-default.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: read the value stored for key k, or 0 if k is missing, WITHOUT inserting k.",
+    "front": "Python 3: read the value stored for key k, or 0 if k is missing, WITHOUT inserting k.",
     "back": "val = d.get(k, 0)\nd[k] raises KeyError on a dict, and on a defaultdict it INSERTS the default.",
+    "pattern": "arrays-hashing"
+  },
+  {
+    "key": "syntax.map-get-default.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: read the value stored for key k, or 0 if k is missing, WITHOUT inserting k.",
+    "back": "val = d.get(k, 0)\nd[k] raises KeyError on a dict, and on a defaultdict it INSERTS the default. Same as Python 3.",
     "pattern": "arrays-hashing"
   },
   {
@@ -714,8 +746,16 @@
     "key": "syntax.key-membership.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: test whether key k is present in a hash map or hash set.",
+    "front": "Python 3: test whether key k is present in a hash map or hash set.",
     "back": "if k in d:\n    print(\"present\")   # O(1) average for dict and set\nGotcha: `k in some_list` is an O(n) scan. Build a set once for repeated lookups.",
+    "pattern": "arrays-hashing"
+  },
+  {
+    "key": "syntax.key-membership.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: test whether key k is present in a hash map or hash set.",
+    "back": "if k in d:\n    print \"present\"   # O(1) average for dict and set\nPython 2 gotchas: d.has_key(k) works but is deprecated (gone in 3); `k in d.keys()` builds a LIST first, so it is an O(n) scan. Same for `k in some_list`.",
     "pattern": "arrays-hashing"
   },
   {
@@ -730,8 +770,16 @@
     "key": "syntax.set-insert-detect-duplicate.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: insert x into a set and find out whether it was already there.",
+    "front": "Python 3: insert x into a set and find out whether it was already there.",
     "back": "if x in seen:\n    print(\"duplicate\")\nseen.add(x)\nset.add returns None, so check membership first (or compare len before/after).",
+    "pattern": "arrays-hashing"
+  },
+  {
+    "key": "syntax.set-insert-detect-duplicate.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: insert x into a set and find out whether it was already there.",
+    "back": "if x in seen:\n    print \"duplicate\"\nseen.add(x)\nset.add returns None, so check membership first (or compare len before/after). Python 2 nuance: use set() for an empty set; the set literal {1, 2} needs 2.7.",
     "pattern": "arrays-hashing"
   },
   {
@@ -746,8 +794,16 @@
     "key": "syntax.grid-init.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: create an m x n grid of zeros.",
+    "front": "Python 3: create an m x n grid of zeros.",
     "back": "grid = [[0] * n for _ in range(m)]\nNever [[0] * n] * m: that is m references to ONE row list.",
+    "pattern": "dp-2d"
+  },
+  {
+    "key": "syntax.grid-init.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: create an m x n grid of zeros.",
+    "back": "grid = [[0] * n for _ in xrange(m)]\nNever [[0] * n] * m: that is m references to ONE row list. xrange avoids building a throwaway list of m ints.",
     "pattern": "dp-2d"
   },
   {
@@ -762,8 +818,16 @@
     "key": "syntax.sort-multi-key.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: sort pairs by first ascending, then by second descending.",
+    "front": "Python 3: sort pairs by first ascending, then by second descending.",
     "back": "v.sort(key=lambda p: (p[0], -p[1]))\nNegate numeric keys for descending. For non-numeric keys sort twice (stable): secondary first, then primary.",
+    "pattern": "intervals"
+  },
+  {
+    "key": "syntax.sort-multi-key.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: sort pairs by first ascending, then by second descending.",
+    "back": "v.sort(key=lambda p: (p[0], -p[1]))\nv.sort(cmp=lambda a, b: cmp(a[0], b[0]) or cmp(b[1], a[1]))   # Python 2 only\nNegate numeric keys for descending. key= is faster (called once per element) and ports to Python 3; cmp= is called on every comparison. For non-numeric keys sort twice (stable): secondary first, then primary.",
     "pattern": "intervals"
   },
   {
@@ -777,8 +841,15 @@
     "key": "syntax.sort-stable-by-length.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: sort strings by length, keeping the original order among equal lengths.",
+    "front": "Python 3: sort strings by length, keeping the original order among equal lengths.",
     "back": "words.sort(key=len)   # Python's sort is always stable"
+  },
+  {
+    "key": "syntax.sort-stable-by-length.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: sort strings by length, keeping the original order among equal lengths.",
+    "back": "words.sort(key=len)   # list.sort is always stable, in Python 2 too"
   },
   {
     "key": "syntax.lower-bound-index.cpp",
@@ -792,8 +863,16 @@
     "key": "syntax.lower-bound-index.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: in a sorted array a, get the INDEX of the first element >= x.",
+    "front": "Python 3: in a sorted array a, get the INDEX of the first element >= x.",
     "back": "from bisect import bisect_left\ni = bisect_left(a, x)   # len(a) if every element is < x",
+    "pattern": "binary-search"
+  },
+  {
+    "key": "syntax.lower-bound-index.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: in a sorted array a, get the INDEX of the first element >= x.",
+    "back": "from bisect import bisect_left\ni = bisect_left(a, x)   # len(a) if every element is < x\nSame as Python 3, except bisect has no key= argument in 2.7: search a parallel list of keys.",
     "pattern": "binary-search"
   },
   {
@@ -808,8 +887,16 @@
     "key": "syntax.upper-bound-index.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: in a sorted array a, get the INDEX of the first element > x.",
+    "front": "Python 3: in a sorted array a, get the INDEX of the first element > x.",
     "back": "from bisect import bisect_right\ni = bisect_right(a, x)   # last element <= x is at i - 1 (if i > 0)",
+    "pattern": "binary-search"
+  },
+  {
+    "key": "syntax.upper-bound-index.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: in a sorted array a, get the INDEX of the first element > x.",
+    "back": "from bisect import bisect_right\ni = bisect_right(a, x)   # last element <= x is at i - 1 (if i > 0)\nSame as Python 3 (bisect.bisect is an alias of bisect_right).",
     "pattern": "binary-search"
   },
   {
@@ -824,8 +911,16 @@
     "key": "syntax.count-in-range.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: count elements of sorted array a in the closed range [lo, hi].",
+    "front": "Python 3: count elements of sorted array a in the closed range [lo, hi].",
     "back": "from bisect import bisect_left, bisect_right\nc = bisect_right(a, hi) - bisect_left(a, lo)",
+    "pattern": "binary-search"
+  },
+  {
+    "key": "syntax.count-in-range.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: count elements of sorted array a in the closed range [lo, hi].",
+    "back": "from bisect import bisect_left, bisect_right\nc = bisect_right(a, hi) - bisect_left(a, lo)\nSame as Python 3.",
     "pattern": "binary-search"
   },
   {
@@ -840,8 +935,16 @@
     "key": "syntax.deque-both-ends.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: push and pop at both ends of a double-ended queue.",
+    "front": "Python 3: push and pop at both ends of a double-ended queue.",
     "back": "from collections import deque\ndq = deque()\ndq.append(1); dq.appendleft(0)\nf, b = dq[0], dq[-1]\ndq.popleft(); dq.pop()   # both return the removed item",
+    "pattern": "sliding-window-fixed"
+  },
+  {
+    "key": "syntax.deque-both-ends.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: push and pop at both ends of a double-ended queue.",
+    "back": "from collections import deque\ndq = deque()\ndq.append(1); dq.appendleft(0)\nf, b = dq[0], dq[-1]\ndq.popleft(); dq.pop()   # both return the removed item\nSame as Python 3.",
     "pattern": "sliding-window-fixed"
   },
   {
@@ -856,8 +959,16 @@
     "key": "syntax.stack-ops.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: push, peek and pop a stack.",
+    "front": "Python 3: push, peek and pop a stack.",
     "back": "st = []\nst.append(x)\nif st:\n    t = st[-1]     # peek; IndexError if empty\n    t = st.pop()   # pop() returns the item",
+    "pattern": "stack"
+  },
+  {
+    "key": "syntax.stack-ops.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: push, peek and pop a stack.",
+    "back": "st = []\nst.append(x)\nif st:\n    t = st[-1]     # peek; IndexError if empty\n    t = st.pop()   # pop() returns the item\nSame as Python 3.",
     "pattern": "stack"
   },
   {
@@ -872,8 +983,16 @@
     "key": "syntax.bfs-level-order.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: BFS with a FIFO queue, processing one level at a time.",
+    "front": "Python 3: BFS with a FIFO queue, processing one level at a time.",
     "back": "from collections import deque\nq = deque([start])\nwhile q:\n    for _ in range(len(q)):    # nodes in the current level\n        u = q.popleft()        # never list.pop(0): it is O(n)\n        q.extend(children[u])",
+    "pattern": "tree-bfs"
+  },
+  {
+    "key": "syntax.bfs-level-order.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: BFS with a FIFO queue, processing one level at a time.",
+    "back": "from collections import deque\nq = deque([start])\nwhile q:\n    for _ in xrange(len(q)):   # nodes in the current level\n        u = q.popleft()        # never list.pop(0): it is O(n)\n        q.extend(children[u])\nlen(q) is evaluated once, before the level's loop starts, so children appended during it wait for the next level.",
     "pattern": "tree-bfs"
   },
   {
@@ -887,8 +1006,15 @@
     "key": "syntax.string-reverse.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: get a reversed copy of string s.",
+    "front": "Python 3: get a reversed copy of string s.",
     "back": "r = s[::-1]\n# reversed(s) is an iterator: \"\".join(reversed(s))"
+  },
+  {
+    "key": "syntax.string-reverse.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: get a reversed copy of string s.",
+    "back": "r = s[::-1]\n# reversed(s) is an iterator: \"\".join(reversed(s))\nPython 2 gotcha: a plain str is BYTES, so reversing UTF-8 text scrambles multi-byte characters. Reverse s.decode(\"utf-8\") (a unicode) instead."
   },
   {
     "key": "syntax.substring.cpp",
@@ -901,8 +1027,15 @@
     "key": "syntax.substring.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: take the substring of s from index i to index j INCLUSIVE.",
+    "front": "Python 3: take the substring of s from index i to index j INCLUSIVE.",
     "back": "t = s[i:j + 1]   # slice end is EXCLUSIVE\nOut-of-range slice bounds never raise; they are clamped."
+  },
+  {
+    "key": "syntax.substring.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: take the substring of s from index i to index j INCLUSIVE.",
+    "back": "t = s[i:j + 1]   # slice end is EXCLUSIVE\nOut-of-range slice bounds never raise; they are clamped. On a byte str, indices count bytes, not characters."
   },
   {
     "key": "syntax.string-find.cpp",
@@ -915,8 +1048,15 @@
     "key": "syntax.string-find.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: find the first index of substring p in s and handle 'not found'.",
+    "front": "Python 3: find the first index of substring p in s and handle 'not found'.",
     "back": "i = s.find(p)    # -1 if not found\ni = s.index(p)   # raises ValueError if not found"
+  },
+  {
+    "key": "syntax.string-find.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: find the first index of substring p in s and handle 'not found'.",
+    "back": "i = s.find(p)    # -1 if not found\ni = s.index(p)   # raises ValueError if not found\nSame as Python 3."
   },
   {
     "key": "syntax.char-to-index.cpp",
@@ -930,8 +1070,16 @@
     "key": "syntax.char-to-index.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: map a lowercase letter c to 0..25 and back.",
+    "front": "Python 3: map a lowercase letter c to 0..25 and back.",
     "back": "idx = ord(c) - ord(\"a\")\nch = chr(ord(\"a\") + idx)\nfreq = [0] * 26      # typical use: freq[ord(c) - 97] += 1\nc - 'a' is a TypeError in Python: strings are not numbers.",
+    "pattern": "arrays-hashing"
+  },
+  {
+    "key": "syntax.char-to-index.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: map a lowercase letter c to 0..25 and back.",
+    "back": "idx = ord(c) - ord(\"a\")\nch = chr(ord(\"a\") + idx)\nfreq = [0] * 26      # typical use: freq[ord(c) - 97] += 1\nc - 'a' is a TypeError: strings are not numbers. Python 2 nuance: chr only covers 0..255 (one byte); use unichr for larger code points.",
     "pattern": "arrays-hashing"
   },
   {
@@ -945,8 +1093,15 @@
     "key": "syntax.int-string-convert.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: convert an int to a string, a string to an int, and a digit char to its value.",
+    "front": "Python 3: convert an int to a string, a string to an int, and a digit char to its value.",
     "back": "s = str(n)\nx = int(s)        # int(\" 42 \") works; int(\"4.2\") raises ValueError\nd = int(s[0])     # digit char -> 0..9\nc = str(7)        # 0..9 -> digit char"
+  },
+  {
+    "key": "syntax.int-string-convert.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: convert an int to a string, a string to an int, and a digit char to its value.",
+    "back": "s = str(n)\nx = int(s)        # int(\" 42 \") works; int(\"4.2\") raises ValueError\nd = int(s[0])     # digit char -> 0..9\nc = str(7)        # 0..9 -> digit char\nPython 2 gotcha: use str(), not repr() or backticks: repr(2**64) is '18446744073709551616L' (long suffix), str() has no L."
   },
   {
     "key": "syntax.string-build.cpp",
@@ -959,8 +1114,15 @@
     "key": "syntax.string-build.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: build a long string out of many pieces efficiently.",
+    "front": "Python 3: build a long string out of many pieces efficiently.",
     "back": "parts = []\nfor w in words:\n    parts.append(w)\nres = \"\".join(parts)\nstr is immutable, so s += w in a loop may copy every time (O(n^2) worst case)."
+  },
+  {
+    "key": "syntax.string-build.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: build a long string out of many pieces efficiently.",
+    "back": "parts = []\nfor w in words:\n    parts.append(w)\nres = \"\".join(parts)\nstr is immutable, so s += w in a loop may copy every time (O(n^2) worst case). Same as Python 3."
   },
   {
     "key": "syntax.split-words.cpp",
@@ -973,8 +1135,15 @@
     "key": "syntax.split-words.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: split a string into whitespace-separated words (and on a custom delimiter).",
+    "front": "Python 3: split a string into whitespace-separated words (and on a custom delimiter).",
     "back": "words = s.split()      # any whitespace run, no empty strings\nparts = s.split(\",\")   # exact delimiter, KEEPS empty strings"
+  },
+  {
+    "key": "syntax.split-words.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: split a string into whitespace-separated words (and on a custom delimiter).",
+    "back": "words = s.split()      # any whitespace run, no empty strings\nparts = s.split(\",\")   # exact delimiter, KEEPS empty strings\nSame as Python 3."
   },
   {
     "key": "syntax.sum-large.cpp",
@@ -987,8 +1156,15 @@
     "key": "syntax.sum-large.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: sum an int array whose total may exceed 2^31 - 1.",
+    "front": "Python 3: sum an int array whose total may exceed 2^31 - 1.",
     "back": "total = sum(nums)   # Python ints are arbitrary precision, no overflow"
+  },
+  {
+    "key": "syntax.sum-large.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: sum an int array whose total may exceed 2^31 - 1.",
+    "back": "total = sum(nums)   # no overflow: int silently promotes to long\nPython 2 has two integer types: results past sys.maxint become a long automatically (shown with an L suffix in repr)."
   },
   {
     "key": "syntax.min-max-of-array.cpp",
@@ -1001,8 +1177,15 @@
     "key": "syntax.min-max-of-array.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: get the minimum and maximum of a non-empty array.",
+    "front": "Python 3: get the minimum and maximum of a non-empty array.",
     "back": "lo, hi = min(v), max(v)\nlo = min(v, default=0)   # no ValueError on an empty iterable"
+  },
+  {
+    "key": "syntax.min-max-of-array.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: get the minimum and maximum of a non-empty array.",
+    "back": "lo, hi = min(v), max(v)\nlo = min(v) if v else 0   # min(v, default=0) is Python 3.4+ only\nmin/max of an empty sequence raise ValueError, and there is no default= in 2.7, so guard it yourself."
   },
   {
     "key": "syntax.prefix-sums.cpp",
@@ -1016,8 +1199,16 @@
     "key": "syntax.prefix-sums.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: build prefix sums pre where pre[i] = sum of the first i elements, then a range sum.",
+    "front": "Python 3: build prefix sums pre where pre[i] = sum of the first i elements, then a range sum.",
     "back": "from itertools import accumulate\npre = list(accumulate(nums, initial=0))   # [0, n0, n0+n1, ...]\nrange_sum = pre[r + 1] - pre[l]           # nums[l..r]",
+    "pattern": "prefix-sums"
+  },
+  {
+    "key": "syntax.prefix-sums.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: build prefix sums pre where pre[i] = sum of the first i elements, then a range sum.",
+    "back": "pre = [0]\nfor x in nums:\n    pre.append(pre[-1] + x)      # [0, n0, n0+n1, ...]\nrange_sum = pre[r + 1] - pre[l]  # nums[l..r]\nitertools.accumulate does not exist in 2.7 (added in 3.2, initial= in 3.8), so build the list by hand.",
     "pattern": "prefix-sums"
   },
   {
@@ -1031,8 +1222,15 @@
     "key": "syntax.infinity.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: initialize a running minimum with 'infinity'.",
+    "front": "Python 3: initialize a running minimum with 'infinity'.",
     "back": "best = float(\"inf\")   # or math.inf\nbest = 10**18         # integer sentinel if you want to stay in ints\ninf compares correctly with ints, but int(float('inf')) raises OverflowError."
+  },
+  {
+    "key": "syntax.infinity.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: initialize a running minimum with 'infinity'.",
+    "back": "best = float(\"inf\")   # no math.inf in 2.7 (added in 3.5)\nbest = 10**18         # integer sentinel if you want to stay in ints\ninf compares correctly with ints and longs, but int(float('inf')) raises OverflowError. sys.maxint is NOT a safe infinity: ints grow past it (as long)."
   },
   {
     "key": "syntax.popcount.cpp",
@@ -1046,8 +1244,16 @@
     "key": "syntax.popcount.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: count the set bits of a non-negative integer x.",
+    "front": "Python 3: count the set bits of a non-negative integer x.",
     "back": "c = x.bit_count()       # 3.10+\nc = bin(x).count(\"1\")   # older versions",
+    "pattern": "bit-manipulation"
+  },
+  {
+    "key": "syntax.popcount.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: count the set bits of a non-negative integer x.",
+    "back": "c = bin(x).count(\"1\")   # no int.bit_count in 2.7 (3.10+)\nx.bit_length() does exist in 2.7.",
     "pattern": "bit-manipulation"
   },
   {
@@ -1061,8 +1267,15 @@
     "key": "syntax.negative-division.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: what do -7 / 2 and -7 % 2 evaluate to, and how do you get floor division?",
+    "front": "Python 3: what do -7 / 2 and -7 % 2 evaluate to, and how do you get floor division?",
     "back": "a = -7 / 2       # -3.5: / is always true (float) division\nq = -7 // 2      # -4: floors toward -infinity\nr = -7 % 2       # 1: sign follows the divisor, so q * 2 + r == -7\nt = int(-7 / 2)  # -3: C-style truncation toward zero"
+  },
+  {
+    "key": "syntax.negative-division.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: what do -7 / 2 and -7 % 2 evaluate to, and how do you get true (float) division?",
+    "back": "a = -7 / 2        # -4: int / int FLOORS in Python 2 (toward -infinity)\nq = -7 // 2       # -4: same, but explicit and portable\nr = -7 % 2        # 1: sign follows the divisor, so q * 2 + r == -7\nf = -7 / 2.0      # -3.5: true division needs a float operand\nt = int(-7 / 2.0) # -3: C-style truncation toward zero\nWhy: Python 2's / on two ints is floor division (NOT C truncation). `from __future__ import division` makes / true division like Python 3."
   },
   {
     "key": "syntax.reverse-and-iterate-backwards.cpp",
@@ -1075,8 +1288,15 @@
     "key": "syntax.reverse-and-iterate-backwards.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: reverse an array in place, and loop over indices from last to first.",
+    "front": "Python 3: reverse an array in place, and loop over indices from last to first.",
     "back": "v.reverse()                         # in place, returns None\nfor i in range(len(v) - 1, -1, -1):\n    pass\nfor x in reversed(v):\n    pass"
+  },
+  {
+    "key": "syntax.reverse-and-iterate-backwards.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: reverse an array in place, and loop over indices from last to first.",
+    "back": "v.reverse()                          # in place, returns None\nfor i in xrange(len(v) - 1, -1, -1):\n    pass\nfor x in reversed(v):\n    pass"
   },
   {
     "key": "syntax.memoize-recursion.cpp",
@@ -1090,8 +1310,16 @@
     "key": "syntax.memoize-recursion.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: memoize a recursive function f(i, j).",
+    "front": "Python 3: memoize a recursive function f(i, j).",
     "back": "from functools import cache\n\n@cache\ndef f(i, j):\n    if i == 0 or j == 0:\n        return 1\n    return f(i - 1, j) + f(i, j - 1)\nArguments must be hashable (tuple, not list). Deep recursion may also need sys.setrecursionlimit.",
+    "pattern": "dp-2d"
+  },
+  {
+    "key": "syntax.memoize-recursion.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: memoize a recursive function f(i, j).",
+    "back": "memo = {}\n\ndef f(i, j):\n    if (i, j) in memo:\n        return memo[(i, j)]\n    if i == 0 or j == 0:\n        res = 1\n    else:\n        res = f(i - 1, j) + f(i, j - 1)\n    memo[(i, j)] = res\n    return res\n2.7 has no functools.lru_cache (3.2+) or cache (3.9+), so memoize with a dict keyed by a tuple. Deep recursion may also need sys.setrecursionlimit.",
     "pattern": "dp-2d"
   },
   {
@@ -1105,8 +1333,15 @@
     "key": "syntax.iterate-map-items.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: iterate over all key/value pairs of a map / dict.",
+    "front": "Python 3: iterate over all key/value pairs of a map / dict.",
     "back": "for k, val in d.items():\n    print(k, val)   # insertion order (guaranteed since 3.7)"
+  },
+  {
+    "key": "syntax.iterate-map-items.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: iterate over all key/value pairs of a map / dict.",
+    "back": "for k, val in d.iteritems():\n    print k, val   # print statement: prints \"k val\"\nPython 2 gotchas: d.items() builds a full LIST of pairs (iteritems is lazy); dict order is ARBITRARY (use collections.OrderedDict when order matters); print(k, val) without the __future__ import prints a tuple."
   },
   {
     "key": "syntax.unpack-pair-tuple.cpp",
@@ -1119,8 +1354,15 @@
     "key": "syntax.unpack-pair-tuple.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: unpack a pair/tuple into named variables.",
+    "front": "Python 3: unpack a pair/tuple into named variables.",
     "back": "p = (1, \"a\")\nid_, name = p\nfirst, *rest = [1, 2, 3]   # rest == [2, 3]\na, b = b, a                # swap"
+  },
+  {
+    "key": "syntax.unpack-pair-tuple.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: unpack a pair/tuple into named variables.",
+    "back": "p = (1, \"a\")\nid_, name = p\nfirst, rest = a[0], a[1:]   # no `first, *rest = a` in Python 2\nx, y = y, x                 # swap\nExtended unpacking with * is Python 3 only (SyntaxError in 2.7)."
   },
   {
     "key": "syntax.range-0-to-n.cpp",
@@ -1133,8 +1375,15 @@
     "key": "syntax.range-0-to-n.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: make the sequence 0, 1, ..., n - 1 as an array.",
+    "front": "Python 3: make the sequence 0, 1, ..., n - 1 as an array.",
     "back": "idx = list(range(n))\nidx.sort(key=lambda i: a[i])   # sort indices by value"
+  },
+  {
+    "key": "syntax.range-0-to-n.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: make the sequence 0, 1, ..., n - 1 as an array.",
+    "back": "idx = range(n)                 # already a list in Python 2\nidx.sort(key=lambda i: a[i])   # sort indices by value\nxrange(n) is the lazy version; it has no .sort(), so use range(n) when you need the list."
   },
   {
     "key": "syntax.bit-test-set-clear.cpp",
@@ -1148,8 +1397,16 @@
     "key": "syntax.bit-test-set-clear.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: test, set, clear and toggle bit i of x.",
+    "front": "Python 3: test, set, clear and toggle bit i of x.",
     "back": "on = (x >> i) & 1\nx |= 1 << i\nx &= ~(1 << i)\nx ^= 1 << i\nPython ints are unbounded, so no 1LL-style widening is needed.",
+    "pattern": "bit-manipulation"
+  },
+  {
+    "key": "syntax.bit-test-set-clear.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: test, set, clear and toggle bit i of x.",
+    "back": "on = (x >> i) & 1\nx |= 1 << i\nx &= ~(1 << i)\nx ^= 1 << i\nSame as Python 3: ints auto-promote to long, so 1 << 63 never overflows and no 1LL-style widening is needed.",
     "pattern": "bit-manipulation"
   },
   {
@@ -1164,8 +1421,16 @@
     "key": "syntax.mod-positive.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: compute a mod m as a value in [0, m) even when a is negative.",
+    "front": "Python 3: compute a mod m as a value in [0, m) even when a is negative.",
     "back": "r = a % m   # already in [0, m) when m > 0: -1 % 5 == 4",
+    "pattern": "math-geometry"
+  },
+  {
+    "key": "syntax.mod-positive.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: compute a mod m as a value in [0, m) even when a is negative.",
+    "back": "r = a % m   # already in [0, m) when m > 0: -1 % 5 == 4\nSame as Python 3.",
     "pattern": "math-geometry"
   },
   {
@@ -1179,8 +1444,15 @@
     "key": "syntax.remove-all-value.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: remove every occurrence of val from an array.",
+    "front": "Python 3: remove every occurrence of val from an array.",
     "back": "v = [x for x in v if x != val]\n# v[:] = [...] to mutate the same list object in place\nv.remove(val) removes only the FIRST match and raises ValueError if absent."
+  },
+  {
+    "key": "syntax.remove-all-value.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: remove every occurrence of val from an array.",
+    "back": "v = [x for x in v if x != val]\nv = filter(lambda x: x != val, v)   # filter returns a list in Python 2\n# v[:] = [...] to mutate the same list object in place\nv.remove(val) removes only the FIRST match and raises ValueError if absent."
   },
   {
     "key": "syntax.top-k-largest.cpp",
@@ -1194,8 +1466,16 @@
     "key": "syntax.top-k-largest.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: get the k largest elements of nums.",
+    "front": "Python 3: get the k largest elements of nums.",
     "back": "import heapq\ntop = heapq.nlargest(k, nums)   # O(n log k), descending",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "syntax.top-k-largest.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: get the k largest elements of nums.",
+    "back": "import heapq\ntop = heapq.nlargest(k, nums)   # O(n log k), descending\nSame as Python 3.",
     "pattern": "heap-top-k"
   },
   {
@@ -1210,8 +1490,16 @@
     "key": "syntax.grid-neighbors.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: visit the 4 neighbors of cell (r, c) in an R x C grid with bounds checks.",
+    "front": "Python 3: visit the 4 neighbors of cell (r, c) in an R x C grid with bounds checks.",
     "back": "for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n    nr, nc = r + dr, c + dc\n    if 0 <= nr < R and 0 <= nc < C:\n        print(nr, nc)   # visit\nAlways bounds-check: grid[-1] silently wraps to the last row instead of failing.",
+    "pattern": "graph-traversal"
+  },
+  {
+    "key": "syntax.grid-neighbors.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: visit the 4 neighbors of cell (r, c) in an R x C grid with bounds checks.",
+    "back": "for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n    nr, nc = r + dr, c + dc\n    if 0 <= nr < R and 0 <= nc < C:\n        print nr, nc   # visit\nAlways bounds-check: grid[-1] silently wraps to the last row instead of failing.",
     "pattern": "graph-traversal"
   },
   {
@@ -1226,8 +1514,16 @@
     "key": "syntax.adjacency-list.python",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: build an undirected adjacency list for n nodes from an edge list.",
+    "front": "Python 3: build an undirected adjacency list for n nodes from an edge list.",
     "back": "adj = [[] for _ in range(n)]   # or defaultdict(list)\nfor u, v in edges:\n    adj[u].append(v)\n    adj[v].append(u)",
+    "pattern": "graph-traversal"
+  },
+  {
+    "key": "syntax.adjacency-list.python2",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: build an undirected adjacency list for n nodes from an edge list.",
+    "back": "adj = [[] for _ in xrange(n)]   # or defaultdict(list)\nfor u, v in edges:\n    adj[u].append(v)\n    adj[v].append(u)",
     "pattern": "graph-traversal"
   },
   {
@@ -1484,288 +1780,661 @@
     "key": "syntax-python-max-heap",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: heapq is a min-heap. How do you use it as a max-heap of ints?",
+    "front": "Python 3: heapq is a min-heap. How do you use it as a max-heap of ints?",
     "back": "Push negated values and negate again on pop:\nheapq.heappush(h, -x)\nlargest = -heapq.heappop(h)\nheapq.heappush(h, (-count, word))   # max by count, ties by smallest word\nheapq only has min-heap functions on plain lists (the _max variants are new in 3.14 and rarely available on judges).",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "syntax-python2-max-heap",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: heapq is a min-heap. How do you use it as a max-heap of ints?",
+    "back": "Push negated values and negate again on pop:\nheapq.heappush(h, -x)\nlargest = -heapq.heappop(h)\nheapq.heappush(h, (-count, word))   # max by count, ties by smallest word\nSame as Python 3: heapq only has public min-heap functions on plain lists.",
     "pattern": "heap-top-k"
   },
   {
     "key": "syntax-python-setdefault",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: group items into lists with dict.setdefault.",
+    "front": "Python 3: group items into lists with dict.setdefault.",
     "back": "groups = {}\nfor w in words:\n    groups.setdefault(len(w), []).append(w)\nsetdefault returns the existing value, or inserts and returns the default. The default ([]) is built every call, even when unused."
+  },
+  {
+    "key": "syntax-python2-setdefault",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: group items into lists with dict.setdefault.",
+    "back": "groups = {}\nfor w in words:\n    groups.setdefault(len(w), []).append(w)\nSame as Python 3: setdefault returns the existing value, or inserts and returns the default. The default ([]) is built every call, even when unused."
   },
   {
     "key": "syntax-python-defaultdict",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: use defaultdict for adjacency lists and counters.",
+    "front": "Python 3: use defaultdict for adjacency lists and counters.",
     "back": "from collections import defaultdict\nadj = defaultdict(list)\nadj[u].append(v)\ncnt = defaultdict(int)\ncnt[x] += 1\nGotcha: merely READING adj[missing] inserts an empty list. Use `k in adj` or adj.get(k) to check.",
+    "pattern": "graph-traversal"
+  },
+  {
+    "key": "syntax-python2-defaultdict",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: use defaultdict for adjacency lists and counters.",
+    "back": "from collections import defaultdict\nadj = defaultdict(list)\nadj[u].append(v)\ncnt = defaultdict(int)\ncnt[x] += 1\nGotcha: merely READING adj[missing] inserts an empty list. Use `k in adj` or adj.get(k) to check (not the deprecated adj.has_key(k)).",
     "pattern": "graph-traversal"
   },
   {
     "key": "syntax-python-counter-most-common",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: Counter basics: most_common and missing keys.",
+    "front": "Python 3: Counter basics: most_common and missing keys.",
     "back": "from collections import Counter\nc = Counter(\"banana\")\nc.most_common(2)   # [('a', 3), ('n', 2)]\nc[\"z\"]             # 0: missing keys return 0, don't raise, aren't inserted",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "syntax-python2-counter-most-common",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: Counter basics: most_common and missing keys.",
+    "back": "from collections import Counter   # 2.7+\nc = Counter(\"banana\")\nc.most_common(2)   # [('a', 3), ('n', 2)]\nc[\"z\"]             # 0: missing keys return 0, don't raise, aren't inserted",
     "pattern": "heap-top-k"
   },
   {
     "key": "syntax-python-counter-arithmetic",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: Counter arithmetic and comparison.",
+    "front": "Python 3: Counter arithmetic and comparison.",
     "back": "from collections import Counter\na, b = Counter(\"aab\"), Counter(\"abc\")\na - b   # Counter({'a': 1}): drops counts <= 0\na + b   # Counter({'a': 3, 'b': 2, 'c': 1})\na & b   # min of each count; a | b -> max\nCounter(s) == Counter(t)   # anagram check",
+    "pattern": "arrays-hashing"
+  },
+  {
+    "key": "syntax-python2-counter-arithmetic",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: Counter arithmetic and comparison.",
+    "back": "from collections import Counter\na, b = Counter(\"aab\"), Counter(\"abc\")\na - b   # Counter({'a': 1}): drops counts <= 0\na + b   # Counter({'a': 3, 'b': 2, 'c': 1})\na & b   # min of each count; a | b -> max\nCounter(s) == Counter(t)   # anagram check\nSame as Python 3 (Counter arrived in 2.7). The unary +c / -c shortcuts are Python 3 only.",
     "pattern": "arrays-hashing"
   },
   {
     "key": "syntax-python-deque-maxlen",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: keep only the last k items with a deque.",
+    "front": "Python 3: keep only the last k items with a deque.",
     "back": "from collections import deque\nlast3 = deque(maxlen=3)\nfor x in [1, 2, 3, 4]:\n    last3.append(x)   # oldest item falls off the other end\n# last3 == deque([2, 3, 4])\nlast3.rotate(1)       # deque([4, 2, 3])"
+  },
+  {
+    "key": "syntax-python2-deque-maxlen",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: keep only the last k items with a deque.",
+    "back": "from collections import deque\nlast3 = deque(maxlen=3)\nfor x in [1, 2, 3, 4]:\n    last3.append(x)   # oldest item falls off the other end\n# last3 == deque([2, 3, 4])\nlast3.rotate(1)       # deque([4, 2, 3])\nSame as Python 3 (maxlen= needs 2.6+)."
   },
   {
     "key": "syntax-python-heapify",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: turn an existing list into a heap.",
+    "front": "Python 3: turn an existing list into a heap.",
     "back": "import heapq\nh = [5, 1, 4, 2]\nheapq.heapify(h)   # in place, O(n), returns None\nh[0]               # 1: the smallest; the rest is NOT sorted\nheapify is O(n), cheaper than n pushes (O(n log n)).",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "syntax-python2-heapify",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: turn an existing list into a heap.",
+    "back": "import heapq\nh = [5, 1, 4, 2]\nheapq.heapify(h)   # in place, O(n), returns None\nh[0]               # 1: the smallest; the rest is NOT sorted\nheapify is O(n), cheaper than n pushes (O(n log n)). Same as Python 3.",
     "pattern": "heap-top-k"
   },
   {
     "key": "syntax-python-heap-tie-breaker",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: Gotcha: heappush(h, (priority, node)) raises TypeError. Why and the fix?",
+    "front": "Python 3: Gotcha: heappush(h, (priority, node)) raises TypeError. Why and the fix?",
     "back": "When priorities tie, tuple comparison moves on to node; ListNode/dict objects define no <.\nheapq.heappush(h, (prio, i, node))   # i = unique counter, so node is never compared\nUse itertools.count() or the list index as i.",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "syntax-python2-heap-tie-breaker",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: Gotcha: heappush(h, (priority, node)) with tied priorities. Does it raise TypeError like Python 3?",
+    "back": "No. Python 2 falls back to an arbitrary but consistent order for objects without comparison methods (by type, then memory address), so it silently \"works\" and the pop order among ties is unpredictable.\nheapq.heappush(h, (prio, i, node))   # i = unique counter, so node is never compared\nStill add the tie-breaker: deterministic order, and the code survives a port to Python 3. Use itertools.count() or the list index as i.",
     "pattern": "heap-top-k"
   },
   {
     "key": "syntax-python-heappushpop-heapreplace",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: heappushpop vs heapreplace, and keeping a size-k heap.",
+    "front": "Python 3: heappushpop vs heapreplace, and keeping a size-k heap.",
     "back": "heapq.heappushpop(h, x)   # push THEN pop: returns min(x, old min)\nheapq.heapreplace(h, x)   # pop THEN push: returns old min even if x is smaller\nif len(h2) < k:\n    heapq.heappush(h2, x)\nelse:\n    heapq.heappushpop(h2, x)   # h2 keeps the k largest seen so far",
+    "pattern": "heap-top-k"
+  },
+  {
+    "key": "syntax-python2-heappushpop-heapreplace",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: heappushpop vs heapreplace, and keeping a size-k heap.",
+    "back": "heapq.heappushpop(h, x)   # push THEN pop: returns min(x, old min)\nheapq.heapreplace(h, x)   # pop THEN push: returns old min even if x is smaller\nif len(h2) < k:\n    heapq.heappush(h2, x)\nelse:\n    heapq.heappushpop(h2, x)   # h2 keeps the k largest seen so far\nSame as Python 3 (heappushpop needs 2.6+).",
     "pattern": "heap-top-k"
   },
   {
     "key": "syntax-python-insort",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: insert into a sorted list keeping it sorted.",
+    "front": "Python 3: insert into a sorted list keeping it sorted.",
     "back": "from bisect import insort\na = [1, 3, 5]\ninsort(a, 4)   # [1, 3, 4, 5]\nSearch is O(log n) but the insert shifts elements: O(n) per call. bisect/insort accept key= since 3.10.",
+    "pattern": "binary-search"
+  },
+  {
+    "key": "syntax-python2-insort",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: insert into a sorted list keeping it sorted.",
+    "back": "from bisect import insort\na = [1, 3, 5]\ninsort(a, 4)   # [1, 3, 4, 5]\nSearch is O(log n) but the insert shifts elements: O(n) per call. Unlike Python 3.10+, 2.7's bisect/insort take no key=.",
     "pattern": "binary-search"
   },
   {
     "key": "syntax-python-cmp-to-key",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: sort with a two-argument comparator.",
+    "front": "Python 3: sort with a two-argument comparator.",
     "back": "from functools import cmp_to_key\n\ndef cmp(a, b):\n    if a + b > b + a:\n        return -1   # a first\n    if a + b < b + a:\n        return 1\n    return 0\n\nstrs.sort(key=cmp_to_key(cmp))\nPython 3 sort has no cmp= parameter; return negative / zero / positive like C's qsort.",
+    "pattern": "greedy"
+  },
+  {
+    "key": "syntax-python2-cmp-to-key",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: sort with a two-argument comparator.",
+    "back": "def compare(a, b):\n    if a + b > b + a:\n        return -1   # a first\n    if a + b < b + a:\n        return 1\n    return 0\n\nstrs.sort(cmp=compare)   # Python 2 only\nfrom functools import cmp_to_key\nstrs.sort(key=cmp_to_key(compare))   # 2.7+, also works in Python 3\nPython 2's sort accepts cmp= directly, plus a built-in cmp(a, b) returning -1/0/1 (so avoid naming your function cmp). key= is cheaper: cmp is called O(n log n) times.",
     "pattern": "greedy"
   },
   {
     "key": "syntax-python-shallow-vs-deep-copy",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: shallow copy vs deepcopy, and snapshotting in backtracking.",
+    "front": "Python 3: shallow copy vs deepcopy, and snapshotting in backtracking.",
     "back": "import copy\na = [[1, 2], [3]]\nb = a[:]               # shallow: b[0] is a[0] (same inner list)\nc = copy.deepcopy(a)   # fully independent\nres.append(path[:])    # backtracking: store a snapshot, not the live list\nAppending `path` itself stores a reference; later pops empty every stored result.",
+    "pattern": "backtracking"
+  },
+  {
+    "key": "syntax-python2-shallow-vs-deep-copy",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: shallow copy vs deepcopy, and snapshotting in backtracking.",
+    "back": "import copy\na = [[1, 2], [3]]\nb = a[:]               # shallow: b[0] is a[0] (same inner list); list(a) too\nc = copy.deepcopy(a)   # fully independent\nres.append(path[:])    # backtracking: store a snapshot, not the live list\nPython 2 nuance: lists have no .copy() method (added in 3.3); use a[:] or list(a). Appending `path` itself stores a reference; later pops empty every stored result.",
     "pattern": "backtracking"
   },
   {
     "key": "syntax-python-list-multiplication-aliasing",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: Gotcha: grid = [[0] * 3] * 2; grid[0][0] = 1. What is grid?",
+    "front": "Python 3: Gotcha: grid = [[0] * 3] * 2; grid[0][0] = 1. What is grid?",
     "back": "grid = [[0] * 3] * 2\ngrid[0][0] = 1   # [[1, 0, 0], [1, 0, 0]]\ngrid = [[0] * 3 for _ in range(2)]   # correct\n* repeats the REFERENCE to the same inner list. [0] * 3 is fine because ints are immutable.",
+    "pattern": "dp-2d"
+  },
+  {
+    "key": "syntax-python2-list-multiplication-aliasing",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: Gotcha: grid = [[0] * 3] * 2; grid[0][0] = 1. What is grid?",
+    "back": "grid = [[0] * 3] * 2\ngrid[0][0] = 1   # [[1, 0, 0], [1, 0, 0]]\ngrid = [[0] * 3 for _ in xrange(2)]   # correct\n* repeats the REFERENCE to the same inner list. [0] * 3 is fine because ints are immutable. Same as Python 3.",
     "pattern": "dp-2d"
   },
   {
     "key": "syntax-python-str-methods",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: common str methods in interviews.",
+    "front": "Python 3: common str methods in interviews.",
     "back": "s.isdigit(); s.isalpha(); s.isalnum(); s.isspace()\ns.lower(); s.upper(); s.strip()\ns.startswith(\"ab\"); s.count(\"a\"); s.replace(\"a\", \"b\")\nAll return NEW strings (str is immutable); s.lower() alone does not change s."
+  },
+  {
+    "key": "syntax-python2-str-methods",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: common str methods in interviews.",
+    "back": "s.isdigit(); s.isalpha(); s.isalnum(); s.isspace()\ns.lower(); s.upper(); s.strip()\ns.startswith(\"ab\"); s.count(\"a\"); s.replace(\"a\", \"b\")\nAll return NEW strings (str is immutable); s.lower() alone does not change s. Python 2 nuance: on a byte str these are ASCII-only, and isnumeric()/isdecimal() exist only on unicode."
   },
   {
     "key": "syntax-python-string-immutable",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: Gotcha: s[0] = 'x' raises TypeError. How do you edit characters?",
+    "front": "Python 3: Gotcha: s[0] = 'x' raises TypeError. How do you edit characters?",
     "back": "chars = list(s)\nchars[0] = \"x\"\ns = \"\".join(chars)\nstr is immutable; convert to a list, edit, then join (O(n) once)."
+  },
+  {
+    "key": "syntax-python2-string-immutable",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: Gotcha: s[0] = 'x' raises TypeError. How do you edit characters?",
+    "back": "chars = list(s)\nchars[0] = \"x\"\ns = \"\".join(chars)\nstr is immutable; convert to a list, edit, then join (O(n) once). Same as Python 3."
   },
   {
     "key": "syntax-python-recursion-limit",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: Gotcha: RecursionError on a deep DFS (e.g. 10^5-node linked tree).",
+    "front": "Python 3: Gotcha: RecursionError on a deep DFS (e.g. 10^5-node linked tree).",
     "back": "import sys\nsys.setrecursionlimit(10**6)\nDefault limit is ~1000 frames. Raise it, or rewrite with an explicit stack for very deep inputs (C stack can still overflow).",
+    "pattern": "tree-dfs"
+  },
+  {
+    "key": "syntax-python2-recursion-limit",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: Gotcha: RecursionError on a deep DFS (e.g. 10^5-node linked tree).",
+    "back": "import sys\nsys.setrecursionlimit(10**6)\nDefault limit is ~1000 frames, as in Python 3. Raise it, or rewrite with an explicit stack for very deep inputs (the C stack can still overflow).",
     "pattern": "tree-dfs"
   },
   {
     "key": "syntax-python-lru-cache-clear",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: lru_cache options, clearing, and the hashable-argument rule.",
+    "front": "Python 3: lru_cache options, clearing, and the hashable-argument rule.",
     "back": "from functools import lru_cache\n\n@lru_cache(maxsize=None)   # unbounded, same as @cache\ndef dp(i, used):\n    return i\n\ndp(0, (1, 2))     # args must be hashable: pass tuple(path), not a list\ndp.cache_clear()  # reset between independent inputs\nA module-level cached function keeps results across test cases; define it inside the method or call cache_clear().",
+    "pattern": "dp-1d"
+  },
+  {
+    "key": "syntax-python2-lru-cache-clear",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: there is no functools.lru_cache. How do you memoize dp(i, used) and reset it between inputs?",
+    "back": "def solve(n):\n    memo = {}   # fresh per call: no cache_clear() needed\n\n    def dp(i, used):\n        key = (i, used)   # must be hashable: tuple(path), not a list\n        if key not in memo:\n            memo[key] = i if i >= n else dp(i + 1, used + (i,))\n        return memo[key]\n\n    return dp(0, ())\nlru_cache arrived in 3.2. A module-level memo dict keeps results across test cases, so create it inside the method (or on self).",
     "pattern": "dp-1d"
   },
   {
     "key": "syntax-python-int-truncation-floor-ceil",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: int(-3.7) vs math.floor, and integer ceil division.",
+    "front": "Python 3: int(-3.7) vs math.floor, and integer ceil division.",
     "back": "import math\nint(-3.7)          # -3: truncates toward zero\nmath.floor(-3.7)   # -4\nmath.ceil(7 / 2)   # 4\n(a + b - 1) // b   # integer ceil for a, b > 0\n-(-a // b)         # integer ceil, any signs\nPrefer integer-only ceil: float division loses precision for big ints.",
+    "pattern": "binary-search-on-answer"
+  },
+  {
+    "key": "syntax-python2-int-truncation-floor-ceil",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: int(-3.7) vs math.floor, and integer ceil division.",
+    "back": "import math\nint(-3.7)            # -3: truncates toward zero\nmath.floor(-3.7)     # -4.0: a FLOAT in Python 2\nmath.ceil(7 / 2)     # 3.0!  7 / 2 is already 3 (int division)\nmath.ceil(7 / 2.0)   # 4.0\n(a + b - 1) // b     # integer ceil for a, b > 0\n-(-a // b)           # integer ceil, any signs\nWhy: Python 2's floor/ceil return floats and int / int floors before ceil ever sees it. Prefer integer-only ceil; float division also loses precision for big ints.",
     "pattern": "binary-search-on-answer"
   },
   {
     "key": "syntax-python-zip-strict",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: Gotcha: zip on lists of different lengths.",
+    "front": "Python 3: Gotcha: zip on lists of different lengths.",
     "back": "list(zip([1, 2, 3], \"ab\"))   # [(1, 'a'), (2, 'b')]: silently truncates\nlist(zip(xs, ys, strict=True))   # ValueError on length mismatch (3.10+)\nfrom itertools import zip_longest\nlist(zip_longest([1, 2], \"a\", fillvalue=None))"
+  },
+  {
+    "key": "syntax-python2-zip-strict",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: Gotcha: zip on lists of different lengths.",
+    "back": "zip([1, 2, 3], \"ab\")   # [(1, 'a'), (2, 'b')]: a LIST, silently truncated\nfrom itertools import izip, izip_longest\nizip(xs, ys)           # lazy version (Python 3's zip)\nlist(izip_longest([1, 2], \"a\", fillvalue=None))\nThere is no strict=True in 2.7: compare lengths yourself if a mismatch is a bug. izip_longest is renamed zip_longest in Python 3."
   },
   {
     "key": "syntax-python-any-all",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: any / all with generator expressions.",
+    "front": "Python 3: any / all with generator expressions.",
     "back": "has_neg = any(x < 0 for x in nums)\nall_digits = all(c.isdigit() for c in s)\nall([])   # True\nany([])   # False\nGenerators short-circuit; no need to build a list."
+  },
+  {
+    "key": "syntax-python2-any-all",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: any / all with generator expressions.",
+    "back": "has_neg = any(x < 0 for x in nums)\nall_digits = all(c.isdigit() for c in s)\nall([])   # True\nany([])   # False\nGenerators short-circuit; no need to build a list. Same as Python 3 (2.5+). Python 2 nuance: a list comprehension inside would also leak its loop variable."
   },
   {
     "key": "syntax-python-itertools-accumulate",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: itertools.accumulate for running sums / maxes.",
+    "front": "Python 3: itertools.accumulate for running sums / maxes.",
     "back": "from itertools import accumulate\nlist(accumulate([1, 2, 3]))              # [1, 3, 6]\nlist(accumulate([3, 1, 4], max))         # [3, 3, 4] running max\nlist(accumulate([1, 2, 3], initial=0))   # [0, 1, 3, 6]",
+    "pattern": "prefix-sums"
+  },
+  {
+    "key": "syntax-python2-itertools-accumulate",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: itertools.accumulate does not exist in 2.7. How do you get running sums / maxes?",
+    "back": "def accumulate(xs, f=lambda a, b: a + b):\n    it = iter(xs)\n    total = next(it)\n    yield total\n    for x in it:\n        total = f(total, x)\n        yield total\n\nlist(accumulate([1, 2, 3]))        # [1, 3, 6]\nlist(accumulate([3, 1, 4], max))   # [3, 3, 4] running max\npre = [0] + list(accumulate([1, 2, 3]))   # [0, 1, 3, 6]\naccumulate is new in 3.2 (initial= in 3.8). Or just loop: pre.append(pre[-1] + x). This sketch raises StopIteration on an empty input.",
     "pattern": "prefix-sums"
   },
   {
     "key": "syntax-python-itertools-product",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: itertools.product for nested loops / cartesian products.",
+    "front": "Python 3: itertools.product for nested loops / cartesian products.",
     "back": "from itertools import product\nfor r, c in product(range(R), range(C)):\n    pass\nlist(product(\"ab\", repeat=2))   # [('a','a'), ('a','b'), ('b','a'), ('b','b')]"
+  },
+  {
+    "key": "syntax-python2-itertools-product",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: itertools.product for nested loops / cartesian products.",
+    "back": "from itertools import product\nfor r, c in product(xrange(R), xrange(C)):\n    pass\nlist(product(\"ab\", repeat=2))   # [('a','a'), ('a','b'), ('b','a'), ('b','b')]\nSame as Python 3 (2.6+)."
   },
   {
     "key": "syntax-python-combinations-permutations",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: itertools combinations vs permutations.",
+    "front": "Python 3: itertools combinations vs permutations.",
     "back": "from itertools import combinations, permutations\nlist(combinations([1, 2, 3], 2))   # [(1, 2), (1, 3), (2, 3)]\nlist(permutations([1, 2, 3], 2))   # 6 ordered pairs\nlen(list(permutations([1, 1])))    # 2: duplicates by position\nBoth yield tuples by position, not value: dedupe with set() if the input has repeats.",
+    "pattern": "backtracking"
+  },
+  {
+    "key": "syntax-python2-combinations-permutations",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: itertools combinations vs permutations.",
+    "back": "from itertools import combinations, permutations\nlist(combinations([1, 2, 3], 2))   # [(1, 2), (1, 3), (2, 3)]\nlist(permutations([1, 2, 3], 2))   # 6 ordered pairs\nlen(list(permutations([1, 1])))    # 2: duplicates by position\nBoth yield tuples by position, not value: dedupe with set() if the input has repeats. Same as Python 3 (2.6+).",
     "pattern": "backtracking"
   },
   {
     "key": "syntax-python-pairwise",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: iterate over adjacent pairs.",
+    "front": "Python 3: iterate over adjacent pairs.",
     "back": "from itertools import pairwise\nlist(pairwise([1, 4, 9]))                     # [(1, 4), (4, 9)]  (3.10+)\ndiffs = [b - a for a, b in pairwise(nums)]\ndiffs = [b - a for a, b in zip(nums, nums[1:])]   # pre-3.10"
+  },
+  {
+    "key": "syntax-python2-pairwise",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: iterate over adjacent pairs.",
+    "back": "diffs = [b - a for a, b in zip(nums, nums[1:])]   # zip builds a list\nfrom itertools import izip, islice\ndiffs = [b - a for a, b in izip(nums, islice(nums, 1, None))]   # lazy, no copies\nitertools.pairwise is 3.10+ only, so zip the sequence with itself shifted by one."
   },
   {
     "key": "syntax-python-mutable-default-argument",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: Gotcha: def f(x, acc=[]) - what goes wrong?",
+    "front": "Python 3: Gotcha: def f(x, acc=[]) - what goes wrong?",
     "back": "def f(x, acc=[]):   # ONE list shared by every call\n    acc.append(x)\n    return acc\nf(1); f(2)          # second call returns [1, 2]\n\ndef g(x, acc=None):\n    if acc is None:\n        acc = []\n    acc.append(x)\n    return acc\nWhy: default values are evaluated once, when the def runs."
+  },
+  {
+    "key": "syntax-python2-mutable-default-argument",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: Gotcha: def f(x, acc=[]) - what goes wrong?",
+    "back": "def f(x, acc=[]):   # ONE list shared by every call\n    acc.append(x)\n    return acc\nf(1); f(2)          # second call returns [1, 2]\n\ndef g(x, acc=None):\n    if acc is None:\n        acc = []\n    acc.append(x)\n    return acc\nWhy: default values are evaluated once, when the def runs. Same as Python 3."
   },
   {
     "key": "syntax-python-nonlocal",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: Gotcha: updating an outer variable from a nested function.",
+    "front": "Python 3: Gotcha: updating an outer variable from a nested function.",
     "back": "def outer():\n    best = 0\n    def dfs(x):\n        nonlocal best     # without it: UnboundLocalError\n        best = max(best, x)\n    dfs(5)\n    return best\nAssigning makes a name local. Mutating (best_list.append) needs no nonlocal; self.best also works.",
+    "pattern": "tree-dfs"
+  },
+  {
+    "key": "syntax-python2-nonlocal",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: Gotcha: updating an outer variable from a nested function (there is no nonlocal).",
+    "back": "def outer():\n    best = [0]   # one-element list: mutate, don't rebind\n    def dfs(x):\n        best[0] = max(best[0], x)   # `best = ...` here: UnboundLocalError\n    dfs(5)\n    return best[0]\nnonlocal is Python 3 only (SyntaxError in 2.7). Assigning makes a name local, so mutate a container instead, or use self.best / a function attribute.",
     "pattern": "tree-dfs"
   },
   {
     "key": "syntax-python-sort-returns-none",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: Gotcha: a = a.sort() - what is a?",
+    "front": "Python 3: Gotcha: a = a.sort() - what is a?",
     "back": "a = [3, 1, 2]\na.sort()       # in place, returns None\nb = sorted(a)  # new list; works on any iterable\na = a.sort()   # BUG: a is now None\nSame for reverse(), append(), extend(), random.shuffle(): in-place methods return None."
+  },
+  {
+    "key": "syntax-python2-sort-returns-none",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: Gotcha: a = a.sort() - what is a?",
+    "back": "a = [3, 1, 2]\na.sort()       # in place, returns None\nb = sorted(a)  # new list; works on any iterable\na = a.sort()   # BUG: a is now None\nSame for reverse(), append(), extend(), random.shuffle(): in-place methods return None. Same as Python 3."
   },
   {
     "key": "syntax-python-tuple-as-key",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: use tuples as dict keys / set members.",
+    "front": "Python 3: use tuples as dict keys / set members.",
     "back": "seen = set()\nseen.add((r, c))\nmemo[(i, j)] = 5\nkey = tuple(sorted(word))   # anagram group key\nLists are unhashable (TypeError); convert to tuple. Strings like ''.join(sorted(word)) also work.",
+    "pattern": "arrays-hashing"
+  },
+  {
+    "key": "syntax-python2-tuple-as-key",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: use tuples as dict keys / set members.",
+    "back": "seen = set()\nseen.add((r, c))\nmemo[(i, j)] = 5\nkey = tuple(sorted(word))   # anagram group key\nLists are unhashable (TypeError); convert to tuple. Strings like ''.join(sorted(word)) also work. Same as Python 3.",
     "pattern": "arrays-hashing"
   },
   {
     "key": "syntax-python-set-operations",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: set operators.",
+    "front": "Python 3: set operators.",
     "back": "a, b = {1, 2, 3}, {2, 3, 4}\na | b    # {1, 2, 3, 4} union\na & b    # {2, 3} intersection\na - b    # {1} difference\na ^ b    # {1, 4} symmetric difference\na <= b   # subset test (False)\n{} is an empty DICT; use set() for an empty set."
+  },
+  {
+    "key": "syntax-python2-set-operations",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: set operators.",
+    "back": "a, b = set([1, 2, 3]), set([2, 3, 4])   # {1, 2, 3} literals also work in 2.7\na | b    # set([1, 2, 3, 4]) union\na & b    # set([2, 3]) intersection\na - b    # set([1]) difference\na ^ b    # set([1, 4]) symmetric difference\na <= b   # subset test (False)\n{} is an empty DICT; use set() for an empty set. Python 2 reprs sets as set([...])."
   },
   {
     "key": "syntax-python-divmod",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: divmod and carry handling.",
+    "front": "Python 3: divmod and carry handling.",
     "back": "q, r = divmod(17, 5)    # (3, 2)\nq, r = divmod(-17, 5)   # (-4, 3): floor semantics\ncarry, digit = divmod(total, 10)   # digit-by-digit addition",
+    "pattern": "math-geometry"
+  },
+  {
+    "key": "syntax-python2-divmod",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: divmod and carry handling.",
+    "back": "q, r = divmod(17, 5)    # (3, 2)\nq, r = divmod(-17, 5)   # (-4, 3): floor semantics\ncarry, digit = divmod(total, 10)   # digit-by-digit addition\nSame as Python 3; Python 2's int / int uses the same floor rule as divmod.",
     "pattern": "math-geometry"
   },
   {
     "key": "syntax-python-int-bit-tricks",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: int bit helpers and negative-number gotchas.",
+    "front": "Python 3: int bit helpers and negative-number gotchas.",
     "back": "(5).bit_length()    # 3\nbin(5)              # '0b101'; int(\"101\", 2) == 5\n~5                  # -6: ints act as infinite two's complement\nx & (x - 1)         # clear the lowest set bit\nx & -x              # isolate the lowest set bit\nn & 0xFFFFFFFF      # emulate a 32-bit unsigned value\nNegative ints have infinitely many leading 1 bits, so loops like `while n: n >>= 1` never end for n < 0; mask first.",
+    "pattern": "bit-manipulation"
+  },
+  {
+    "key": "syntax-python2-int-bit-tricks",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: int bit helpers and negative-number gotchas.",
+    "back": "(5).bit_length()    # 3\nbin(5)              # '0b101'; int(\"101\", 2) == 5\n~5                  # -6: ints act as infinite two's complement\nx & (x - 1)         # clear the lowest set bit\nx & -x              # isolate the lowest set bit\nn & 0xFFFFFFFF      # emulate a 32-bit unsigned value\nNegative ints have infinitely many leading 1 bits, so loops like `while n: n >>= 1` never end for n < 0; mask first. Python 2 nuance: big results may come back as long (repr ends in L) but compare equal to ints.",
     "pattern": "bit-manipulation"
   },
   {
     "key": "syntax-python-list-remove-pop-del",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: list.pop() vs pop(0) vs remove(x) vs del.",
+    "front": "Python 3: list.pop() vs pop(0) vs remove(x) vs del.",
     "back": "a = [1, 2, 3, 2]\na.pop()       # removes last, O(1)\na.pop(0)      # removes first, O(n): use deque.popleft\na.remove(2)   # first occurrence BY VALUE; ValueError if absent\ndel a[0]      # by index; del a[i:j] for a slice"
+  },
+  {
+    "key": "syntax-python2-list-remove-pop-del",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: list.pop() vs pop(0) vs remove(x) vs del.",
+    "back": "a = [1, 2, 3, 2]\na.pop()       # removes last, O(1)\na.pop(0)      # removes first, O(n): use deque.popleft\na.remove(2)   # first occurrence BY VALUE; ValueError if absent\ndel a[0]      # by index; del a[i:j] for a slice\nSame as Python 3."
   },
   {
     "key": "syntax-python-dict-modify-during-iteration",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: Gotcha: deleting dict keys inside `for k in d`.",
+    "front": "Python 3: Gotcha: deleting dict keys inside `for k in d`.",
     "back": "Changing a dict's size while iterating it raises RuntimeError. Iterate a copy:\nfor k in list(d):   # iterate over a snapshot of the keys\n    if d[k] == 0:\n        del d[k]\nOr rebuild: d = {k: v for k, v in d.items() if v != 0}.",
+    "pattern": "sliding-window"
+  },
+  {
+    "key": "syntax-python2-dict-modify-during-iteration",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: Gotcha: deleting dict keys inside `for k in d`.",
+    "back": "Changing a dict's size while iterating it (or iterkeys()/iteritems()) raises RuntimeError. In Python 2, d.keys() is already a list copy, so this is safe:\nfor k in d.keys():   # snapshot list (list(d) also works and ports to 3)\n    if d[k] == 0:\n        del d[k]\nOr rebuild: d = {k: v for k, v in d.iteritems() if v != 0}. Porting trap: the same loop raises in Python 3, where keys() is a live view.",
     "pattern": "sliding-window"
   },
   {
     "key": "syntax-python-comprehensions",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: nested, set and dict comprehensions.",
+    "front": "Python 3: nested, set and dict comprehensions.",
     "back": "flat = [x for row in grid for x in row]          # outer loop comes first\npairs = [(i, j) for i in range(3) for j in range(i)]\nevens = {x for x in nums if x % 2 == 0}          # set\ninv = {v: k for k, v in d.items()}               # dict"
+  },
+  {
+    "key": "syntax-python2-comprehensions",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: nested, set and dict comprehensions.",
+    "back": "flat = [x for row in grid for x in row]          # outer loop comes first\npairs = [(i, j) for i in xrange(3) for j in xrange(i)]\nevens = {x for x in nums if x % 2 == 0}          # set (2.7+)\ninv = {v: k for k, v in d.iteritems()}           # dict (2.7+)\nPython 2 gotcha: list comprehension variables LEAK (x, i, j still exist afterwards); set/dict comprehensions and generators do not."
   },
   {
     "key": "syntax-python-join-non-strings",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: Gotcha: ' '.join(nums) with a list of ints.",
+    "front": "Python 3: Gotcha: ' '.join(nums) with a list of ints.",
     "back": "TypeError: join only accepts strings. Convert first:\n\" \".join(map(str, nums))   # '1 2 3'"
+  },
+  {
+    "key": "syntax-python2-join-non-strings",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: Gotcha: ' '.join(nums) with a list of ints.",
+    "back": "TypeError: join only accepts strings. Convert first:\n\" \".join(map(str, nums))   # '1 2 3'\nPython 2 nuance: map returns a list here (not an iterator). Joining a unicode with non-ASCII byte strs raises UnicodeDecodeError."
   },
   {
     "key": "syntax-python-max-min-key",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: max/min with key= and default=.",
+    "front": "Python 3: max/min with key= and default=.",
     "back": "longest = max(words, key=len)\ntop = max(cnt, key=cnt.get)     # dict key with the largest value\nlo = min([], default=0)         # no ValueError on empty input\nbest = max(pairs, key=lambda p: (p[1], -p[0]))\nTies return the FIRST maximal element encountered."
+  },
+  {
+    "key": "syntax-python2-max-min-key",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: max/min with key= and default=.",
+    "back": "longest = max(words, key=len)\ntop = max(cnt, key=cnt.get)     # dict key with the largest value\nlo = min(xs) if xs else 0       # no default= in 2.7\nbest = max(pairs, key=lambda p: (p[1], -p[0]))\nTies return the FIRST maximal element encountered. min/max on an empty sequence raise ValueError, and default= is Python 3.4+ only."
   },
   {
     "key": "syntax-python-for-else-and-chained-compare",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: for-else and chained comparisons.",
+    "front": "Python 3: for-else and chained comparisons.",
     "back": "for x in nums:\n    if x == target:\n        break\nelse:\n    print(\"not found\")   # runs only if the loop did NOT break\nok = 0 <= i < n          # chained: 0 <= i and i < n"
+  },
+  {
+    "key": "syntax-python2-for-else-and-chained-compare",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: for-else and chained comparisons.",
+    "back": "for x in nums:\n    if x == target:\n        break\nelse:\n    print \"not found\"   # runs only if the loop did NOT break\nok = 0 <= i < n          # chained: 0 <= i and i < n\nSame as Python 3."
   },
   {
     "key": "syntax-python-float-precision",
     "deck": "syntax",
     "language": "python",
-    "front": "Python: Gotcha: 0.1 + 0.2 == 0.3?",
+    "front": "Python 3: Gotcha: 0.1 + 0.2 == 0.3?",
     "back": "0.1 + 0.2 == 0.3                        # False\nimport math\nmath.isclose(0.1 + 0.2, 0.3)            # True\nfrom fractions import Fraction          # exact rationals (slopes)\nFraction(1, 3) + Fraction(1, 6) == Fraction(1, 2)   # True\nFor slopes/ratios, prefer reduced integer pairs (dy // g, dx // g) as dict keys.",
     "pattern": "math-geometry"
+  },
+  {
+    "key": "syntax-python2-float-precision",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: Gotcha: 0.1 + 0.2 == 0.3?",
+    "back": "0.1 + 0.2 == 0.3                     # False\nabs((0.1 + 0.2) - 0.3) < 1e-9        # True: no math.isclose in 2.7 (3.5+)\nfrom fractions import Fraction       # exact rationals (slopes)\nFraction(1, 3) + Fraction(1, 6) == Fraction(1, 2)   # True\nFor slopes/ratios, prefer reduced integer pairs (dy // g, dx // g) as dict keys (fractions.gcd works; math.gcd is 3.5+).",
+    "pattern": "math-geometry"
+  },
+  {
+    "key": "syntax-python2-true-division",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: Gotcha: avg = total / len(nums) gives 2 for [1, 2, 2]. Why, and how do you fix it?",
+    "back": "total, cnt = 5, 2\ntotal / cnt          # 2: int / int floors in Python 2\ntotal / float(cnt)   # 2.5\ntotal // cnt         # 2: explicit floor division (portable)\n\nfrom __future__ import division   # first statement of the file\ntotal / cnt          # 2.5 from now on, like Python 3\nWhy: Python 2's / picks floor or true division from the operand types. Write // for integer division (mid = (lo + hi) // 2) so the code means the same in both versions."
+  },
+  {
+    "key": "syntax-python2-print-statement",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: print is a statement. Print two values, print without a newline, and print to stderr.",
+    "back": "print a, b               # \"1 2\": comma inserts a space\nprint a,                 # trailing comma: space instead of newline\nprint >>sys.stderr, \"x\"  # to stderr\nprint(a, b)              # prints the TUPLE \"(1, 2)\"!\n\nfrom __future__ import print_function   # print(a, b, sep=\" \", end=\"\") as in 3\nWhy: without the __future__ import the parentheses just build a tuple. print(x) with one argument looks fine, which hides the bug."
+  },
+  {
+    "key": "syntax-python2-range-vs-xrange",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: range(n) vs xrange(n) for a loop over 10^7 indices.",
+    "back": "for i in xrange(n):        # lazy: O(1) memory\n    pass\nidx = range(n)             # builds a real LIST of n ints: O(n) memory\nidx[::-1]; idx.append(n)   # list ops work only on range()\nWhy: Python 2's range returns a list (Python 3's range is the old xrange). Use xrange in loops; range only when you need the list."
+  },
+  {
+    "key": "syntax-python2-iteritems",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: items() vs iteritems() (and keys/values) on a big dict.",
+    "back": "for k, v in d.iteritems():   # lazy iterator over pairs\n    pass\nfor v in d.itervalues():     # also iterkeys()\n    pass\nks = d.keys()                # a new LIST (a copy), not a view\nd.viewkeys() & other         # set-like view, like Python 3 keys()\nWhy: Python 2's items()/keys()/values() copy everything into lists: O(n) extra memory per call. The iter* methods are gone in Python 3."
+  },
+  {
+    "key": "syntax-python2-int-long",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: what happens when an int grows past sys.maxint?",
+    "back": "x = sys.maxint + 1   # silently promoted to long\ntype(x)              # <type 'long'>\nrepr(2**64)          # '18446744073709551616L': L suffix\nstr(2**64)           # '18446744073709551616'\nisinstance(x, (int, long))   # the right integer type check\nWhy: Python 2 has fixed-size int (sys.maxint is platform-dependent) and arbitrary-precision long; arithmetic switches automatically, so there's no overflow. Watch for the L when output is built from repr() or `x`."
+  },
+  {
+    "key": "syntax-python2-str-vs-unicode",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: str vs unicode. What is len(\"\\xc3\\xa9\") (an e-acute in UTF-8), and how do you get characters?",
+    "back": "b = \"\\xc3\\xa9\"            # str = BYTES: len(b) == 2\nu = b.decode(\"utf-8\")    # unicode: len(u) == 1\nu2 = u\"\\u00e9\"           # unicode literal\nout = u.encode(\"utf-8\")  # back to bytes for output\nWhy: Python 2's str is Python 3's bytes; text is the separate unicode type. Indexing, slicing and reversing a UTF-8 str work on bytes. Decode at input, encode at output; non-ASCII source also needs a `# -*- coding: utf-8 -*-` line."
+  },
+  {
+    "key": "syntax-python2-input-vs-raw-input",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: input() vs raw_input() for reading a line of stdin.",
+    "back": "line = raw_input()               # the line as a str (no newline)\nnums = map(int, raw_input().split())   # a list in Python 2\nimport sys\ndata = sys.stdin.read().split()  # fast bulk read\nWhy: Python 2's input() EVALUATES the line as an expression (eval(raw_input())): \"1+1\" becomes 2, and arbitrary text can run code or raise NameError. Python 3 renamed raw_input to input."
+  },
+  {
+    "key": "syntax-python2-mixed-type-comparison",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: Gotcha: what do None < 0, 1 < \"a\" and sorted([3, \"a\", None]) do?",
+    "back": "None < 0                 # True: None is smaller than everything\n1 < \"a\"                  # True: numbers sort before other types\n[1] > 999                # True: arbitrary but consistent type order\nsorted([3, \"a\", None])   # [None, 3, 'a']: no error\nWhy: Python 2 orders unrelated types instead of raising (Python 3 raises TypeError). A bug like comparing an int to a str read from input silently gives a wrong answer."
+  },
+  {
+    "key": "syntax-python2-listcomp-leak",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: Gotcha: x = 10; squares = [x * x for x in range(3)]. What is x now?",
+    "back": "x = 10\nsquares = [x * x for x in range(3)]\nx            # 2: the list comprehension overwrote x\nevens = set(y for y in range(3))   # generator: y does NOT leak\nWhy: Python 2 list comprehensions run in the enclosing scope, so the loop variable leaks and can clobber an outer name. Generator expressions and set/dict comprehensions have their own scope (as everything does in Python 3)."
+  },
+  {
+    "key": "syntax-python2-has-key",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: d.has_key(k) vs k in d.",
+    "back": "if k in d:          # preferred: O(1), works in 2 and 3\n    pass\nif d.has_key(k):    # deprecated, removed in Python 3\n    pass\nif k in d.keys():   # O(n): builds a list, then scans it\n    pass\nWhy: `in` is the same O(1) hash lookup as has_key and works for sets too; has_key raises AttributeError in Python 3. Avoid d.keys() in membership tests in Python 2.",
+    "pattern": "arrays-hashing"
+  },
+  {
+    "key": "syntax-python2-map-filter-zip-lists",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: what do map, filter and zip return?",
+    "back": "doubled = map(lambda x: 2 * x, nums)   # a LIST: indexable, len() works\nodds = filter(lambda x: x % 2, nums)   # a list (a str for a str input)\npairs = zip(a, b)                      # a list of tuples\nfrom itertools import imap, ifilter, izip   # lazy versions\nWhy: Python 2 builds the whole result eagerly (Python 3 returns one-shot iterators). Use the itertools i* versions, or generator expressions, for big inputs."
+  },
+  {
+    "key": "syntax-python2-new-style-class",
+    "deck": "syntax",
+    "language": "python2",
+    "front": "Python 2: define a class (e.g. a TrieNode or LRU node) and call the parent constructor.",
+    "back": "class Node(object):              # inherit object: a new-style class\n    def __init__(self, val):\n        self.val = val\n\nclass Leaf(Node):\n    def __init__(self, val):\n        super(Leaf, self).__init__(val)   # no bare super() in Python 2\nWhy: `class Node:` creates an old-style class, where super(), properties and __slots__ don't work as expected. Python 2's super needs the class and self; zero-argument super() is Python 3 only."
   }
 ]

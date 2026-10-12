@@ -87,5 +87,5 @@ async function pickerFlow(page: Page) {
   await page.getByRole("button", { name: /cancel/i }).click();
 
   await page.getByRole("tab", { name: /what's due/i }).click();
-  await expect(page.getByRole("switch", { name: /include both languages/i })).toBeVisible();
+  await expect(page.getByRole("switch", { name: /include all languages/i })).toBeVisible();
 }

@@ -56,7 +56,7 @@ function captureSessionIds(page: Page) {
   captureStudySessions(page, sessionIds);
 }
 
-function itemLanguage(page: Page, name: "C++" | "Python") {
+function itemLanguage(page: Page, name: "C++" | "Python 3") {
   // The per-item switcher (the global one in the shell is labelled "Preferred language").
   return page.getByRole("group", { name: "Language", exact: true }).getByRole("button", { name, exact: true });
 }
@@ -90,7 +90,7 @@ test("member: read solution → recall → save, then friends' solutions unlock"
   await expect(page.getByTestId("patterns-hidden")).toBeVisible();
   await page.getByRole("switch", { name: "Hide patterns" }).click();
 
-  await itemLanguage(page, "Python").click();
+  await itemLanguage(page, "Python 3").click();
   await page.getByRole("button", { name: "Start attempt" }).click();
   const flow = page.getByTestId("attempt-in-progress");
   await expect(flow).toBeVisible();
@@ -146,7 +146,7 @@ test("member: read solution → recall → save, then friends' solutions unlock"
   // Insights aren't in the page payload; they load when the row is expanded.
   const history = page.getByTestId("attempt-row").first();
   await expect(history.getByText("Read solution")).toBeVisible();
-  await expect(history.getByText("Python")).toBeVisible();
+  await expect(history.getByText("Python 3")).toBeVisible();
   await expect(history.getByText(insight)).toHaveCount(0);
   await history.getByRole("button", { name: "Show insight & code" }).click();
   await expect(history.getByText(insight)).toBeVisible({ timeout: 15_000 });
@@ -162,9 +162,9 @@ test("admin: solve in the other language shows past insights and both solutions 
   await page.goto(`/problems/${problem.slug}`);
 
   await expect(page.getByRole("heading", { level: 1, name: problem.title })).toBeVisible();
-  // The DB-inserted C++ solve unlocks the friends panel and offers Python.
+  // The DB-inserted C++ solve unlocks the friends panel and offers Python 3.
   await expect(page.locator("#main").getByTestId("friends-locked")).toHaveCount(0);
-  await page.getByRole("button", { name: "Solve in Python" }).click();
+  await page.getByRole("button", { name: "Solve in Python 3" }).click();
 
   const flow = page.getByTestId("attempt-in-progress");
   await flow.getByRole("button", { name: "I'm done" }).click();
@@ -178,7 +178,7 @@ test("admin: solve in the other language shows past insights and both solutions 
   const sideBySide = results.getByTestId("side-by-side");
   await expect(sideBySide).toBeVisible();
   await expect(sideBySide.getByText("C++")).toBeVisible();
-  await expect(sideBySide.getByText("Python")).toBeVisible();
+  await expect(sideBySide.getByText("Python 3")).toBeVisible();
   await expect(sideBySide.locator(".monaco-editor").first().locator(".view-lines")).toContainText(ADMIN_CODE, {
     timeout: 30_000,
   });

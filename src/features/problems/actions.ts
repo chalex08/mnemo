@@ -38,7 +38,7 @@ import {
 } from "./detail-queries";
 import { getFriendSolutionCode, getFriendSolutions, type FriendSolution } from "./friends";
 
-const languageSchema = z.enum(LANGUAGE_IDS as [Language, ...Language[]]);
+const languageSchema = z.enum(LANGUAGE_IDS);
 
 const saveAttemptSchema = z
   .object({

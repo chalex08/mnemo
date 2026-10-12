@@ -8,12 +8,13 @@
  * For each pattern:
  *   - C++: PRELUDE + templateCpp is checked with `g++ -std=c++20 -fsyntax-only`.
  *     Templates are LeetCode-style snippets: no #includes and no `using namespace std;` (the prelude adds both).
- *   - Python: templatePython is checked with `python3 -m py_compile`. Templates carry their own imports.
- *   - Smoke test (optional, content/smoke/<slug>.cpp and .py): the C++ file is appended to PRELUDE + template
- *     and must define main(); the .py file is appended to the template. Both are run and their stdout must match
- *     exactly, which proves the two templates behave identically on the same inputs.
+ *   - Python 3: templatePython is checked with `python3 -m py_compile`. Templates carry their own imports.
+ *   - Python 2: templatePython2 is checked with `python2 -m py_compile` (Python 2.7). Templates carry their own imports.
+ *   - Smoke test (optional, content/smoke/<slug>.cpp, <slug>.py and <slug>.py2.py): the C++ file is appended to
+ *     PRELUDE + template and must define main(); each Python file is appended to its template. All three are run
+ *     and their stdout must match exactly, which proves the templates behave identically on the same inputs.
  *
- * Needs g++ (GCC >= 11) and Python 3 on PATH. Override with CXX=... / PYTHON=... .
+ * Needs g++ (GCC >= 11), Python 3 and Python 2.7 on PATH. Override with CXX=... / PYTHON=... / PYTHON2=... .
  * Exits non-zero on any compile error, runtime error or output mismatch.
  */
 import { spawnSync } from "node:child_process";
@@ -25,7 +26,7 @@ const PRELUDE = "#include <bits/stdc++.h>\nusing namespace std;\n";
 const CONTENT_DIR = import.meta.dirname;
 const SMOKE_DIR = path.join(CONTENT_DIR, "smoke");
 
-type PatternTemplates = { slug: string; templateCpp?: string; templatePython?: string };
+type PatternTemplates = { slug: string; templateCpp?: string; templatePython?: string; templatePython2?: string };
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(name);
@@ -37,15 +38,26 @@ function run(cmd: string, args: string[], opts: { cwd?: string } = {}) {
   return { ok: r.status === 0 && !r.error, out: (r.stdout ?? "").replace(/\r\n/g, "\n"), err: `${r.stderr ?? ""}${r.error?.message ?? ""}` };
 }
 
-function pickPython(): string {
-  if (process.env.PYTHON) return process.env.PYTHON;
-  for (const cand of ["python3", "python"]) if (run(cand, ["--version"]).ok) return cand;
-  throw new Error("Python 3 not found (set PYTHON=...)");
+/** First candidate whose `--version` reports `major` (Python 2 prints its version on stderr). */
+function pickPython(major: 2 | 3, envVar: string, candidates: string[][]): string[] {
+  const fromEnv = process.env[envVar];
+  if (fromEnv) return [fromEnv];
+  for (const cand of candidates) {
+    const r = run(cand[0], [...cand.slice(1), "--version"]);
+    if (r.ok && new RegExp(`Python ${major}\\.`).test(r.out + r.err)) return cand;
+  }
+  throw new Error(`Python ${major} not found (set ${envVar}=...)`);
 }
 
 const CXX = process.env.CXX ?? "g++";
-const PY = pickPython();
+const PY3 = pickPython(3, "PYTHON", [["python3"], ["python"]]);
+const PY2 = pickPython(2, "PYTHON2", [["python2"], ["python2.7"], ["py", "-2"], ["python"]]);
 const CXXFLAGS = ["-std=c++20", "-Wall", "-Wextra", "-Werror=return-type"];
+
+const PYTHONS = [
+  { name: "Python 3", field: "templatePython", cmd: PY3, smoke: (slug: string) => `${slug}.py` },
+  { name: "Python 2", field: "templatePython2", cmd: PY2, smoke: (slug: string) => `${slug}.py2.py` },
+] as const;
 
 const file = path.resolve(arg("--file") ?? path.join(CONTENT_DIR, "patterns.json"));
 const only = arg("--only")?.split(",").map((s) => s.trim()).filter(Boolean);
@@ -59,9 +71,7 @@ try {
   for (const p of patterns) {
     const fail = (what: string, detail: string) => failures.push(`${p.slug}: ${what}\n${detail.trim().split("\n").slice(0, 25).join("\n")}`);
     const cpp = p.templateCpp ?? "";
-    const py = p.templatePython ?? "";
     if (!cpp.trim()) fail("missing templateCpp", "");
-    if (!py.trim()) fail("missing templatePython", "");
 
     // 1. Syntax / compile checks.
     if (cpp.trim()) {
@@ -70,20 +80,24 @@ try {
       const r = run(CXX, [...CXXFLAGS, "-fsyntax-only", f]);
       if (!r.ok) fail("C++ template does not compile", r.err);
     }
-    if (py.trim()) {
-      const f = path.join(work, `${p.slug}.py`);
-      writeFileSync(f, py);
-      const r = run(PY, ["-m", "py_compile", f]);
-      if (!r.ok) fail("Python template does not compile", r.err);
+    for (const py of PYTHONS) {
+      const src = p[py.field] ?? "";
+      if (!src.trim()) {
+        fail(`missing ${py.field}`, "");
+        continue;
+      }
+      const f = path.join(work, `${p.slug}_${py.field}.py`);
+      writeFileSync(f, src);
+      const r = run(py.cmd[0], [...py.cmd.slice(1), "-m", "py_compile", f]);
+      if (!r.ok) fail(`${py.name} template does not compile`, r.err);
     }
 
-    // 2. Smoke tests: same inputs, identical stdout in both languages.
+    // 2. Smoke tests: same inputs, identical stdout in every language.
     const smokeCpp = path.join(SMOKE_DIR, `${p.slug}.cpp`);
-    const smokePy = path.join(SMOKE_DIR, `${p.slug}.py`);
-    const hasCpp = existsSync(smokeCpp);
-    const hasPy = existsSync(smokePy);
-    if (hasCpp !== hasPy) fail("smoke test exists for only one language", "");
-    if (!hasCpp || !hasPy) continue;
+    const smokePys = PYTHONS.map((py) => path.join(SMOKE_DIR, py.smoke(p.slug)));
+    const present = [smokeCpp, ...smokePys].map((f) => existsSync(f));
+    if (present.some(Boolean) && !present.every(Boolean)) fail("smoke test is missing for some languages", "");
+    if (!present.every(Boolean)) continue;
     smokeCount++;
 
     const src = path.join(work, `${p.slug}-smoke.cpp`);
@@ -97,21 +111,22 @@ try {
     const cppRun = run(exe, []);
     if (!cppRun.ok) fail("C++ smoke test failed at runtime", cppRun.err);
 
-    const pyFile = path.join(work, `${p.slug}_smoke.py`);
-    writeFileSync(pyFile, `${py}\n# ---- smoke ----\n${readFileSync(smokePy, "utf8")}`);
-    const pyRun = run(PY, [pyFile]);
-    if (!pyRun.ok) fail("Python smoke test failed at runtime", pyRun.err);
-
-    if (cppRun.ok && pyRun.ok) {
-      if (!cppRun.out.trim()) fail("smoke test printed nothing", "");
-      else if (cppRun.out !== pyRun.out) fail("C++ and Python smoke output differ", `--- C++\n${cppRun.out}--- Python\n${pyRun.out}`);
-    }
+    PYTHONS.forEach((py, i) => {
+      const pyFile = path.join(work, `${p.slug}_${py.field}_smoke.py`);
+      writeFileSync(pyFile, `${p[py.field] ?? ""}\n# ---- smoke ----\n${readFileSync(smokePys[i], "utf8")}`);
+      const pyRun = run(py.cmd[0], [...py.cmd.slice(1), pyFile]);
+      if (!pyRun.ok) fail(`${py.name} smoke test failed at runtime`, pyRun.err);
+      else if (cppRun.ok && cppRun.out !== pyRun.out) fail(`C++ and ${py.name} smoke output differ`, `--- C++\n${cppRun.out}--- ${py.name}\n${pyRun.out}`);
+    });
+    if (cppRun.ok && !cppRun.out.trim()) fail("smoke test printed nothing", "");
   }
 } finally {
   rmSync(work, { recursive: true, force: true });
 }
 
-console.log(`Checked ${patterns.length} pattern(s) x 2 languages; ${smokeCount} cross-language smoke test(s). [${CXX}, ${PY}]`);
+console.log(
+  `Checked ${patterns.length} pattern(s) x 3 languages; ${smokeCount} cross-language smoke test(s). [${CXX}, ${PY3.join(" ")}, ${PY2.join(" ")}]`,
+);
 if (failures.length) {
   console.error(`\n${failures.length} failure(s):\n\n${failures.join("\n\n")}`);
   process.exit(1);

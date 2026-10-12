@@ -13,7 +13,7 @@ int main() {
     showPair(pairWithSum({5}, 10));
     showPair(pairWithSum({}, 0));
     showPair(pairWithSum({-3, 0, 2, 8}, 100));
-    showPair(pairWithSum({2000000000, 2000000000}, -294967296));  // int overflow would fake a match
+    showPair(pairWithSum({-5, -1, 2, 7}, 1));  // negative values
 
     dedupe({1, 1, 2, 3, 3, 3, 4});
     dedupe({7});

@@ -81,6 +81,14 @@ describe("tokenize (C++)", () => {
 });
 
 describe("tokenize (Python)", () => {
+  it("tokenizes Python 2 with the Python scanner (comments dropped, indentation kept)", () => {
+    const py2 = "for i in xrange(n):  # loop\n    print i\n";
+    expect(tokenize(py2, "python2")).toEqual([
+      "for", "i", "in", "xrange", "(", "n", ")", ":", NEWLINE, INDENT, "print", "i", NEWLINE, DEDENT,
+    ]);
+    expect(stripComments(py2, "python2")).not.toContain("#");
+  });
+
   it("emits NEWLINE / INDENT / DEDENT structure", () => {
     expect(tokenize("if x:\n    y = 1\nz", "python")).toEqual([
       "if", "x", ":", NEWLINE, INDENT, "y", "=", "1", NEWLINE, DEDENT, "z", NEWLINE,

@@ -20,6 +20,7 @@ import {
   getPatternMastery,
 } from "@/features/patterns/queries";
 import { getCurrentUser } from "@/lib/auth";
+import { pitfallsOf, templatesOf } from "@/features/patterns/language-fields";
 import { isLanguage } from "@/lib/language";
 
 type Props = {
@@ -85,9 +86,9 @@ export default async function PatternDetailPage({ params, searchParams }: Props)
         <TemplateSection
           patternId={pattern.id}
           slug={pattern.slug}
-          templates={{ cpp: pattern.templateCpp, python: pattern.templatePython }}
+          templates={templatesOf(pattern)}
           pitfallsCommon={pattern.pitfallsCommon}
-          pitfallsByLanguage={{ cpp: pattern.pitfallsCpp, python: pattern.pitfallsPython }}
+          pitfallsByLanguage={pitfallsOf(pattern)}
           mastery={mastery}
         />
 

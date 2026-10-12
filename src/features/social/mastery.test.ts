@@ -62,7 +62,7 @@ describe("computeMasteryForUsers (adapter over @/lib/mastery)", () => {
     expect(m.cpp).toBe(0.8); // mature template + 3 clean solves
     expect(m.python).toBe(0.08); // one hinted solve of three
     expect(m.combined).toBe(0.8); // the better language
-    expect(m.mastered).toEqual({ cpp: true, python: false, combined: true });
+    expect(m.mastered).toEqual({ cpp: true, python: false, python2: false, combined: true });
     expect(countMastered([m], "combined")).toBe(1);
   });
 

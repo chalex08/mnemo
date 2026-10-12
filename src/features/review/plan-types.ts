@@ -4,7 +4,7 @@
  */
 import type { Difficulty, Language, ReviewItemType } from "@/types";
 
-/** Session language choice: one language, or both. */
+/** Session language choice: one language, or "both" (every language). */
 export type PlanLanguage = Language | "both";
 
 /** One due review item, already hydrated with a title and link. */

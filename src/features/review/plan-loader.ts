@@ -10,6 +10,7 @@ import { attempts, challenges, patterns, problemPatterns, problems, profiles, re
 import { computeMasteryByView } from "@/lib/mastery";
 import { countNewFlashcardsIntroducedSince, getDueItems, getItemsReviewedSince } from "@/lib/srs";
 import { startOfDay } from "@/lib/srs/core";
+import { byLanguage } from "@/lib/language";
 import type { Language } from "@/types";
 
 import type { PlanLanguage, PlannerDueItem, PlannerInput, PlannerPattern, PlanStep } from "./plan-types";
@@ -124,16 +125,15 @@ async function loadPatterns(userId: string): Promise<PlannerPattern[]> {
     });
     problemsByPattern.set(l.patternId, list);
   }
-  const pythonById = new Map(mastery.python.map((m) => [m.patternId, m]));
+  const byId = byLanguage((l) => new Map(mastery[l].map((m) => [m.patternId, m])));
   return mastery.cpp.map((cpp) => {
-    const py = pythonById.get(cpp.patternId);
     return {
       patternId: cpp.patternId,
       slug: cpp.slug,
       name: cpp.name,
       orderIndex: cpp.orderIndex,
-      mastery: { cpp: cpp.score, python: py?.score ?? 0 },
-      mastered: { cpp: cpp.mastered, python: py?.mastered ?? false },
+      mastery: byLanguage((l) => byId[l].get(cpp.patternId)?.score ?? 0),
+      mastered: byLanguage((l) => byId[l].get(cpp.patternId)?.mastered ?? false),
       problems: problemsByPattern.get(cpp.patternId) ?? [],
     };
   });

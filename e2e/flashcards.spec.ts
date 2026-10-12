@@ -33,7 +33,7 @@ test("overview lists the decks", async ({ page }) => {
   await loginAs(page, "member");
   await page.goto("/flashcards");
   await expect(page.getByRole("heading", { level: 1, name: "Flashcards" })).toBeVisible();
-  for (const name of [/^Trigger/, /^C\+\+ syntax/, /^Python syntax/, /^Complexity/]) {
+  for (const name of [/^Trigger/, /^C\+\+ syntax/, /^Python 3 syntax/, /^Python 2 syntax/, /^Complexity/]) {
     await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
   }
   await expect(page.getByRole("link", { name: /Study all due/ })).toBeVisible();

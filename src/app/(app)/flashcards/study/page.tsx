@@ -43,7 +43,7 @@ export default async function FlashcardStudyPage({ searchParams }: { searchParam
         ? `${LANGUAGES[language].displayName} syntax`
         : DECK_LABELS[params.deck];
   const scope = [
-    params.deck === "all" ? (language ? `${LANGUAGES[language].displayName} + language-neutral` : "Both languages") : null,
+    params.deck === "all" ? (language ? `${LANGUAGES[language].displayName} + language-neutral` : "All languages") : null,
     params.mine ? "my cards only" : null,
   ]
     .filter(Boolean)
@@ -64,7 +64,7 @@ export default async function FlashcardStudyPage({ searchParams }: { searchParam
                 <StudyLanguageSwitch params={params} value={language ?? settings.preferredLanguage} />
                 {params.deck === "all" && language ? (
                   <Button asChild variant="ghost" size="sm">
-                    <Link href={studyHref({ ...params, language: "both" })}>Both languages</Link>
+                    <Link href={studyHref({ ...params, language: "both" })}>All languages</Link>
                   </Button>
                 ) : null}
               </>

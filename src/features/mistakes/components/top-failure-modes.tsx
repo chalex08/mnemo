@@ -1,19 +1,20 @@
 import Link from "next/link";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { LANGUAGE_IDS, type Language } from "@/lib/language";
 import { cn } from "@/lib/utils";
 import { mistakeCategoryLabel } from "../categories";
 import { LANGUAGE_SERIES } from "../chart-data";
 import { mistakesHref } from "../filters";
 import type { CategoryStat } from "../stats-core";
 
-type LangKey = "cpp" | "python" | "unspecified";
+type LangKey = Language | "unspecified";
 
 function displayLabel(mode: CategoryStat): string {
-  // A syntax bucket that is all one language reads better as "Python syntax".
+  // A syntax bucket that is all one language reads better as "Python 3 syntax".
   if (mode.category === "language_syntax" && mode.unspecified === 0) {
-    if (mode.cpp === 0 && mode.python > 0) return mistakeCategoryLabel(mode.category, "python");
-    if (mode.python === 0 && mode.cpp > 0) return mistakeCategoryLabel(mode.category, "cpp");
+    const used = LANGUAGE_IDS.filter((l) => mode[l] > 0);
+    if (used.length === 1) return mistakeCategoryLabel(mode.category, used[0]);
   }
   return mode.label;
 }

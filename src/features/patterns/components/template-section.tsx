@@ -56,7 +56,7 @@ function CopyButton({ code, language }: { code: string; language: Language }) {
 }
 
 /**
- * Template viewer for a pattern page: C++/Python switch (defaults to the global language),
+ * Template viewer for a pattern page: language switch (defaults to the global language),
  * side-by-side view, copy, hide-comments, the selected language's pitfalls, and the
  * "Drill this template" / "Add to review queue" actions for the selected language.
  */

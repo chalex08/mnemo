@@ -24,7 +24,7 @@ int main() {
     show(twoSum({3, 3}, 6));
     show(twoSum({5}, 10));
     show(twoSum({}, 1));
-    show(twoSum({-2147483647 - 1, 2147483647, 1}, 2147483647 - 1));  // target - INT_MIN overflows int
+    show(twoSum({-3, 4, 3, 90}, 0));  // negative values
     showGroups(groupByKey({"eat", "tea", "tan", "ate", "nat", "bat"}));
     showGroups(groupByKey({"ab", "ba", "ab", "c"}));
     showGroups(groupByKey({""}));

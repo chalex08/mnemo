@@ -3,6 +3,8 @@
  */
 import { z } from "zod";
 
+import { LANGUAGE_IDS, isLanguage, type Language } from "@/lib/language";
+
 export const FLASHCARD_DECKS = ["trigger", "syntax", "complexity"] as const;
 export const DECK_LABELS: Record<(typeof FLASHCARD_DECKS)[number], string> = {
   trigger: "Trigger",
@@ -15,7 +17,7 @@ export const BACK_MAX = 4000;
 export const SEARCH_MAX = 200;
 export const BROWSE_PAGE_SIZE = 30;
 
-const languageSchema = z.enum(["cpp", "python"]);
+const languageSchema = z.enum(LANGUAGE_IDS);
 const deckSchema = z.enum(FLASHCARD_DECKS);
 
 const cardFields = {
@@ -73,8 +75,8 @@ export function first(v: string | string[] | undefined): string | undefined {
 
 export const STUDY_DECKS = ["trigger", "syntax", "complexity", "all"] as const;
 export type StudyDeck = (typeof STUDY_DECKS)[number];
-/** "both" = no language filter. Absent = the user's preferred language. */
-export type StudyLanguage = "cpp" | "python" | "both";
+/** "both" = no language filter (every language). Absent = the user's preferred language. */
+export type StudyLanguage = Language | "both";
 
 export type StudyParams = {
   deck: StudyDeck;
@@ -91,7 +93,7 @@ export function parseStudyParams(sp: RawSearchParams): StudyParams {
   const language = first(sp.language);
   return {
     deck: (STUDY_DECKS as readonly string[]).includes(deck ?? "") ? (deck as StudyDeck) : "all",
-    language: language === "cpp" || language === "python" || language === "both" ? language : null,
+    language: isLanguage(language) || language === "both" ? language : null,
     mine: first(sp.mine) === "1",
     includeNew: first(sp.new) !== "0",
   };
@@ -99,7 +101,7 @@ export function parseStudyParams(sp: RawSearchParams): StudyParams {
 
 export const BROWSE_DECKS = ["all", ...FLASHCARD_DECKS] as const;
 export type BrowseDeck = (typeof BROWSE_DECKS)[number];
-export const BROWSE_LANGS = ["all", "cpp", "python", "neutral"] as const;
+export const BROWSE_LANGS = ["all", ...LANGUAGE_IDS, "neutral"] as const;
 export type BrowseLang = (typeof BROWSE_LANGS)[number];
 
 export type BrowseParams = {

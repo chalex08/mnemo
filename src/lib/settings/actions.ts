@@ -9,7 +9,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { LANGUAGE_IDS, type Language } from "@/lib/language";
 import { isValidTimeZone, updateUserSettings } from "./index";
 
-const languageSchema = z.enum(LANGUAGE_IDS as [Language, ...Language[]]);
+const languageSchema = z.enum(LANGUAGE_IDS);
 
 /** Persists the user's preferred code language (used by the global language toggle). */
 export async function setPreferredLanguageAction(language: Language): Promise<void> {

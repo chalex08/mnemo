@@ -5,7 +5,7 @@
  * Rules, applied in order against a single time budget:
  *
  *  a. Budget = clamp(round(minutes), 1, 240) * 60 seconds (non-finite minutes -> 1).
- *  b. Language filter: for a single-language session ("cpp" / "python"), only template/problem
+ *  b. Language filter: for a single-language session ("cpp" / "python" / "python2"), only template/problem
  *     due items in that language are considered; flashcard/recognition items always pass.
  *     "both" considers every due item. Filtered-out items are not counted as skipped.
  *  c. Due reviews first, in the given order (oldest due first). Greedy: an item is added when its
@@ -21,9 +21,11 @@
  *     challenge.language ?? (session "both" ? preferredLanguage : session language).
  *  e. Then ONE new problem from the next unmastered pattern in learning order (orderIndex asc,
  *     then slug). Single language L: the first pattern not mastered in L that has a candidate not
- *     attempted in L and not already in the plan. "both": the first pattern unmastered in either
- *     language; try the further-behind unmastered language first (lower mastery, tie ->
- *     preferredLanguage), then the other unmastered language, then move on to the next pattern.
+ *     attempted in L and not already in the plan. "both" (all languages): only the user's active
+ *     languages count — preferredLanguage plus any language with mastery > 0 on some pattern — so
+ *     a language the user never touched is not pushed on them. The first pattern unmastered in an
+ *     active language; try the further-behind unmastered language first (lower mastery, tie ->
+ *     preferredLanguage, then LANGUAGE_IDS order), then the others, then the next pattern.
  *     Candidates: easy < medium < hard, then title. Added only if `newProblemSeconds` fits
  *     (all candidates cost the same, so the first chosen candidate decides).
  *  f. Then a recognition sprint with the remaining time:
@@ -32,6 +34,7 @@
  *  g. totalSeconds = sum of step estimates, which never exceeds the budget.
  */
 import type { Difficulty, Language, ReviewItemType } from "@/types";
+import { LANGUAGE_IDS } from "@/lib/language";
 import { problemHref as problemLink } from "@/lib/links";
 import type {
   PlanLanguage,
@@ -225,13 +228,18 @@ function sortCandidates(problems: PlannerCandidateProblem[]): PlannerCandidatePr
   );
 }
 
-function languagesToTry(pattern: PlannerPattern, input: PlannerInput): Language[] {
+/** Languages a "both" session plans new problems in: the preferred one plus any with progress. */
+export function activeLanguages(input: Pick<PlannerInput, "preferredLanguage" | "patterns">): Language[] {
+  const preferred = input.preferredLanguage;
+  const others = LANGUAGE_IDS.filter((l) => l !== preferred && input.patterns.some((p) => p.mastery[l] > 0));
+  return [preferred, ...others];
+}
+
+function languagesToTry(pattern: PlannerPattern, input: PlannerInput, active: Language[]): Language[] {
   if (input.language !== "both") {
     return pattern.mastered[input.language] ? [] : [input.language];
   }
-  const preferred = input.preferredLanguage;
-  const other: Language = preferred === "cpp" ? "python" : "cpp";
-  const unmastered = [preferred, other].filter((l) => !pattern.mastered[l]);
+  const unmastered = active.filter((l) => !pattern.mastered[l]);
   // Stable sort keeps preferred first on ties.
   return unmastered.sort((a, b) => pattern.mastery[a] - pattern.mastery[b]);
 }
@@ -245,8 +253,9 @@ function pickNewProblem(
   const patterns = [...input.patterns].sort(
     (a, b) => a.orderIndex - b.orderIndex || compareText(a.slug, b.slug),
   );
+  const active = activeLanguages(input);
   for (const pattern of patterns) {
-    const langs = languagesToTry(pattern, input);
+    const langs = languagesToTry(pattern, input, active);
     if (langs.length === 0) continue;
     const candidates = sortCandidates(pattern.problems);
     for (const lang of langs) {

@@ -12,8 +12,9 @@ import type {
   ReviewItemType,
   ReviewRating,
 } from "@/types";
+import { LANGUAGE_IDS, isLanguage } from "@/lib/language";
 
-/** Item types that are scheduled separately per language (C++ and Python each have their own card). */
+/** Item types that are scheduled separately per language (C++, Python 3 and Python 2 each have their own card). */
 export const LANGUAGE_ITEM_TYPES = ["template", "problem"] as const;
 /** Item types that are language-neutral (one card per user). */
 export const NEUTRAL_ITEM_TYPES = ["flashcard", "recognition"] as const;
@@ -54,9 +55,9 @@ export function normalizeItemLanguage(
     throw new Error(`Unknown review item type "${String(itemType)}"`);
   }
   if (isLanguageItemType(itemType)) {
-    if (language !== "cpp" && language !== "python") {
+    if (!isLanguage(language)) {
       throw new Error(
-        `Review items of type "${itemType}" require a language ("cpp" | "python"); got ${JSON.stringify(language)}`,
+        `Review items of type "${itemType}" require a language (${LANGUAGE_IDS.join(" | ")}); got ${JSON.stringify(language)}`,
       );
     }
     return language;

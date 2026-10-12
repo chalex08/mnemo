@@ -33,8 +33,8 @@ const FEATURES = [
   },
   {
     icon: CodeXmlIcon,
-    title: "C++ & Python",
-    description: "Every template and solution in both languages. Switch with one click.",
+    title: "C++, Python 3 & Python 2",
+    description: "Every template and solution in all three languages. Switch with one click.",
   },
   {
     icon: UsersIcon,
@@ -71,7 +71,7 @@ export default function LandingPage() {
           </h1>
           <p className="mt-5 max-w-xl text-base text-muted-foreground text-pretty sm:text-lg">
             Mnemo helps you memorise LeetCode patterns with spaced repetition and deliberate
-            practice, in C++ and Python, alongside your friends.
+            practice, in C++, Python 3 or Python 2, alongside your friends.
           </p>
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
             <Button asChild size="lg" className="px-5">

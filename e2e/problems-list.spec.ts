@@ -83,14 +83,14 @@ test("status filter is read from the URL", async ({ page, isMobile }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Problems" })).toBeVisible();
   // The per-list switcher (the shell's global one is labelled "Preferred language").
   await expect(
-    page.getByRole("group", { name: "Language", exact: true }).getByRole("button", { name: "Python", pressed: true }),
+    page.getByRole("group", { name: "Language", exact: true }).getByRole("button", { name: "Python 3", pressed: true }),
   ).toBeVisible();
 
   await openFilters(page, isMobile);
   await expect(page.getByRole("combobox", { name: "Status" })).toHaveText(/Unattempted/);
   await closeFilters(page, isMobile);
 
-  // Every visible row is unattempted in Python (or nothing matches).
+  // Every visible row is unattempted in Python 3 (or nothing matches).
   const statuses = rows(page).locator('[data-testid="problem-status"]');
   const count = await statuses.count();
   if (count === 0) {

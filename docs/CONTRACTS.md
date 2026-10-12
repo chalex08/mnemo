@@ -256,13 +256,21 @@ The proxy is optimistic only: pages and actions still call the helpers above.
 `@/lib/language` (server and client safe):
 
 ```ts
-type Language = "cpp" | "python";
+type Language = "cpp" | "python" | "python2";
 LANGUAGES: Record<Language, { id; displayName; monacoId; extension; tabSize }>
-// cpp:    { displayName: "C++",    monacoId: "cpp",    extension: "cpp", tabSize: 2 }
-// python: { displayName: "Python", monacoId: "python", extension: "py",  tabSize: 4 }
-LANGUAGE_IDS: Language[]
+// cpp:     { displayName: "C++",      monacoId: "cpp",    extension: "cpp", tabSize: 2 }
+// python:  { displayName: "Python 3", monacoId: "python", extension: "py",  tabSize: 4 }
+// python2: { displayName: "Python 2", monacoId: "python", extension: "py",  tabSize: 4 }
+LANGUAGE_IDS: readonly ["cpp", "python", "python2"]   // display order
 isLanguage(value): value is Language
+isPythonLanguage(language): boolean                    // python or python2 (shared tokenizer / editor mode)
+byLanguage(fn): Record<Language, T>                    // one entry per language
 ```
+
+Python 3 and Python 2 are **separate languages**: separate templates, syntax cards, review items, mastery and
+stats. The id `"python"` means Python 3 (it predates Python 2 support, so existing rows keep their meaning).
+Code must not assume exactly two languages: iterate `LANGUAGE_IDS` / use `byLanguage` instead of writing
+`{ cpp, python }` literals. Where the UI offers "both" (queues, study, session builder) it means every language.
 
 `@/lib/use-language` (client only) — the global language toggle, persisted in `user_settings.preferred_language`
 so it follows the user across devices:
@@ -317,7 +325,7 @@ signed-in user. `isValidTimeZone(tz)` is exported from `@/lib/settings`.
 
 | `itemType` | `refId` | `language` |
 |---|---|---|
-| `template` | `patterns.id` | **required** — C++ and Python are scheduled independently |
+| `template` | `patterns.id` | **required** — each language (C++, Python 3, Python 2) is scheduled independently |
 | `problem` | `problems.id` | **required** |
 | `flashcard` | `flashcards.id` | **must be omitted** |
 | `recognition` | `recognition_items.id` | **must be omitted** |
@@ -553,8 +561,10 @@ the syntax-language rule, and unknown keys.
 // content/patterns.json  (required: slug, name, category, orderIndex, summary)
 { "slug": "two-pointers", "name": "Two Pointers", "category": "Arrays & Strings", "orderIndex": 10,
   "summary": "…", "triggers": ["sorted array", "pair with target sum"],
-  "templateCpp": "…", "templatePython": "…", "timeComplexity": "O(n)", "spaceComplexity": "O(1)",
-  "pitfallsCommon": ["…"], "pitfallsCpp": ["…"], "pitfallsPython": ["…"], "notesMd": "…" }
+  "templateCpp": "…", "templatePython": "…", "templatePython2": "…", "timeComplexity": "O(n)", "spaceComplexity": "O(1)",
+  "pitfallsCommon": ["…"], "pitfallsCpp": ["…"], "pitfallsPython": ["…"], "pitfallsPython2": ["…"], "notesMd": "…" }
+// templatePython / pitfallsPython are Python 3; templatePython2 / pitfallsPython2 are Python 2.7.
+// `TEMPLATE_FIELD` / `PITFALLS_FIELD` / `templatesOf` / `pitfallsOf` in src/features/patterns/language-fields.ts map languages to columns.
 
 // content/problems.json  (patterns = pattern slugs)
 { "slug": "two-sum-ii-input-array-is-sorted", "title": "Two Sum II - Input Array Is Sorted",
@@ -563,9 +573,10 @@ the syntax-language rule, and unknown keys.
 
 // content/flashcards.json  (language required for deck "syntax", forbidden otherwise; pattern = optional slug)
 { "key": "syntax-cpp-sort-descending", "deck": "syntax", "language": "cpp", "front": "…", "back": "…" }
-// Cross-language pair: same <pair>, one card per language (content/validate.ts checks both sides exist).
+// Cross-language pair: same <pair>, one card per language (content/validate.ts checks all three exist).
 { "key": "syntax.heap-min.cpp", "deck": "syntax", "language": "cpp", "front": "…", "back": "…" }
 { "key": "syntax.heap-min.python", "deck": "syntax", "language": "python", "front": "…", "back": "…" }
+{ "key": "syntax.heap-min.python2", "deck": "syntax", "language": "python2", "front": "…", "back": "…" }
 { "key": "trigger-sorted-pair-sum", "deck": "trigger", "front": "…", "back": "…", "pattern": "two-pointers" }
 
 // content/recognition.json  (pattern = slug, problem = optional slug)
@@ -573,10 +584,10 @@ the syntax-language rule, and unknown keys.
   "dataStructure": "Array", "complexity": "O(n) time, O(1) space", "problem": "two-sum-ii-input-array-is-sorted" }
 ```
 
-**Syntax pairs:** the key convention `syntax.<pair>.<cpp|python>` is the source of truth for C++/Python
-pairs (no column; CR-002 was deferred). `parseSyntaxKey` in `src/features/flashcards/pairing.ts` reads it
-(and still accepts the older `syntax-<lang>-<concept>` form); the compare view shows every such pair.
-After `db:seed` the content has 39 pairs. `npx tsx content/validate.ts` checks the content files.
+**Syntax pairs:** the key convention `syntax.<pair>.<cpp|python|python2>` is the source of truth for
+cross-language pairs (no column; CR-002 was deferred). `parseSyntaxKey` in `src/features/flashcards/pairing.ts` reads it
+(and still accepts the older `syntax-<lang>-<concept>` form); the compare view shows every concept that exists in at least two languages.
+After `db:seed` the content has 39 three-language pairs. `npx tsx content/validate.ts` checks the content files.
 
 The demo seed exists for testing social features on a **dev** database and must **never run in production**.
 
@@ -588,9 +599,9 @@ The demo seed exists for testing social features on a **dev** database and must 
 `NODE_ENV=production` (or `VERCEL_ENV=production`) always refuses, with or without the flag. Run `db:seed`
 first. The demo seed creates:
 
-- `demo_ada` (C++) and `demo_grace` (Python): fake users (no login), with attempts, drills, review items, study sessions
+- `demo_ada` (C++) and `demo_grace` (Python 3): fake users (no login), with attempts, drills, review items, study sessions
   and feed events.
-- `test_admin` (C++) and `test_member` (Python): onboarded profiles for the password test accounts
+- `test_admin` (C++) and `test_member` (Python 3): onboarded profiles for the password test accounts
   (`TEST_ADMIN_EMAIL` / `TEST_MEMBER_EMAIL`, see [Testing](#15-testing)), with a lighter history. Their auth users are
   looked up by email in `auth.users`; they must already exist. They're skipped if the variables are unset.
 
@@ -675,12 +686,12 @@ For pattern *p* and language *L*, three components in [0, 1]:
 - **Recognition R** (language-neutral) — last 20 recognition attempts on *p*: `correct / max(attempts, 5)`.
 
 `score = round(100 × (0.4 T + 0.4 P + 0.2 R))`. **A pattern is mastered at `score >= 80`**
-(`MASTERED_THRESHOLD`): e.g. a mature template plus three clean solves. The **combined** view is the user's better
+(`MASTERED_THRESHOLD`): e.g. a mature template plus three clean solves. The **combined** view is the user's best
 language for that pattern, so "patterns mastered" with no language means mastered in at least one language.
 
 ```ts
 import { computeMasteryByView, computeMasteryByViewForUsers, countMastered } from "@/lib/mastery";
-const byView = await computeMasteryByView(user.id);              // { cpp, python, combined }: PatternMastery[]
+const byView = await computeMasteryByView(user.id);              // { cpp, python, python2, combined }: PatternMastery[]
 countMastered(byView.combined);
 const many = await computeMasteryByViewForUsers(friendIds);      // Map<userId, MasteryByView>, 5 queries total
 await postPatternMasteredEvents(user.id, patternIds);            // posts pattern_mastered once per newly mastered pattern
@@ -694,7 +705,7 @@ These helpers don't check permissions: check `canViewUserData` before computing 
 **Problem page links.** Every link to a problem goes through `problemHref(slug, { language?, challengeId?, from? })`
 from `@/lib/links`. `/problems/[slug]` reads:
 
-- `?language=cpp|python` — the attempt starts in that language (otherwise it follows the global language);
+- `?language=cpp|python|python2` — the attempt starts in that language (otherwise it follows the global language);
 - `?challenge=<id>` — shows a banner for that challenge if it is addressed to the viewer (pending ones can be
   accepted from the banner); an open challenge with a required language also sets the attempt language;
 - `?from=today` — shows "Back to Today".

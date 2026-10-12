@@ -14,6 +14,6 @@ print(count_subarrays_with_sum([1, -1, 0], 0))
 print(count_subarrays_with_sum([], 0))
 print(count_subarrays_with_sum([5], 5))
 
-show(apply_range_adds(5, [(1, 3, 2), (2, 4, 3), (0, 2, -2)]))
-show(apply_range_adds(1, [(0, 0, 7)]))
+show(apply_range_adds(5, [[1, 3, 2], [2, 4, 3], [0, 2, -2]]))
+show(apply_range_adds(1, [[0, 0, 7]]))
 show(apply_range_adds(3, []))

@@ -4,7 +4,7 @@
  */
 import { z } from "zod";
 
-import { LANGUAGE_IDS, type Language } from "@/lib/language";
+import { LANGUAGE_IDS } from "@/lib/language";
 import type { AttemptOutcome, Difficulty, MockResult } from "@/types";
 
 // ---------------------------------------------------------------------------
@@ -39,7 +39,7 @@ export const OUTCOME_LABELS: Record<AttemptOutcome, string> = {
 };
 
 export const mockConfigSchema = z.strictObject({
-  language: z.enum(LANGUAGE_IDS as [Language, ...Language[]]),
+  language: z.enum(LANGUAGE_IDS),
   problemCount: z.literal([...PROBLEM_COUNT_OPTIONS]),
   mix: z.enum(DIFFICULTY_MIX_IDS),
   timeLimitMinutes: z.literal([...TIME_LIMIT_OPTIONS]),

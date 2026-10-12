@@ -8,6 +8,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { attempts, mistakes } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
+import type { Language } from "@/lib/language";
 import { insertMistakeFor, mistakeInputSchema } from "./insert";
 
 export type MistakeActionResult = { ok: true; id: string } | { ok: false; error: string };
@@ -24,7 +25,7 @@ export async function logMistakeAction(raw: unknown): Promise<MistakeActionResul
   if (!parsed.success) return { ok: false, error: "Please check the form — some fields are invalid." };
   const { attemptId, ...input } = parsed.data;
 
-  let attempt: { attemptId: string; attemptLanguage: "cpp" | "python" } | undefined;
+  let attempt: { attemptId: string; attemptLanguage: Language } | undefined;
   if (attemptId) {
     const [row] = await db
       .select({ id: attempts.id, language: attempts.language })

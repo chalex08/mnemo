@@ -50,7 +50,7 @@ export type ProblemListProps = {
   initialFilters: ProblemFilters;
 };
 
-const otherLanguage = (lang: Language): Language => LANGUAGE_IDS.find((l) => l !== lang) ?? lang;
+const otherLanguages = (lang: Language): Language[] => LANGUAGE_IDS.filter((l) => l !== lang);
 
 /** Filterable, sortable, paginated problem list. Filters are mirrored into the URL. */
 export function ProblemList({ rows, initialFilters }: ProblemListProps) {
@@ -60,7 +60,7 @@ export function ProblemList({ rows, initialFilters }: ProblemListProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const language = filters.lang ?? globalLanguage;
-  const other = otherLanguage(language);
+  const others = otherLanguages(language);
 
   const update = (patch: Partial<ProblemFilters>) => {
     setFilters((f) => ({ ...f, ...patch }));
@@ -244,7 +244,9 @@ export function ProblemList({ rows, initialFilters }: ProblemListProps) {
                     <TableCell>
                       <div className="flex flex-col items-start gap-1">
                         <ProblemStatusBadge info={r.status[language]} />
-                        <OtherLanguageStatus language={other} info={r.status[other]} />
+                        {others.map((l) => (
+                          <OtherLanguageStatus key={l} language={l} info={r.status[l]} />
+                        ))}
                       </div>
                     </TableCell>
                     <TableCell className="text-muted-foreground">
@@ -276,7 +278,9 @@ export function ProblemList({ rows, initialFilters }: ProblemListProps) {
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs">
                   <div className="flex flex-wrap items-center gap-2">
                     <ProblemStatusBadge info={r.status[language]} />
-                    <OtherLanguageStatus language={other} info={r.status[other]} />
+                    {others.map((l) => (
+                      <OtherLanguageStatus key={l} language={l} info={r.status[l]} />
+                    ))}
                   </div>
                   <RelativeTime value={r.status[language].lastAttemptAt} className="text-muted-foreground" />
                 </div>

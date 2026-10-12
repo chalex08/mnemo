@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { LANGUAGES, type Language } from "@/lib/language";
+import { LANGUAGE_IDS, LANGUAGES, type Language } from "@/lib/language";
 import { useLanguage } from "@/lib/use-language";
 import { cn } from "@/lib/utils";
 
@@ -25,9 +25,8 @@ import { useStudySession } from "./use-study-session";
 
 const PRESETS = [20, 45, 90] as const;
 const LANGUAGE_CHOICES: { value: PlanLanguage; label: string }[] = [
-  { value: "cpp", label: LANGUAGES.cpp.displayName },
-  { value: "python", label: LANGUAGES.python.displayName },
-  { value: "both", label: "Both" },
+  ...LANGUAGE_IDS.map((l) => ({ value: l, label: LANGUAGES[l].displayName })),
+  { value: "both", label: "All" },
 ];
 
 /** Where inline steps are done on /today (ids of the queue sections). */

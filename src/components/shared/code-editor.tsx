@@ -74,7 +74,7 @@ export function defaultEditorOptions(language: Language, readOnly: boolean): Mon
 /**
  * Monaco code editor, lazy-loaded on the client with a skeleton fallback.
  * Theme follows the app theme; indentation follows `LANGUAGES[language]`
- * (Python 4 spaces, C++ 2 spaces).
+ * (Python 3 / Python 2 4 spaces, C++ 2 spaces).
  *
  * @example
  * const { language } = useLanguage();

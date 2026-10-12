@@ -35,7 +35,7 @@ test("friend's profile shows stats, mastery compare and solved problems", async 
 
   // Mastery heatmap with language views and compare overlay.
   await expect(page.getByTestId("mastery-heatmap")).toBeVisible();
-  await page.getByRole("tab", { name: "Python" }).click();
+  await page.getByRole("tab", { name: "Python 3" }).click();
   await page.getByRole("switch", { name: "Compare with me" }).click();
   await expect(page.getByText(/Test Admin has mastered .* you haven't/)).toBeVisible();
   await expect(page.getByText("Left half: Test Admin")).toBeVisible();

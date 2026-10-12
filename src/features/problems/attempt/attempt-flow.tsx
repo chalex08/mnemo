@@ -22,7 +22,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { LANGUAGES, type Language } from "@/lib/language";
+import { LANGUAGES, byLanguage, type Language } from "@/lib/language";
 import { endStudySession, startStudySession } from "@/lib/sessions";
 import { useLanguage } from "@/lib/use-language";
 import { cn } from "@/lib/utils";
@@ -89,7 +89,7 @@ export function AttemptFlow({ problem, statuses, timerMinutes, initialLanguage, 
   );
 
   const inProgress = phase !== "idle" && phase !== "done";
-  const suggestion = suggestedOtherLanguage({ cpp: statuses.cpp.solved, python: statuses.python.solved });
+  const suggestion = suggestedOtherLanguage(byLanguage((l) => statuses[l].solved));
 
   function start(lang: Language) {
     setLanguage(lang);

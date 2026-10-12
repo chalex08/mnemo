@@ -22,7 +22,7 @@ const key = z
   .max(120);
 const text = z.string().trim().min(1);
 const textList = z.array(text).default([]);
-const language = z.enum(["cpp", "python"]);
+const language = z.enum(["cpp", "python", "python2"]);
 
 export const patternContentSchema = z.strictObject({
   slug,
@@ -36,11 +36,13 @@ export const patternContentSchema = z.strictObject({
   triggers: textList,
   templateCpp: z.string().default(""),
   templatePython: z.string().default(""),
+  templatePython2: z.string().default(""),
   timeComplexity: z.string().default(""),
   spaceComplexity: z.string().default(""),
   pitfallsCommon: textList,
   pitfallsCpp: textList,
   pitfallsPython: textList,
+  pitfallsPython2: textList,
   notesMd: z.string().default(""),
 });
 

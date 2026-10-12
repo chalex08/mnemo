@@ -1,12 +1,13 @@
 /**
  * Pure, client-safe leaderboard helpers: metric options, URL param parsing and ranking.
  */
+import { LANGUAGE_IDS, LANGUAGES, type Language } from "@/lib/language";
 
 export const METRICS = ["hours", "solved", "streak", "patterns", "sprint"] as const;
 export type LeaderboardMetric = (typeof METRICS)[number];
 
 export type LeaderboardPeriod = "week" | "all" | "current" | "longest";
-export type LeaderboardLanguage = "all" | "combined" | "cpp" | "python";
+export type LeaderboardLanguage = "all" | "combined" | Language;
 
 export type MetricConfig = {
   label: string;
@@ -33,7 +34,7 @@ export const METRIC_CONFIG: Record<LeaderboardMetric, MetricConfig> = {
     description: "Distinct problems solved",
     periods: ["week", "all"],
     defaultPeriod: "week",
-    languages: ["all", "cpp", "python"],
+    languages: ["all", ...LANGUAGE_IDS],
     defaultLanguage: "all",
   },
   streak: {
@@ -49,7 +50,7 @@ export const METRIC_CONFIG: Record<LeaderboardMetric, MetricConfig> = {
     description: "Patterns mastered",
     periods: null,
     defaultPeriod: null,
-    languages: ["combined", "cpp", "python"],
+    languages: ["combined", ...LANGUAGE_IDS],
     defaultLanguage: "combined",
   },
   sprint: {
@@ -72,8 +73,9 @@ export const PERIOD_LABELS: Record<LeaderboardPeriod, string> = {
 export const LANGUAGE_FILTER_LABELS: Record<LeaderboardLanguage, string> = {
   all: "All",
   combined: "Combined",
-  cpp: "C++",
-  python: "Python",
+  cpp: LANGUAGES.cpp.displayName,
+  python: LANGUAGES.python.displayName,
+  python2: LANGUAGES.python2.displayName,
 };
 
 export type LeaderboardState = {

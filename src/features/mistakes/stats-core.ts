@@ -6,7 +6,7 @@
  * - "last 30 days" = the current UTC day plus the 29 before it (calendar days, not a rolling 720h);
  * - weeks start on Monday 00:00 UTC; `weekly` covers the current week and the 11 before it.
  */
-import type { Language } from "@/lib/language";
+import { byLanguage, type Language } from "@/lib/language";
 import type { MistakeCategory } from "@/types";
 import { MISTAKE_CATEGORIES, MISTAKE_CATEGORY_LABELS } from "./categories";
 
@@ -27,7 +27,7 @@ export type MistakeStatRow = {
   count?: number;
 };
 
-export type LanguageSplit = { cpp: number; python: number; unspecified: number };
+export type LanguageSplit = Record<Language, number> & { unspecified: number };
 
 export type CategoryStat = LanguageSplit & {
   category: MistakeCategory;
@@ -92,12 +92,11 @@ export function weeklyWindowStart(now: Date): Date {
 }
 
 function emptySplit(): LanguageSplit {
-  return { cpp: 0, python: 0, unspecified: 0 };
+  return { ...byLanguage(() => 0), unspecified: 0 };
 }
 
 function addLanguage(target: LanguageSplit, language: Language | null, n: number) {
-  if (language === "cpp") target.cpp += n;
-  else if (language === "python") target.python += n;
+  if (language) target[language] += n;
   else target.unspecified += n;
 }
 

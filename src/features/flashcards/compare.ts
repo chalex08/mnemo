@@ -1,6 +1,6 @@
 /**
- * C++ vs Python syntax comparison (server-only). Pairs come from the content keys in
- * content/flashcards.json (`syntax.<pair>.cpp` <-> `syntax.<pair>.python`, see ./pairing.ts), mapped to row
+ * Cross-language syntax comparison (server-only). Pairs come from the content keys in
+ * content/flashcards.json (`syntax.<pair>.<cpp|python|python2>`, see ./pairing.ts), mapped to row
  * ids with flashcardId(key); only cards that actually exist in the DB are shown.
  */
 import "server-only";

@@ -140,7 +140,7 @@ describe("getMistakeStats", () => {
     expect(stats.byCategory[0]).toMatchObject({ category: "edge_case", total: 3, cpp: 2, python: 1, unspecified: 0 });
     expect(stats.byCategory.find((c) => c.category === "other")!.total).toBe(0);
     expect(stats.byPattern).toEqual([
-      { patternId: pattern.id, slug: "sliding-window", name: "sliding-window", total: 2, cpp: 2, python: 0, unspecified: 0 },
+      { patternId: pattern.id, slug: "sliding-window", name: "sliding-window", total: 2, cpp: 2, python: 0, python2: 0, unspecified: 0 },
     ]);
     expect(stats.topFailureModes.map((m) => m.category)).toEqual(["edge_case"]);
     // 2026-10-05 23:30 UTC is a Monday → previous week; both Oct 13 rows are this week.

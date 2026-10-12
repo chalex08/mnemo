@@ -7,13 +7,14 @@ import { EmptyState, LanguageBadge, PageHeader } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { CardBack, CardFront } from "@/features/flashcards/components/card-content";
 import { getSyntaxComparison } from "@/features/flashcards/compare";
-import { conceptLabel } from "@/features/flashcards/pairing";
+import { conceptLabel, pairLanguages } from "@/features/flashcards/pairing";
 import type { FlashcardView } from "@/features/flashcards/types";
 import { getCurrentUser } from "@/lib/auth";
-import { LANGUAGES, type Language } from "@/lib/language";
+import { LANGUAGE_IDS, LANGUAGES, type Language } from "@/lib/language";
 import { getUserSettings } from "@/lib/settings";
+import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "C++ vs Python" };
+export const metadata: Metadata = { title: "Compare languages" };
 
 function SyntaxCell({ card, language }: { card: FlashcardView; language: Language }) {
   return (
@@ -28,18 +29,18 @@ function SyntaxCell({ card, language }: { card: FlashcardView; language: Languag
 export default async function FlashcardComparePage() {
   const user = await getCurrentUser();
   const [settings, comparison] = await Promise.all([getUserSettings(user.id), getSyntaxComparison(user.id)]);
-  // The user's global language goes on the left.
-  const order: [Language, Language] = settings.preferredLanguage === "python" ? ["python", "cpp"] : ["cpp", "python"];
-  const unpaired = [
-    { language: "cpp" as const, items: comparison.onlyCpp },
-    { language: "python" as const, items: comparison.onlyPython },
-  ].filter((g) => g.items.length > 0);
+  // The user's global language goes on the left, then the rest in the usual order.
+  const preferred = settings.preferredLanguage;
+  const order = [preferred, ...LANGUAGE_IDS.filter((l) => l !== preferred)];
+  const unpaired = order
+    .map((language) => ({ language, items: comparison.unpaired[language] }))
+    .filter((g) => g.items.length > 0);
 
   return (
     <>
       <PageHeader
-        title="C++ vs Python"
-        description="The same idea in both languages, side by side."
+        title="Compare languages"
+        description="The same idea in C++, Python 3 and Python 2, side by side."
         actions={
           <Button asChild variant="outline" size="sm">
             <Link href="/flashcards">
@@ -54,20 +55,24 @@ export default async function FlashcardComparePage() {
         <EmptyState
           icon={ColumnsIcon}
           title="No paired syntax cards yet"
-          description="Pairs appear when a concept has both a C++ and a Python syntax card."
+          description="Pairs appear when a concept has syntax cards in at least two languages."
         />
       ) : (
         <ul className="space-y-6" aria-label="Paired syntax cards">
-          {comparison.pairs.map((pair) => (
-            <li key={pair.concept} className="space-y-2" data-testid="syntax-pair">
-              <h2 className="text-sm font-semibold">{conceptLabel(pair.concept)}</h2>
-              <div className="grid gap-3 md:grid-cols-2">
-                {order.map((lang) => (
-                  <SyntaxCell key={lang} card={pair[lang]} language={lang} />
-                ))}
-              </div>
-            </li>
-          ))}
+          {comparison.pairs.map((pair) => {
+            const present = pairLanguages(pair);
+            const langs = order.filter((l) => present.includes(l));
+            return (
+              <li key={pair.concept} className="space-y-2" data-testid="syntax-pair">
+                <h2 className="text-sm font-semibold">{conceptLabel(pair.concept)}</h2>
+                <div className={cn("grid gap-3", langs.length > 2 ? "md:grid-cols-2 xl:grid-cols-3" : "md:grid-cols-2")}>
+                  {langs.map((lang) => (
+                    <SyntaxCell key={lang} card={pair.cards[lang]!} language={lang} />
+                  ))}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
 
@@ -76,7 +81,7 @@ export default async function FlashcardComparePage() {
           <h2 id="unpaired-heading" className="text-lg font-semibold">
             Not paired yet
           </h2>
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className={cn("grid gap-6", unpaired.length > 2 ? "md:grid-cols-2 xl:grid-cols-3" : "md:grid-cols-2")}>
             {unpaired.map((group) => (
               <div key={group.language} className="space-y-3">
                 <h3 className="text-sm font-medium text-muted-foreground">

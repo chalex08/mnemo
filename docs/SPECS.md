@@ -7,7 +7,7 @@ Rules:
 - Every server action and loader starts with getCurrentUser(); all of a user's own data is scoped by their user_id. If you ever show another member's data, check canViewUserData first.
 - All spaced-repetition scheduling goes through src/lib/srs. All study time goes through src/lib/sessions. Post notable events to the friends feed via recordActivity using the documented payload shapes.
 - Use server actions for mutations, server components for data loading where sensible, and shadcn/ui for UI. Must work well on mobile.
-- LANGUAGES: every code-related feature must fully support both C++ and Python. Default to the global language, allow a per-item switch with LanguageSwitcher, use the shared CodeEditor/CodeDiff, and always pass language to ensureReviewItem/recordReview for template and problem items. Show a LanguageBadge wherever code or history is displayed.
+- LANGUAGES: every code-related feature must fully support C++, Python 3 and Python 2 (separate languages). Default to the global language, allow a per-item switch with LanguageSwitcher, use the shared CodeEditor/CodeDiff, and always pass language to ensureReviewItem/recordReview for template and problem items. Show a LanguageBadge wherever code or history is displayed.
 - FREE TIER: no paid services, no external APIs needing keys, no heavy server work. Keep queries efficient (select only needed columns, paginate lists).
 - Keep it simple: this is a small trusted group, so don't build elaborate permission systems, rate limiting, or privacy settings beyond what's specified.
 - Use subagents in parallel for independent sub-parts of your feature set, then integrate and review their work yourself.
@@ -38,7 +38,7 @@ Rules:
 - Every server action and loader starts with getCurrentUser(); all of a user's own data is scoped by their user_id. If you ever show another member's data, check canViewUserData first.
 - All spaced-repetition scheduling goes through src/lib/srs. All study time goes through src/lib/sessions. Post notable events to the friends feed via recordActivity using the documented payload shapes.
 - Use server actions for mutations, server components for data loading where sensible, and shadcn/ui for UI. Must work well on mobile.
-- LANGUAGES: every code-related feature must fully support both C++ and Python. Default to the global language, allow a per-item switch with LanguageSwitcher, use the shared CodeEditor/CodeDiff, and always pass language to ensureReviewItem/recordReview for template and problem items. Show a LanguageBadge wherever code or history is displayed.
+- LANGUAGES: every code-related feature must fully support C++, Python 3 and Python 2 (separate languages). Default to the global language, allow a per-item switch with LanguageSwitcher, use the shared CodeEditor/CodeDiff, and always pass language to ensureReviewItem/recordReview for template and problem items. Show a LanguageBadge wherever code or history is displayed.
 - FREE TIER: no paid services, no external APIs needing keys, no heavy server work. Keep queries efficient (select only needed columns, paginate lists).
 - Keep it simple: this is a small trusted group, so don't build elaborate permission systems, rate limiting, or privacy settings beyond what's specified.
 - Use subagents in parallel for independent sub-parts of your feature set, then integrate and review their work yourself.
@@ -73,7 +73,7 @@ Rules:
 - Every server action and loader starts with getCurrentUser(); all of a user's own data is scoped by their user_id. If you ever show another member's data, check canViewUserData first.
 - All spaced-repetition scheduling goes through src/lib/srs. All study time goes through src/lib/sessions. Post notable events to the friends feed via recordActivity using the documented payload shapes.
 - Use server actions for mutations, server components for data loading where sensible, and shadcn/ui for UI. Must work well on mobile.
-- LANGUAGES: every code-related feature must fully support both C++ and Python. Default to the global language, allow a per-item switch with LanguageSwitcher, use the shared CodeEditor/CodeDiff, and always pass language to ensureReviewItem/recordReview for template and problem items. Show a LanguageBadge wherever code or history is displayed.
+- LANGUAGES: every code-related feature must fully support C++, Python 3 and Python 2 (separate languages). Default to the global language, allow a per-item switch with LanguageSwitcher, use the shared CodeEditor/CodeDiff, and always pass language to ensureReviewItem/recordReview for template and problem items. Show a LanguageBadge wherever code or history is displayed.
 - FREE TIER: no paid services, no external APIs needing keys, no heavy server work. Keep queries efficient (select only needed columns, paginate lists).
 - Keep it simple: this is a small trusted group, so don't build elaborate permission systems, rate limiting, or privacy settings beyond what's specified.
 - Use subagents in parallel for independent sub-parts of your feature set, then integrate and review their work yourself.
@@ -115,7 +115,7 @@ Rules:
 - Every server action and loader starts with getCurrentUser(); all of a user's own data is scoped by their user_id. If you ever show another member's data, check canViewUserData first.
 - All spaced-repetition scheduling goes through src/lib/srs. All study time goes through src/lib/sessions. Post notable events to the friends feed via recordActivity using the documented payload shapes.
 - Use server actions for mutations, server components for data loading where sensible, and shadcn/ui for UI. Must work well on mobile.
-- LANGUAGES: every code-related feature must fully support both C++ and Python. Default to the global language, allow a per-item switch with LanguageSwitcher, use the shared CodeEditor/CodeDiff, and always pass language to ensureReviewItem/recordReview for template and problem items. Show a LanguageBadge wherever code or history is displayed.
+- LANGUAGES: every code-related feature must fully support C++, Python 3 and Python 2 (separate languages). Default to the global language, allow a per-item switch with LanguageSwitcher, use the shared CodeEditor/CodeDiff, and always pass language to ensureReviewItem/recordReview for template and problem items. Show a LanguageBadge wherever code or history is displayed.
 - FREE TIER: no paid services, no external APIs needing keys, no heavy server work. Keep queries efficient (select only needed columns, paginate lists).
 - Keep it simple: this is a small trusted group, so don't build elaborate permission systems, rate limiting, or privacy settings beyond what's specified.
 - Use subagents in parallel for independent sub-parts of your feature set, then integrate and review their work yourself.
@@ -157,7 +157,7 @@ Rules:
 - Every server action and loader starts with getCurrentUser(); all of a user's own data is scoped by their user_id. If you ever show another member's data, check canViewUserData first.
 - All spaced-repetition scheduling goes through src/lib/srs. All study time goes through src/lib/sessions. Post notable events to the friends feed via recordActivity using the documented payload shapes.
 - Use server actions for mutations, server components for data loading where sensible, and shadcn/ui for UI. Must work well on mobile.
-- LANGUAGES: every code-related feature must fully support both C++ and Python. Default to the global language, allow a per-item switch with LanguageSwitcher, use the shared CodeEditor/CodeDiff, and always pass language to ensureReviewItem/recordReview for template and problem items. Show a LanguageBadge wherever code or history is displayed.
+- LANGUAGES: every code-related feature must fully support C++, Python 3 and Python 2 (separate languages). Default to the global language, allow a per-item switch with LanguageSwitcher, use the shared CodeEditor/CodeDiff, and always pass language to ensureReviewItem/recordReview for template and problem items. Show a LanguageBadge wherever code or history is displayed.
 - FREE TIER: no paid services, no external APIs needing keys, no heavy server work. Keep queries efficient (select only needed columns, paginate lists).
 - Keep it simple: this is a small trusted group, so don't build elaborate permission systems, rate limiting, or privacy settings beyond what's specified.
 - Use subagents in parallel for independent sub-parts of your feature set, then integrate and review their work yourself.
@@ -198,7 +198,7 @@ Rules:
 - Every server action and loader starts with getCurrentUser(); all of a user's own data is scoped by their user_id. If you ever show another member's data, check canViewUserData first.
 - All spaced-repetition scheduling goes through src/lib/srs. All study time goes through src/lib/sessions. Post notable events to the friends feed via recordActivity using the documented payload shapes.
 - Use server actions for mutations, server components for data loading where sensible, and shadcn/ui for UI. Must work well on mobile.
-- LANGUAGES: every code-related feature must fully support both C++ and Python. Default to the global language, allow a per-item switch with LanguageSwitcher, use the shared CodeEditor/CodeDiff, and always pass language to ensureReviewItem/recordReview for template and problem items. Show a LanguageBadge wherever code or history is displayed.
+- LANGUAGES: every code-related feature must fully support C++, Python 3 and Python 2 (separate languages). Default to the global language, allow a per-item switch with LanguageSwitcher, use the shared CodeEditor/CodeDiff, and always pass language to ensureReviewItem/recordReview for template and problem items. Show a LanguageBadge wherever code or history is displayed.
 - FREE TIER: no paid services, no external APIs needing keys, no heavy server work. Keep queries efficient (select only needed columns, paginate lists).
 - Keep it simple: this is a small trusted group, so don't build elaborate permission systems, rate limiting, or privacy settings beyond what's specified.
 - Use subagents in parallel for independent sub-parts of your feature set, then integrate and review their work yourself.

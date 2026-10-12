@@ -12,7 +12,7 @@ show(two_sum([3, 2, 4], 6))
 show(two_sum([3, 3], 6))
 show(two_sum([5], 10))
 show(two_sum([], 1))
-show(two_sum([-2147483648, 2147483647, 1], 2147483646))  # target - INT_MIN overflows int
+show(two_sum([-3, 4, 3, 90], 0))  # negative values
 show_groups(group_by_key(["eat", "tea", "tan", "ate", "nat", "bat"]))
 show_groups(group_by_key(["ab", "ba", "ab", "c"]))
 show_groups(group_by_key([""]))

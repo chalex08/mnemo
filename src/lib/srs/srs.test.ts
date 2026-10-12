@@ -51,6 +51,8 @@ describe("srs core (pure)", () => {
 
   it("enforces language rules", () => {
     expect(normalizeItemLanguage("template", "cpp")).toBe("cpp");
+    expect(normalizeItemLanguage("template", "python2")).toBe("python2");
+    expect(normalizeItemLanguage("problem", "python2")).toBe("python2");
     expect(normalizeItemLanguage("flashcard", undefined)).toBeNull();
     expect(() => normalizeItemLanguage("problem", undefined)).toThrow(/require a language/);
     expect(() => normalizeItemLanguage("recognition", "python")).toThrow(/language-neutral/);

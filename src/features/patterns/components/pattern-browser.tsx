@@ -7,7 +7,7 @@ import { LayoutGridIcon, ListIcon, ShapesIcon } from "lucide-react";
 import { EmptyState } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { LANGUAGE_IDS } from "@/lib/language";
+import { LANGUAGE_IDS, LANGUAGES } from "@/lib/language";
 import { useLanguage } from "@/lib/use-language";
 import { cn } from "@/lib/utils";
 import type { PatternListItem } from "../queries";
@@ -52,7 +52,7 @@ export function PatternBrowser({ patterns, initialCategory }: { patterns: Patter
         </div>
         <div className="flex items-center justify-between gap-3 sm:justify-end">
           <p className="text-sm text-muted-foreground" data-testid="mastered-count">
-            {masteredCount}/{patterns.length} patterns mastered in {language === "cpp" ? "C++" : "Python"}
+            {masteredCount}/{patterns.length} patterns mastered in {LANGUAGES[language].displayName}
           </p>
           <div className="flex gap-1" role="group" aria-label="Layout">
             <Button

@@ -20,16 +20,20 @@ export type LanguageSwitcherProps =
     })
   | (CommonProps & {
       /**
-       * Controlled, local switch (e.g. "show this item in Python"). Does not
+       * Controlled, local switch (e.g. "show this item in Python 3"). Does not
        * persist anything. Callers usually seed `value` from `useLanguage().language`.
        */
       variant: "item";
       value: Language;
       onChange: (language: Language) => void;
+      /** Only offer these languages (default: all). */
+      languages?: readonly Language[];
+      /** Accessible name of the group (default "Language"). */
+      label?: string;
     });
 
 /**
- * Segmented "C++ | Python" control.
+ * Segmented "C++ | Python 3 | Python 2" control.
  *
  * @example
  * <LanguageSwitcher />                                    // global, persists
@@ -41,6 +45,8 @@ export function LanguageSwitcher(props: LanguageSwitcherProps) {
       <SegmentedLanguageControl
         value={props.value}
         onChange={props.onChange}
+        languages={props.languages}
+        label={props.label}
         size={props.size}
         className={props.className}
       />
@@ -68,12 +74,14 @@ function SegmentedLanguageControl({
   size = "default",
   busy = false,
   label = "Language",
+  languages = LANGUAGE_IDS,
   className,
 }: CommonProps & {
   value: Language;
   onChange: (language: Language) => void;
   busy?: boolean;
   label?: string;
+  languages?: readonly Language[];
 }) {
   return (
     <div
@@ -86,7 +94,7 @@ function SegmentedLanguageControl({
         className,
       )}
     >
-      {LANGUAGE_IDS.map((id) => {
+      {languages.map((id) => {
         const selected = id === value;
         return (
           <button

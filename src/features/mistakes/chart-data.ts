@@ -1,6 +1,7 @@
 /**
  * Shapes `MistakeStats` into chart props (client- and server-safe, pure).
  */
+import { LANGUAGE_IDS, LANGUAGES, byLanguage } from "@/lib/language";
 import type { MistakeCategory } from "@/types";
 import { MISTAKE_CATEGORIES, MISTAKE_CATEGORY_LABELS } from "./categories";
 import { CATEGORY_COLORS, LANGUAGE_COLORS, NEUTRAL_COLOR, SLOT_COLORS } from "./charts/palette";
@@ -10,8 +11,7 @@ import { mistakesHref } from "./filters";
 import type { LanguageSplit, MistakeStats } from "./stats-core";
 
 export const LANGUAGE_SERIES: ChartSeries[] = [
-  { key: "cpp", label: "C++", color: LANGUAGE_COLORS.cpp },
-  { key: "python", label: "Python", color: LANGUAGE_COLORS.python },
+  ...LANGUAGE_IDS.map((l) => ({ key: l, label: LANGUAGES[l].displayName, color: LANGUAGE_COLORS[l] })),
   { key: "unspecified", label: "Unspecified", color: LANGUAGE_COLORS.unspecified },
 ];
 
@@ -29,7 +29,7 @@ export const PATTERN_BARS_LIMIT = 10;
 const OTHER_KEY = "__other";
 
 function split(s: LanguageSplit): Record<string, number> {
-  return { cpp: s.cpp, python: s.python, unspecified: s.unspecified };
+  return { ...byLanguage((l) => s[l]), unspecified: s.unspecified };
 }
 
 export function categoryBars(stats: MistakeStats): ChartDatum[] {

@@ -1,7 +1,7 @@
 /**
  * Pure decision logic for the problem attempt flow. Client- and server-safe (no DB imports).
  */
-import type { Language } from "@/lib/language";
+import { LANGUAGE_IDS, type Language } from "@/lib/language";
 import type { AttemptOutcome, StudySessionKind } from "@/types";
 
 /** Max length of the one-line key insight. */
@@ -46,10 +46,6 @@ export function needsRecall(outcome: AttemptOutcome): boolean {
   return !isSolvedOutcome(outcome);
 }
 
-export function otherLanguage(language: Language): Language {
-  return language === "cpp" ? "python" : "cpp";
-}
-
 /** A review item is due when its `due` is at or before `now`. Missing item → not due. */
 export function isItemDue(item: { due: Date } | null | undefined, now: Date = new Date()): boolean {
   return !!item && item.due.getTime() <= now.getTime();
@@ -83,13 +79,12 @@ export function activityTypeFor(opts: {
 }
 
 /**
- * If I've solved the problem in exactly one language, the other language (to offer
+ * If I've solved the problem in some languages but not all, the first unsolved language (to offer
  * "Solve in <other>"); otherwise null.
  */
 export function suggestedOtherLanguage(solved: Record<Language, boolean>): Language | null {
-  if (solved.cpp && !solved.python) return "python";
-  if (solved.python && !solved.cpp) return "cpp";
-  return null;
+  if (!LANGUAGE_IDS.some((l) => solved[l])) return null;
+  return LANGUAGE_IDS.find((l) => !solved[l]) ?? null;
 }
 
 /** Clamp a client-reported duration to [0, 4h] whole seconds. */

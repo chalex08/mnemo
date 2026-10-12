@@ -2,15 +2,14 @@
  * Turns feed events into friendly, structured copy. Pure and client-safe.
  *
  *   const d = describeEvent(entry);
- *   d.text   // "Sam solved Two Sum II in Python in 12 min"
+ *   d.text   // "Sam solved Two Sum II in Python 3 in 12 min"
  *   d.parts  // [{ kind: "text", text: "solved " }, { kind: "link", text: "Two Sum II", href: "/problems/two-sum-ii" }, …]
  */
-import type { Language } from "@/lib/language";
+import { LANGUAGES, isLanguage, type Language } from "@/lib/language";
 import { problemHref } from "@/lib/links";
 import type { FeedAuthor } from "@/lib/activity";
 import type { FeedUserRef } from "./types";
 
-const LANGUAGE_NAMES: Record<Language, string> = { cpp: "C++", python: "Python" };
 
 export type DescriptionPart =
   | { kind: "text"; text: string }
@@ -89,7 +88,7 @@ function num(p: Payload, key: string): number | null {
 
 function lang(p: Payload): Language | null {
   const v = p.language;
-  return v === "cpp" || v === "python" ? v : null;
+  return isLanguage(v) ? v : null;
 }
 
 function slugHref(base: string, slug: string | null): string | null {
@@ -136,7 +135,7 @@ function partText(part: DescriptionPart): string {
     case "user":
       return part.displayName;
     case "language":
-      return LANGUAGE_NAMES[part.language];
+      return LANGUAGES[part.language].displayName;
   }
 }
 

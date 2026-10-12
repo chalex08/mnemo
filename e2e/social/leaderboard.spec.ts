@@ -71,14 +71,14 @@ test("switches metric tabs and toggles via the URL", async ({ page }) => {
   await expect(page).toHaveURL(/metric=hours&period=all/);
   await expect(page.getByRole("heading", { level: 2, name: /Time spent studying · All time/ })).toBeVisible();
 
-  // Solved (keeps period=all), then Python
+  // Solved (keeps period=all), then Python 3
   await tabs(page).getByRole("link", { name: "Solved" }).click();
   await expect(page).toHaveURL(/metric=solved&period=all&lang=all/);
   await expect(tabs(page).getByRole("link", { name: "Solved" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("heading", { level: 2, name: /Distinct problems solved/ })).toBeVisible();
-  await page.getByRole("group", { name: "Language", exact: true }).getByRole("link", { name: "Python" }).click();
+  await page.getByRole("group", { name: "Language", exact: true }).getByRole("link", { name: "Python 3" }).click();
   await expect(page).toHaveURL(/metric=solved&period=all&lang=python/);
-  await expect(page.getByRole("heading", { level: 2, name: /Distinct problems solved · All time · Python/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: /Distinct problems solved · All time · Python 3/ })).toBeVisible();
   await expect(row(page, "Test Member")).toBeVisible();
 
   // Streak: Current → Best ever (no language filter)

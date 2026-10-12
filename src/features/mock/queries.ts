@@ -7,7 +7,7 @@ import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm
 
 import { db } from "@/db";
 import { attempts, mockSessions, patterns, problemPatterns, problems } from "@/db/schema";
-import type { Language } from "@/lib/language";
+import { byLanguage, type Language } from "@/lib/language";
 import type { Attempt, AttemptOutcome, Difficulty, MockResult, MockSession } from "@/types";
 
 import { upsertResult, type MockSource, type SelectionCandidate } from "./core";
@@ -30,11 +30,12 @@ export async function getProblemCounts(userId: string): Promise<ProblemCounts> {
       total: sql<number>`count(*)::int`,
       cpp: sql<number>`(count(*) filter (where ${unattemptedBy(userId, "cpp")}))::int`,
       python: sql<number>`(count(*) filter (where ${unattemptedBy(userId, "python")}))::int`,
+      python2: sql<number>`(count(*) filter (where ${unattemptedBy(userId, "python2")}))::int`,
     })
     .from(problems);
   return {
     total: row?.total ?? 0,
-    unattempted: { cpp: row?.cpp ?? 0, python: row?.python ?? 0 },
+    unattempted: byLanguage((l) => row?.[l] ?? 0),
   };
 }
 

@@ -15,6 +15,7 @@ export type PatternMastery = {
   category: string;
   cpp: number;
   python: number;
+  python2: number;
   combined: number;
   mastered: Record<MasteryView, boolean>;
 };

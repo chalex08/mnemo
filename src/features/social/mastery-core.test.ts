@@ -8,8 +8,9 @@ const pm = (id: string, cpp: boolean, python: boolean): PatternMastery => ({
   category: "test",
   cpp: cpp ? 0.8 : 0.2,
   python: python ? 0.8 : 0.2,
+  python2: 0,
   combined: cpp || python ? 0.8 : 0.2,
-  mastered: { cpp, python, combined: cpp || python },
+  mastered: { cpp, python, python2: false, combined: cpp || python },
 });
 
 describe("countMastered / masteredByThemNotMe", () => {

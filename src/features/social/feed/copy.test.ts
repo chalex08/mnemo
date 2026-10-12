@@ -51,7 +51,7 @@ describe("describeEvent", () => {
         durationSeconds: 720,
       }),
     );
-    expect(d.text).toBe("Sam solved Two Sum II in Python in 12 min");
+    expect(d.text).toBe("Sam solved Two Sum II in Python 3 in 12 min");
     expect(d.href).toBe("/problems/two-sum-ii?language=python");
     expect(d.language).toBe("python");
     expect(d.duration).toBe("12 min");
@@ -98,7 +98,7 @@ describe("describeEvent", () => {
     const d = describeEvent(
       ev("mock_completed", { language: "python", problemCount: 3, solvedCount: 2, durationMinutes: 45 }),
     );
-    expect(d.text).toBe("Sam finished a mock interview in Python: 2/3 solved in 45 min");
+    expect(d.text).toBe("Sam finished a mock interview in Python 3: 2/3 solved in 45 min");
     expect(d.href).toBe("/mock");
   });
 
@@ -140,9 +140,9 @@ describe("describeEvent", () => {
   it("challenge_completed resolves the sender", () => {
     const payload = { fromUserId: ada.userId, slug: "two-sum", title: "Two Sum", language: "python", outcome: "solved_clean" };
     expect(describeEvent(ev("challenge_completed", payload, { [ada.userId]: ada })).text).toBe(
-      "Sam completed Ada’s challenge: Two Sum in Python",
+      "Sam completed Ada’s challenge: Two Sum in Python 3",
     );
-    expect(describeEvent(ev("challenge_completed", payload)).text).toBe("Sam completed a challenge: Two Sum in Python");
+    expect(describeEvent(ev("challenge_completed", payload)).text).toBe("Sam completed a challenge: Two Sum in Python 3");
   });
 
   it("joined, with and without inviter", () => {

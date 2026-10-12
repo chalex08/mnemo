@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 const LANGUAGE_DOT: Record<Language, string> = {
   cpp: "bg-sky-500",
   python: "bg-amber-400",
+  python2: "bg-violet-400",
 };
 
 export type LanguageBadgeProps = {
@@ -12,7 +13,7 @@ export type LanguageBadgeProps = {
   className?: string;
 };
 
-/** Neutral pill with a coloured dot and the language name ("C++" / "Python"). Server-safe. */
+/** Neutral pill with a coloured dot and the language name ("C++" / "Python 3" / "Python 2"). Server-safe. */
 export function LanguageBadge({ language, className }: LanguageBadgeProps) {
   return (
     <Badge variant="outline" className={cn("text-muted-foreground", className)}>

@@ -30,22 +30,22 @@ test("member logs, filters and deletes a mistake", async ({ page }) => {
   await page.goto("/mistakes");
   await expect(page.getByRole("heading", { level: 1, name: "Mistakes" })).toBeVisible();
 
-  // Log a language-syntax mistake in Python.
+  // Log a language-syntax mistake in Python 3.
   await page.getByRole("button", { name: "Log a mistake" }).first().click();
   const dialog = page.getByRole("dialog", { name: "Log a mistake" });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("combobox", { name: "Language" }).click();
-  await page.getByRole("option", { name: "Python", exact: true }).click();
+  await page.getByRole("option", { name: "Python 3", exact: true }).click();
   await dialog.getByRole("combobox", { name: "Category" }).click();
-  await page.getByRole("option", { name: "Python syntax" }).click();
+  await page.getByRole("option", { name: "Python 3 syntax" }).click();
   await dialog.getByLabel("Note").fill(note);
   await dialog.getByRole("button", { name: "Save mistake" }).click();
   await expect(dialog).toBeHidden();
 
   const row = page.getByTestId("mistake-row").filter({ hasText: note });
   await expect(row).toBeVisible();
-  await expect(row.getByText("Python syntax")).toBeVisible();
-  await expect(row.getByText("Python", { exact: true })).toBeVisible(); // LanguageBadge
+  await expect(row.getByText("Python 3 syntax")).toBeVisible();
+  await expect(row.getByText("Python 3", { exact: true })).toBeVisible(); // LanguageBadge
 
   // Filter by category (server-side, via the URL).
   await page.getByRole("combobox", { name: "Category" }).click();

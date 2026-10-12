@@ -10,12 +10,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { LANGUAGES } from "@/lib/language";
 import { BROWSE_DECKS, browseHref, DECK_LABELS, type BrowseDeck, type BrowseLang, type BrowseParams } from "../schemas";
 
 const LANG_LABELS: Record<BrowseLang, string> = {
   all: "All languages",
-  cpp: "C++",
-  python: "Python",
+  cpp: LANGUAGES.cpp.displayName,
+  python: LANGUAGES.python.displayName,
+  python2: LANGUAGES.python2.displayName,
   neutral: "Language-neutral",
 };
 

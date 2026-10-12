@@ -10,7 +10,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { userSettings } from "@/db/schema";
-import { LANGUAGE_IDS, type Language } from "@/lib/language";
+import { LANGUAGE_IDS } from "@/lib/language";
 import type { UserSettings } from "@/types";
 
 /** Defaults applied when a user's settings row is first created (mirrors the column defaults). */
@@ -36,7 +36,7 @@ export function isValidTimeZone(value: string): boolean {
 /** Validation for settings updates (all fields optional, unknown keys rejected). */
 export const settingsPatchSchema = z
   .strictObject({
-    preferredLanguage: z.enum(LANGUAGE_IDS as [Language, ...Language[]]),
+    preferredLanguage: z.enum(LANGUAGE_IDS),
     weeklyHoursTarget: z.int().min(0).max(80),
     newFlashcardsPerDay: z.int().min(0).max(200),
     problemTimerMinutes: z.int().min(1).max(180),

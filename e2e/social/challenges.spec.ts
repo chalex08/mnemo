@@ -45,8 +45,8 @@ test("challenge a friend, accept, solve and compare", async ({ browser }) => {
 
     await dialog.locator("label").filter({ hasText: "Test Member" }).click();
     await expect(dialog.getByRole("radio", { name: "Test Member" })).toBeChecked();
-    await dialog.getByRole("button", { name: "Python", exact: true }).click();
-    await expect(dialog.getByRole("button", { name: "Python", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await dialog.getByRole("button", { name: "Python 3", exact: true }).click();
+    await expect(dialog.getByRole("button", { name: "Python 3", exact: true })).toHaveAttribute("aria-pressed", "true");
     await dialog.getByLabel("Message (optional)").fill(message);
     await dialog.getByRole("button", { name: "Send challenge" }).click();
     await expect(admin.getByText("Challenge sent to Test Member")).toBeVisible();
@@ -57,7 +57,7 @@ test("challenge a friend, accept, solve and compare", async ({ browser }) => {
     const incoming = member.getByRole("listitem").filter({ hasText: message });
     await expect(incoming).toBeVisible();
     await expect(incoming).toContainText(problem.title);
-    await expect(incoming).toContainText("Python");
+    await expect(incoming).toContainText("Python 3");
     await incoming.getByRole("button", { name: "Accept" }).click();
     const solve = incoming.getByRole("link", { name: /Solve it/ });
     await expect(solve).toBeVisible();
@@ -69,12 +69,12 @@ test("challenge a friend, accept, solve and compare", async ({ browser }) => {
     // --- The admin's own attempt (for the comparison) is recorded directly.
     await db.insertAttempt({ userId: adminId, problemId: problem.id, language: "python", outcome: "solved_hints", durationSeconds: 900 });
 
-    // --- The member solves through the real problem page, opened from the card: banner, Python preselected.
+    // --- The member solves through the real problem page, opened from the card: banner, Python 3 preselected.
     await solve.click();
     await member.waitForURL(/\/problems\/.+challenge=/);
     await expect(member.locator("#main").getByTestId("challenge-banner")).toContainText(/Accepted/);
     const item = member.getByRole("group", { name: "Language", exact: true });
-    await expect(item.getByRole("button", { name: "Python", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(item.getByRole("button", { name: "Python 3", exact: true })).toHaveAttribute("aria-pressed", "true");
     await member.getByRole("button", { name: "Start attempt" }).click();
     const flow = member.getByTestId("attempt-in-progress");
     await flow.getByRole("button", { name: "I'm done" }).click();

@@ -21,7 +21,7 @@ const ROWS: Row[] = [
   },
 ];
 
-/** C++ vs Python side by side. Server-safe (the table primitive is a client module with plain props). */
+/** Every language side by side. Server-safe (the table primitive is a client module with plain props). */
 export function LanguageComparison({ stats }: { stats: LanguageStats[] }) {
   const byLanguage = LANGUAGE_IDS.map((lang) => stats.find((s) => s.language === lang) ?? EMPTY(lang));
   return (

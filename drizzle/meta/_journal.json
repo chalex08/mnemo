@@ -15,6 +15,13 @@
       "when": 1791761157519,
       "tag": "0001_stage2_shared",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791778393741,
+      "tag": "0002_python2",
+      "breakpoints": true
     }
   ]
 }

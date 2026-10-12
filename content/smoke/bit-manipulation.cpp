@@ -1,5 +1,5 @@
 int main() {
-    for (unsigned n : {0u, 1u, 11u, 128u, 255u}) cout << countBits(n) << " " << lowestBit(n) << "\n";
+    for (int n : {0, 1, 11, 128, 255}) cout << countBits(n) << " " << lowestBit(n) << "\n";
     cout << singleNumber({4, 1, 2, 1, 2}) << "\n";
     cout << singleNumber({7}) << "\n";
     cout << singleNumber({-3, 5, 5}) << "\n";

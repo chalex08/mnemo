@@ -34,7 +34,8 @@ describe("parseMistakeFilters", () => {
 
 describe("labels and formatting", () => {
   it("labels language syntax per language", () => {
-    expect(mistakeCategoryLabel("language_syntax", "python")).toBe("Python syntax");
+    expect(mistakeCategoryLabel("language_syntax", "python")).toBe("Python 3 syntax");
+    expect(mistakeCategoryLabel("language_syntax", "python2")).toBe("Python 2 syntax");
     expect(mistakeCategoryLabel("language_syntax", "cpp")).toBe("C++ syntax");
     expect(mistakeCategoryLabel("language_syntax", null)).toBe("Language syntax");
     expect(mistakeCategoryLabel("edge_case", "cpp")).toBe("Edge case");

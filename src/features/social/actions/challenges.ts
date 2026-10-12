@@ -21,7 +21,7 @@ const id = z.uuid();
 const sendInput = z.object({
   toUserId: id,
   problemId: id,
-  language: z.enum(LANGUAGE_IDS as [Language, ...Language[]]).nullable(),
+  language: z.enum(LANGUAGE_IDS).nullable(),
   message: z.string().trim().max(CHALLENGE_MESSAGE_MAX).optional().nullable(),
 });
 

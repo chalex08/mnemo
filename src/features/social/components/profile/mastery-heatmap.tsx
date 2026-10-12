@@ -7,6 +7,7 @@ import { PatternBadge } from "@/components/shared";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { LANGUAGE_IDS, LANGUAGES } from "@/lib/language";
 import { useLanguage } from "@/lib/use-language";
 import { cn } from "@/lib/utils";
 import { masteredByThemNotMe, type MasteryView, type PatternMastery } from "../../mastery-core";
@@ -20,8 +21,7 @@ export type MasteryHeatmapProps = {
 };
 
 const VIEWS: { value: MasteryView; label: string }[] = [
-  { value: "cpp", label: "C++" },
-  { value: "python", label: "Python" },
+  ...LANGUAGE_IDS.map((l) => ({ value: l, label: LANGUAGES[l].displayName })),
   { value: "combined", label: "Combined" },
 ];
 

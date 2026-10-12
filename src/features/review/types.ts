@@ -5,7 +5,7 @@
  */
 import type { Difficulty, FlashcardDeck, Language, ReviewRating } from "@/types";
 
-/** Queue language choice: the global language only, or both languages. */
+/** Queue language choice: the global language only, or "both" (every language). */
 export type QueueLanguage = Language | "both";
 
 /** The FSRS columns of a review item, with dates as ISO strings. */

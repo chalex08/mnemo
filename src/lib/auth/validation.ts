@@ -3,7 +3,7 @@
  * Client- and server-safe (no server-only imports).
  */
 import { z } from "zod";
-import { LANGUAGE_IDS, type Language } from "@/lib/language";
+import { LANGUAGE_IDS } from "@/lib/language";
 
 export const USERNAME_MIN = 3;
 export const USERNAME_MAX = 20;
@@ -92,8 +92,8 @@ export const avatarUrlSchema = z
   .refine((v) => v === "" || /^https?:\/\/\S+$/i.test(v), "Enter a full http(s) URL.")
   .transform((v) => (v === "" ? null : v));
 
-export const languageSchema = z.enum(LANGUAGE_IDS as [Language, ...Language[]], {
-  message: "Pick C++ or Python.",
+export const languageSchema = z.enum(LANGUAGE_IDS, {
+  message: "Pick C++, Python 3 or Python 2.",
 });
 
 export const onboardingSchema = z.object({

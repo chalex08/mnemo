@@ -180,7 +180,7 @@ describe("getReviewForecast", () => {
 });
 
 describe("getLanguageStats", () => {
-  it("returns both languages with solved counts, averages and mastered templates", async () => {
+  it("returns every language with solved counts, averages and mastered templates", async () => {
     const user = await createTestUser(db);
     const other = await createTestUser(db);
     const [p1, p2, p3] = [await createTestPattern(db), await createTestPattern(db), await createTestPattern(db)];
@@ -203,10 +203,12 @@ describe("getLanguageStats", () => {
     expect(await getLanguageStats(u)).toEqual([
       { language: "cpp", problemsSolved: 1, templatesMastered: 2, avgSolveSeconds: 151 },
       { language: "python", problemsSolved: 0, templatesMastered: 0, avgSolveSeconds: null },
+      { language: "python2", problemsSolved: 0, templatesMastered: 0, avgSolveSeconds: null },
     ]);
     expect(await getLanguageStats(other.userId)).toEqual([
       { language: "cpp", problemsSolved: 0, templatesMastered: 0, avgSolveSeconds: null },
       { language: "python", problemsSolved: 1, templatesMastered: 1, avgSolveSeconds: 10 },
+      { language: "python2", problemsSolved: 0, templatesMastered: 0, avgSolveSeconds: null },
     ]);
   });
 });

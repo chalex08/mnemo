@@ -6,6 +6,7 @@ import "server-only";
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { attempts, profiles, studySessions } from "@/db/schema";
+import { isLanguage } from "@/lib/language";
 import { getFriendIds } from "@/lib/social";
 import { countMastered, type MasteryView } from "../mastery-core";
 import { computeMasteryForUsers } from "../mastery";
@@ -57,7 +58,7 @@ async function solvedByUser(
   since: Date | null,
   language: LeaderboardLanguage | null,
 ): Promise<Map<string, number>> {
-  const lang = language === "cpp" || language === "python" ? language : null;
+  const lang = isLanguage(language) ? language : null;
   const rows = await db
     .select({ userId: attempts.userId, count: sql<number>`count(distinct ${attempts.problemId})::int` })
     .from(attempts)
@@ -108,7 +109,7 @@ async function scoreUsers(
       break;
     }
     case "patterns": {
-      const view: MasteryView = language === "cpp" || language === "python" ? language : "combined";
+      const view: MasteryView = isLanguage(language) ? language : "combined";
       const mastery = await computeMasteryForUsers(userIds);
       for (const id of userIds) {
         const n = countMastered(mastery.get(id) ?? [], view);

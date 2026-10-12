@@ -12,6 +12,7 @@ import { db } from "@/db";
 import { flashcards, patterns, reviewItems } from "@/db/schema";
 import { getDueItems } from "@/lib/srs";
 import { startOfDay, type CardFields } from "@/lib/srs/core";
+import { LANGUAGE_IDS, isLanguage } from "@/lib/language";
 import type { FlashcardDeck, Language, ReviewItem } from "@/types";
 import {
   BROWSE_PAGE_SIZE,
@@ -101,8 +102,8 @@ export function deckFilter(deck: StudyDeck, language: Language | null): SQL | un
 
 export type DeckOverview = {
   trigger: DeckCounts;
-  syntaxCpp: DeckCounts;
-  syntaxPython: DeckCounts;
+  /** Syntax deck counts per language. */
+  syntax: Record<Language, DeckCounts>;
   complexity: DeckCounts;
   all: DeckCounts;
 };
@@ -126,21 +127,14 @@ export async function getDeckOverview(userId: string, now: Date = new Date()): P
 
   const out: DeckOverview = {
     trigger: emptyCounts(),
-    syntaxCpp: emptyCounts(),
-    syntaxPython: emptyCounts(),
+    syntax: Object.fromEntries(LANGUAGE_IDS.map((l) => [l, emptyCounts()])) as Record<Language, DeckCounts>,
     complexity: emptyCounts(),
     all: emptyCounts(),
   };
   for (const r of rows) {
-    const key: keyof DeckOverview | null =
-      r.deck === "syntax"
-        ? r.language === "cpp"
-          ? "syntaxCpp"
-          : r.language === "python"
-            ? "syntaxPython"
-            : null
-        : r.deck;
-    for (const target of key ? [out[key], out.all] : [out.all]) {
+    const deck =
+      r.deck === "syntax" ? (r.language && isLanguage(r.language) ? out.syntax[r.language] : null) : out[r.deck];
+    for (const target of deck ? [deck, out.all] : [out.all]) {
       target.total += r.total;
       target.due += r.due;
       target.unseen += r.unseen;
@@ -179,7 +173,7 @@ export function remainingNewToday(newPerDay: number, introducedToday: number): n
 
 export type StudyQueueOptions = {
   deck: StudyDeck;
-  /** null = both languages. */
+  /** null = every language. */
   language: Language | null;
   mine?: boolean;
   includeNew?: boolean;

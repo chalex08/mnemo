@@ -122,8 +122,8 @@ describe("aggregateMistakes", () => {
       NOW,
     );
     expect(s.byPattern).toEqual([
-      { patternId: "p1", slug: "two-pointers", name: "Two Pointers", total: 2, cpp: 1, python: 1, unspecified: 0 },
-      { patternId: "p2", slug: "bfs", name: "BFS", total: 1, cpp: 1, python: 0, unspecified: 0 },
+      { patternId: "p1", slug: "two-pointers", name: "Two Pointers", total: 2, cpp: 1, python: 1, python2: 0, unspecified: 0 },
+      { patternId: "p2", slug: "bfs", name: "BFS", total: 1, cpp: 1, python: 0, python2: 0, unspecified: 0 },
     ]);
     expect(s.weekly[11].byPattern).toEqual({ p1: 1, p2: 1 });
     expect(s.weekly[11].total).toBe(3);

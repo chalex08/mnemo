@@ -6,24 +6,27 @@ describe("parseSyntaxKey", () => {
   it("parses the content's syntax.<pair>.<lang> convention", () => {
     expect(parseSyntaxKey("syntax.heap-min.cpp")).toEqual({ language: "cpp", concept: "heap-min" });
     expect(parseSyntaxKey("syntax.heap-min.python")).toEqual({ language: "python", concept: "heap-min" });
+    expect(parseSyntaxKey("syntax.heap-min.python2")).toEqual({ language: "python2", concept: "heap-min" });
     expect(parseSyntaxKey("syntax.dotted.name.python")).toEqual({ language: "python", concept: "dotted.name" });
     expect(parseSyntaxKey("syntax.heap-min.java")).toBeNull();
     expect(parseSyntaxKey("syntax..cpp")).toBeNull();
   });
 
   it("pairs cards keyed syntax.<pair>.<lang>", () => {
-    const { pairs, onlyCpp } = pairSyntaxCards([
+    const { pairs, unpaired } = pairSyntaxCards([
       { key: "syntax.heap-min.cpp", card: "c" },
       { key: "syntax.heap-min.python", card: "p" },
+      { key: "syntax.heap-min.python2", card: "p2" },
       { key: "syntax.only-cpp.cpp", card: "x" },
     ]);
-    expect(pairs).toEqual([{ concept: "heap-min", cpp: "c", python: "p" }]);
-    expect(onlyCpp).toEqual([{ concept: "only-cpp", card: "x" }]);
+    expect(pairs).toEqual([{ concept: "heap-min", cards: { cpp: "c", python: "p", python2: "p2" } }]);
+    expect(unpaired.cpp).toEqual([{ concept: "only-cpp", card: "x" }]);
   });
 
   it("still parses the older syntax-<lang>-<concept> form", () => {
     expect(parseSyntaxKey("syntax-cpp-sort-descending")).toEqual({ language: "cpp", concept: "sort-descending" });
     expect(parseSyntaxKey("syntax-python-max-heap")).toEqual({ language: "python", concept: "max-heap" });
+    expect(parseSyntaxKey("syntax-python2-max-heap")).toEqual({ language: "python2", concept: "max-heap" });
   });
 
   it("rejects other keys", () => {
@@ -43,12 +46,21 @@ describe("pairSyntaxCards", () => {
       { key: "syntax-python-enumerate", card: "py-enum" },
       { key: "trigger-sorted-pair-sum", card: "ignored" },
     ]);
-    expect(result.pairs).toEqual([{ concept: "max-heap", cpp: "cpp-heap", python: "py-heap" }]);
-    expect(result.onlyCpp).toEqual([{ concept: "sort-descending", card: "cpp-sort" }]);
-    expect(result.onlyPython).toEqual([
+    expect(result.pairs).toEqual([{ concept: "max-heap", cards: { cpp: "cpp-heap", python: "py-heap" } }]);
+    expect(result.unpaired.cpp).toEqual([{ concept: "sort-descending", card: "cpp-sort" }]);
+    expect(result.unpaired.python2).toEqual([]);
+    expect(result.unpaired.python).toEqual([
       { concept: "enumerate", card: "py-enum" },
       { concept: "zip", card: "py-zip" },
     ]);
+  });
+
+  it("pairs Python 2 with Python 3 even without a C++ card", () => {
+    const result = pairSyntaxCards([
+      { key: "syntax-python2-xrange", card: "p2" },
+      { key: "syntax-python-xrange", card: "p3" },
+    ]);
+    expect(result.pairs).toEqual([{ concept: "xrange", cards: { python: "p3", python2: "p2" } }]);
   });
 
   it("keeps the first card when a key repeats", () => {
@@ -57,11 +69,11 @@ describe("pairSyntaxCards", () => {
       { key: "syntax-cpp-a", card: 2 },
       { key: "syntax-python-a", card: 3 },
     ]);
-    expect(result.pairs).toEqual([{ concept: "a", cpp: 1, python: 3 }]);
+    expect(result.pairs).toEqual([{ concept: "a", cards: { cpp: 1, python: 3 } }]);
   });
 
   it("handles empty input", () => {
-    expect(pairSyntaxCards([])).toEqual({ pairs: [], onlyCpp: [], onlyPython: [] });
+    expect(pairSyntaxCards([])).toEqual({ pairs: [], unpaired: { cpp: [], python: [], python2: [] } });
   });
 
   it("labels concepts", () => {

@@ -8,18 +8,19 @@ import { getCurrentUser } from "@/lib/auth";
 import { getUserSettings } from "@/lib/settings";
 
 import { getCompletedStepIds, loadPlannerInput } from "./plan-loader";
-import type { PlanStep, SessionPlan } from "./plan-types";
+import { LANGUAGE_IDS } from "@/lib/language";
+import type { PlanLanguage, PlanStep, SessionPlan } from "./plan-types";
 import { planSession } from "./planner";
 import { getRequestTimeZone } from "./timezone";
 
 const buildInput = z.object({
   minutes: z.number().int().min(1).max(240),
-  language: z.enum(["cpp", "python", "both"]),
+  language: z.enum([...LANGUAGE_IDS, "both"]),
 });
 
-export type BuiltPlan = SessionPlan & { createdAt: string; language: "cpp" | "python" | "both"; minutes: number };
+export type BuiltPlan = SessionPlan & { createdAt: string; language: PlanLanguage; minutes: number };
 
-export async function buildSessionPlanAction(raw: { minutes: number; language: "cpp" | "python" | "both" }): Promise<BuiltPlan> {
+export async function buildSessionPlanAction(raw: { minutes: number; language: PlanLanguage }): Promise<BuiltPlan> {
   const user = await getCurrentUser();
   const { minutes, language } = buildInput.parse(raw);
   const [settings, timeZone] = await Promise.all([getUserSettings(user.id), getRequestTimeZone()]);
@@ -40,7 +41,7 @@ const uuid = z.string().uuid();
 const stepSchema = z.object({
   id: z.string().max(200),
   kind: z.enum(["review", "challenge", "new_problem", "recognition_sprint"]),
-  language: z.enum(["cpp", "python"]).nullable(),
+  language: z.enum(LANGUAGE_IDS).nullable(),
   reviewItemId: uuid.optional(),
   reviewItemIds: z.array(uuid).max(1000).optional(),
   problemId: uuid.optional(),

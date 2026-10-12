@@ -18,12 +18,13 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { LANGUAGES, type Language } from "@/lib/language";
+import { LANGUAGE_IDS, LANGUAGES, type Language } from "@/lib/language";
 import { useLanguage } from "@/lib/use-language";
 import type { DrillPattern, DueTemplate } from "../queries";
 import { DrillSession, type DrillSpec } from "./drill-session";
 
-const otherLanguage = (l: Language): Language => (l === "cpp" ? "python" : "cpp");
+/** The natural template to translate from: Python 2 <-> Python 3, C++ <-> Python 3. */
+const DEFAULT_SOURCE: Record<Language, Language> = { cpp: "python", python: "cpp", python2: "python" };
 
 type Active = { queue: DrillSpec[]; index: number; key: number };
 
@@ -47,6 +48,7 @@ export function DrillWorkbench({
   const [patternId, setPatternId] = useState(initialPattern?.id ?? patterns[0]?.id ?? "");
   const [language, setLanguage] = useState<Language>(initialLanguage ?? globalLanguage);
   const [translate, setTranslate] = useState(false);
+  const [sourceChoice, setSourceChoice] = useState<Language | null>(null);
   const [dueBoth, setDueBoth] = useState(false);
   const [active, setActive] = useState<Active | null>(() => {
     // ?pattern=<slug>&language=… jumps straight into the drill.
@@ -102,7 +104,8 @@ export function DrillWorkbench({
   }
 
   const selected = byId.get(patternId);
-  const source = otherLanguage(language);
+  // The chosen source unless it's the language being written; then the default for that language.
+  const source = sourceChoice && sourceChoice !== language ? sourceChoice : DEFAULT_SOURCE[language];
   const canStart =
     !!selected && !!selected.templates[language].trim() && (!translate || !!selected.templates[source].trim());
 
@@ -169,6 +172,19 @@ export function DrillWorkbench({
                   See the {LANGUAGES[source].displayName} template and write it in {LANGUAGES[language].displayName}.
                   Counts as a {LANGUAGES[language].displayName} drill.
                 </p>
+                {translate ? (
+                  <div className="flex flex-wrap items-center gap-2 pt-1.5">
+                    <span className="text-sm">From</span>
+                    <LanguageSwitcher
+                      variant="item"
+                      size="sm"
+                      label="Translate from"
+                      languages={LANGUAGE_IDS.filter((l) => l !== language)}
+                      value={source}
+                      onChange={setSourceChoice}
+                    />
+                  </div>
+                ) : null}
               </div>
             </div>
 
@@ -197,14 +213,14 @@ export function DrillWorkbench({
             <CardTitle className="text-base">Drill what&apos;s due</CardTitle>
             <CardDescription>
               Template reviews that are due now, oldest first
-              {dueBoth ? " (both languages)" : ` (${LANGUAGES[globalLanguage].displayName})`}.
+              {dueBoth ? " (all languages)" : ` (${LANGUAGES[globalLanguage].displayName})`}.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center gap-2">
               <Switch id="due-both" checked={dueBoth} onCheckedChange={setDueBoth} />
               <Label htmlFor="due-both" className="font-normal">
-                Include both languages
+                Include all languages
               </Label>
             </div>
             {dueQueue.length === 0 ? (

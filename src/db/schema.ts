@@ -44,7 +44,7 @@ export const authUsers = authSchema.table("users", {
 // ---------------------------------------------------------------------------
 // Enums
 // ---------------------------------------------------------------------------
-export const languageEnum = pgEnum("language", ["cpp", "python"]);
+export const languageEnum = pgEnum("language", ["cpp", "python", "python2"]);
 
 export const friendshipStatusEnum = pgEnum("friendship_status", [
   "pending",
@@ -282,11 +282,13 @@ export const patterns = pgTable(
     triggers: jsonb("triggers").$type<string[]>().notNull().default([]),
     templateCpp: text("template_cpp").notNull().default(""),
     templatePython: text("template_python").notNull().default(""),
+    templatePython2: text("template_python2").notNull().default(""),
     timeComplexity: text("time_complexity").notNull().default(""),
     spaceComplexity: text("space_complexity").notNull().default(""),
     pitfallsCommon: jsonb("pitfalls_common").$type<string[]>().notNull().default([]),
     pitfallsCpp: jsonb("pitfalls_cpp").$type<string[]>().notNull().default([]),
     pitfallsPython: jsonb("pitfalls_python").$type<string[]>().notNull().default([]),
+    pitfallsPython2: jsonb("pitfalls_python2").$type<string[]>().notNull().default([]),
     notesMd: text("notes_md").notNull().default(""),
   },
   (t) => [index("patterns_order_idx").on(t.orderIndex)],

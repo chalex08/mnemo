@@ -159,6 +159,6 @@ describe("computeMasteryByView", () => {
 
   it("works with no patterns", async () => {
     const user = await createTestUser(db);
-    expect(await computeMasteryByView(user.userId)).toEqual({ cpp: [], python: [], combined: [] });
+    expect(await computeMasteryByView(user.userId)).toEqual({ cpp: [], python: [], python2: [], combined: [] });
   });
 });

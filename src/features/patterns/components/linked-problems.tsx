@@ -19,7 +19,7 @@ export function LinkedProblems({ problems }: { problems: LinkedProblem[] }) {
           <EmptyState icon={ListChecksIcon} title="No linked problems yet" className="py-6" />
         ) : (
           <ul className="divide-y">
-            <li className="hidden grid-cols-[1fr_7rem_7rem] gap-3 pb-2 text-xs font-medium text-muted-foreground sm:grid">
+            <li className="hidden grid-cols-[1fr_7rem_7rem_7rem] gap-3 pb-2 text-xs font-medium text-muted-foreground sm:grid">
               <span>Problem</span>
               {LANGUAGE_IDS.map((l) => (
                 <span key={l}>Latest in {LANGUAGES[l].displayName}</span>
@@ -28,7 +28,7 @@ export function LinkedProblems({ problems }: { problems: LinkedProblem[] }) {
             {problems.map((p) => (
               <li
                 key={p.id}
-                className="flex flex-col gap-2 py-3 sm:grid sm:grid-cols-[1fr_7rem_7rem] sm:items-center sm:gap-3"
+                className="flex flex-col gap-2 py-3 sm:grid sm:grid-cols-[1fr_7rem_7rem_7rem] sm:items-center sm:gap-3"
                 data-testid="linked-problem"
               >
                 <div className="flex min-w-0 items-center gap-2">

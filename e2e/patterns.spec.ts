@@ -12,7 +12,7 @@ test("pattern library lists patterns with mastery and filters by category", asyn
   const total = await items.count();
   expect(total).toBeGreaterThanOrEqual(2);
   await expect(items.first().getByLabel(/C\+\+ template: /)).toBeVisible();
-  await expect(items.first().getByLabel(/Python template: /)).toBeVisible();
+  await expect(items.first().getByLabel(/Python 3 template: /)).toBeVisible();
 
   const filters = page.getByRole("group", { name: /filter by category/i }).getByRole("button");
   await filters.nth(1).click();
@@ -45,7 +45,7 @@ test("pattern page shows the template, language pitfalls, problems and adds to t
     await expect(page.getByRole("button", { name: /copy/i }).first()).toBeVisible();
 
     // Per-item language switch changes the language-specific pitfalls.
-    const label = language === "cpp" ? "C++" : "Python";
+    const label = language === "cpp" ? "C++" : "Python 3";
     await page.getByRole("group", { name: "Language", exact: true }).getByRole("button", { name: label }).click();
     await expect(page.getByTestId("language-pitfalls-heading")).toHaveText(`${label} pitfalls`);
 

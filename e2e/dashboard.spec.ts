@@ -12,7 +12,7 @@ test.afterAll(async () => {
   await closeSql();
 });
 
-const SECTIONS = ["Pattern mastery", "Weakest patterns", "Study time", "Review forecast", "C++ vs Python", "Mistakes"];
+const SECTIONS = ["Pattern mastery", "Weakest patterns", "Study time", "Review forecast", "By language", "Mistakes"];
 
 test("member sees every dashboard section and can switch mastery views", async ({ page }) => {
   const pattern = await firstPattern();
@@ -31,7 +31,7 @@ test("member sees every dashboard section and can switch mastery views", async (
   const views = page.getByRole("navigation", { name: "Mastery view" });
   for (const [label, view] of [
     ["C++", "cpp"],
-    ["Python", "python"],
+    ["Python 3", "python"],
     ["Combined", "combined"],
   ] as const) {
     await views.getByRole("link", { name: label, exact: true }).click();

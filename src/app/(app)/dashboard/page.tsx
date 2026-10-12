@@ -248,7 +248,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           {/* 6. Language comparison */}
           <Card className="min-w-0 md:col-span-2 lg:col-span-1">
             <CardHeader>
-              <CardTitle>C++ vs Python</CardTitle>
+              <CardTitle>By language</CardTitle>
               <CardDescription>Solved problems, templates and speed</CardDescription>
             </CardHeader>
             <CardContent>
@@ -260,7 +260,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           <Card className="min-w-0 md:col-span-2 lg:col-span-3">
             <CardHeader>
               <CardTitle>Mistakes</CardTitle>
-              <CardDescription>What tends to go wrong, across both languages</CardDescription>
+              <CardDescription>What tends to go wrong, across all languages</CardDescription>
             </CardHeader>
             <CardContent>
               <MistakePanel stats={mistakeStats} />

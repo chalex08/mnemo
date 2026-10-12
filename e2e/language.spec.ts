@@ -5,7 +5,7 @@ import { createTempMember, deleteTempAuthUser } from "./helpers/temp-user";
 /**
  * Language pass: one full flow per language with the GLOBAL toggle (no ?language= anywhere).
  * Switch the global language, then the pattern page, a template drill and a problem attempt all
- * follow it, and the review items land in that language only — C++ and Python are scheduled
+ * follow it, and the review items land in that language only — C++ and Python 3 are scheduled
  * independently. Each run uses its own temporary member (so changing the global language can't
  * affect other specs), which is deleted afterwards with all its data. Desktop only.
  */
@@ -13,7 +13,7 @@ test.skip(({ isMobile }) => isMobile, "the global switcher flow is the same on m
 
 const PATTERN = "two-pointers";
 const PROBLEM = "valid-palindrome";
-const LABEL = { cpp: "C++", python: "Python" } as const;
+const LABEL = { cpp: "C++", python: "Python 3" } as const;
 
 async function setGlobalLanguage(page: Page, language: "cpp" | "python") {
   const toggle = page.getByRole("group", { name: "Preferred language" }).first();

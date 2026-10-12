@@ -2,13 +2,13 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
-import { LANGUAGE_IDS, type Language } from "@/lib/language";
+import { LANGUAGE_IDS } from "@/lib/language";
 import { ensureReviewItem, getReviewItem } from "@/lib/srs";
 import { masteryLevel, type MasteryLevel } from "./mastery";
 
 const addToReviewSchema = z.object({
   patternId: z.uuid(),
-  language: z.enum(LANGUAGE_IDS as [Language, ...Language[]]),
+  language: z.enum(LANGUAGE_IDS),
 });
 
 /** Adds the pattern's template (in one language) to the user's review queue. Idempotent. */

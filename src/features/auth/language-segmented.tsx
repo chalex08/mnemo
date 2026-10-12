@@ -4,7 +4,7 @@ import { useState } from "react";
 import { LANGUAGE_IDS, LANGUAGES, type Language } from "@/lib/language";
 import { cn } from "@/lib/utils";
 
-/** C++ / Python segmented control. Submits as a hidden input named `name`. */
+/** C++ / Python 3 / Python 2 segmented control. Submits as a hidden input named `name`. */
 export function LanguageSegmented({
   name = "preferredLanguage",
   defaultValue,

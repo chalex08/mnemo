@@ -15,7 +15,7 @@ import {
   studySessions,
   templateDrills,
 } from "@/db/schema";
-import type { Language } from "@/lib/language";
+import { byLanguage, type Language } from "@/lib/language";
 import { computeStreaks, startOfWeekUtc } from "./stats-core";
 
 const SOLVED = ["solved_clean", "solved_hints"] as const;
@@ -33,7 +33,7 @@ export type UserStats = {
   solvedThisWeek: LanguageCounts;
 };
 
-const emptyCounts = (): LanguageCounts => ({ cpp: 0, python: 0, all: 0 });
+const emptyCounts = (): LanguageCounts => ({ ...byLanguage(() => 0), all: 0 });
 
 function emptyStats(): UserStats {
   return {

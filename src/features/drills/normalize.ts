@@ -1,10 +1,10 @@
 /**
- * Code normalisation for template drills: turns C++ / Python source into a whitespace- and
+ * Code normalisation for template drills: turns C++ / Python (3 and 2) source into a whitespace- and
  * comment-insensitive token stream, scores how close a typed attempt is to the canonical
  * template, and strips comments for the "hide comments" reference toggle.
  * Pure and dependency-free, so it is safe on both client and server.
  */
-import type { Language } from "@/lib/language";
+import { isPythonLanguage, type Language } from "@/lib/language";
 
 /** Synthetic Python token emitted when a block's indentation increases. */
 export const INDENT = "\u0000INDENT";
@@ -467,7 +467,7 @@ function tokenizePython(code: string): string[] {
  */
 export function tokenize(code: string, language: Language): string[] {
   const src = normalizeNewlines(code);
-  return language === "python" ? tokenizePython(src) : scanCpp(src).tokens;
+  return isPythonLanguage(language) ? tokenizePython(src) : scanCpp(src).tokens;
 }
 
 /** `tokenize` joined with single spaces — two snippets are equivalent iff these are equal. */
@@ -534,7 +534,7 @@ export function stripComments(code: string, language: Language): string {
   const eol = code.includes("\r\n") ? "\r\n" : "\n";
   const src = normalizeNewlines(code);
   const ranges =
-    language === "python" ? analyzePython(src).removed : scanCpp(src).comments;
+    isPythonLanguage(language) ? analyzePython(src).removed : scanCpp(src).comments;
   ranges.sort((x, y) => x.start - y.start);
 
   const lines: { text: string; touched: boolean }[] = [];

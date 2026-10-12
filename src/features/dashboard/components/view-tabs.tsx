@@ -1,11 +1,12 @@
 import Link from "next/link";
 
 import type { MasteryView } from "@/features/dashboard/types";
+import { LANGUAGE_IDS } from "@/lib/language";
 import { cn } from "@/lib/utils";
 
 import { viewLabel } from "./format";
 
-const VIEWS: MasteryView[] = ["cpp", "python", "combined"];
+const VIEWS: MasteryView[] = [...LANGUAGE_IDS, "combined"];
 
 /** Segmented link group (styled like shadcn Tabs) that sets `?view=`. Server-safe. */
 export function ViewTabs({ current, className }: { current: MasteryView; className?: string }) {

@@ -79,8 +79,8 @@ function pattern(overrides: Partial<PlannerPattern> = {}): PlannerPattern {
     slug: `pattern-${id}`,
     name: `Pattern ${id}`,
     orderIndex: 0,
-    mastery: { cpp: 0, python: 0 },
-    mastered: { cpp: false, python: false },
+    mastery: { cpp: 0, python: 0, python2: 0 },
+    mastered: { cpp: false, python: false, python2: false },
     problems: [problem()],
     ...overrides,
   };
@@ -467,7 +467,7 @@ describe("new problem", () => {
   });
 
   it("skips patterns mastered in the session language", () => {
-    const mastered = pattern({ patternId: "m", orderIndex: 0, mastered: { cpp: true, python: false } });
+    const mastered = pattern({ patternId: "m", orderIndex: 0, mastered: { cpp: true, python: false, python2: false } });
     const next = pattern({ patternId: "n", orderIndex: 1 });
     const cpp = planSession(input({ language: "cpp", patterns: [mastered, next] }));
     expect(byKind(cpp.steps, "new_problem")[0].patternId).toBe("n");
@@ -527,14 +527,14 @@ describe("new problem", () => {
 
   it("is not added when every pattern is mastered", () => {
     const plan = planSession(
-      input({ language: "both", patterns: [pattern({ mastered: { cpp: true, python: true } })] }),
+      input({ language: "both", patterns: [pattern({ mastered: { cpp: true, python: true, python2: false } })] }),
     );
     expect(byKind(plan.steps, "new_problem")).toHaveLength(0);
   });
 
   describe("both languages", () => {
     it("chooses the language that is further behind", () => {
-      const p = pattern({ mastery: { cpp: 30, python: 70 } });
+      const p = pattern({ mastery: { cpp: 30, python: 70, python2: 0 } });
       const plan = planSession(input({ language: "both", preferredLanguage: "python", patterns: [p] }));
       const step = byKind(plan.steps, "new_problem")[0];
       expect(step.language).toBe("cpp");
@@ -543,7 +543,7 @@ describe("new problem", () => {
     });
 
     it("breaks mastery ties with the preferred language", () => {
-      const p = pattern({ mastery: { cpp: 40, python: 40 } });
+      const p = pattern({ mastery: { cpp: 40, python: 40, python2: 0 } });
       const py = planSession(input({ language: "both", preferredLanguage: "python", patterns: [p] }));
       expect(byKind(py.steps, "new_problem")[0].language).toBe("python");
       const cpp = planSession(input({ language: "both", preferredLanguage: "cpp", patterns: [p] }));
@@ -551,14 +551,14 @@ describe("new problem", () => {
     });
 
     it("only considers unmastered languages", () => {
-      const p = pattern({ mastery: { cpp: 10, python: 90 }, mastered: { cpp: true, python: false } });
+      const p = pattern({ mastery: { cpp: 10, python: 90, python2: 0 }, mastered: { cpp: true, python: false, python2: false } });
       const plan = planSession(input({ language: "both", patterns: [p] }));
       expect(byKind(plan.steps, "new_problem")[0].language).toBe("python");
     });
 
     it("falls back to the other unmastered language when the behind one has no candidate", () => {
       const p = pattern({
-        mastery: { cpp: 10, python: 50 },
+        mastery: { cpp: 10, python: 50, python2: 0 },
         problems: [problem({ problemId: "only", attemptedLanguages: ["cpp"] })],
       });
       const plan = planSession(input({ language: "both", patterns: [p] }));
@@ -577,11 +577,32 @@ describe("new problem", () => {
     });
 
     it("uses a pattern mastered in one language but not the other", () => {
-      const p1 = pattern({ patternId: "p1", orderIndex: 0, mastered: { cpp: true, python: false } });
+      const p1 = pattern({
+        patternId: "p1",
+        orderIndex: 0,
+        mastery: { cpp: 90, python: 20, python2: 0 },
+        mastered: { cpp: true, python: false, python2: false },
+      });
       const plan = planSession(input({ language: "both", preferredLanguage: "cpp", patterns: [p1] }));
       const step = byKind(plan.steps, "new_problem")[0];
       expect(step.patternId).toBe("p1");
       expect(step.language).toBe("python");
+    });
+
+    it("never picks a language the user has no progress in", () => {
+      const p = pattern({ mastery: { cpp: 30, python: 60, python2: 0 } });
+      const plan = planSession(input({ language: "both", preferredLanguage: "python", patterns: [p] }));
+      expect(byKind(plan.steps, "new_problem")[0].language).toBe("cpp");
+      const onlyPreferred = planSession(
+        input({ language: "both", preferredLanguage: "cpp", patterns: [pattern({ mastered: { cpp: true, python: false, python2: false } })] }),
+      );
+      expect(byKind(onlyPreferred.steps, "new_problem")).toHaveLength(0);
+    });
+
+    it("includes Python 2 once the user has progress in it", () => {
+      const p = pattern({ mastery: { cpp: 50, python: 0, python2: 10 } });
+      const plan = planSession(input({ language: "both", preferredLanguage: "cpp", patterns: [p] }));
+      expect(byKind(plan.steps, "new_problem")[0].language).toBe("python2");
     });
   });
 });
@@ -670,8 +691,8 @@ function richInput(minutes: number, language: PlannerInput["language"] = "cpp"):
     due,
     challenges: [challenge({ challengeId: "c1", createdAt: day(3) })],
     patterns: [
-      pattern({ patternId: "pat1", orderIndex: 0, mastered: { cpp: true, python: true } }),
-      pattern({ patternId: "pat2", orderIndex: 1, mastery: { cpp: 20, python: 10 } }),
+      pattern({ patternId: "pat1", orderIndex: 0, mastered: { cpp: true, python: true, python2: false } }),
+      pattern({ patternId: "pat2", orderIndex: 1, mastery: { cpp: 20, python: 10, python2: 0 } }),
     ],
     recognitionPoolSize: 40,
     newProblemSeconds: 1500,

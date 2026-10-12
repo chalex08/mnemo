@@ -180,8 +180,9 @@ describe("deck overview", () => {
     await recordReview(me.userId, "flashcard", py.id, "easy", 0);
 
     const o = await getDeckOverview(me.userId);
-    expect(o.syntaxCpp).toEqual({ total: 2, due: 1, unseen: 1 });
-    expect(o.syntaxPython).toEqual({ total: 1, due: 0, unseen: 0 });
+    expect(o.syntax.cpp).toEqual({ total: 2, due: 1, unseen: 1 });
+    expect(o.syntax.python).toEqual({ total: 1, due: 0, unseen: 0 });
+    expect(o.syntax.python2).toEqual({ total: 0, due: 0, unseen: 0 });
     expect(o.trigger).toEqual({ total: 1, due: 0, unseen: 1 });
     expect(o.complexity).toEqual({ total: 0, due: 0, unseen: 0 });
     expect(o.all).toEqual({ total: 4, due: 1, unseen: 2 });

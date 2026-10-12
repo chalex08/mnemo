@@ -4,11 +4,11 @@
  * 1. Shape + cross-references, using the exact zod schemas the seeder uses (src/db/seed/content-schema.ts):
  *    strict keys, kebab-case slugs, duplicate slugs/keys, unknown pattern/problem slugs, syntax-language rule.
  * 2. Content rules on top of the seed format:
- *    - patterns: unique orderIndex, 4-8 triggers, 3-6 common pitfalls, language pitfalls, both templates,
+ *    - patterns: unique orderIndex, 4-8 triggers, 3-6 common pitfalls, language pitfalls, all three templates,
  *      complexities and notes present.
  *    - problems: url matches slug, lists are known, Blind 75 subset of NeetCode 150, list sizes, every pattern used.
- *    - flashcards: key prefix matches deck/language; paired syntax cards (`syntax.<pair-key>.<cpp|python>`, the pair
- *      key lives in the card key because the schema has no pair column) exist in both languages.
+ *    - flashcards: key prefix matches deck/language; paired syntax cards (`syntax.<pair-key>.<cpp|python|python2>`,
+ *      the pair key lives in the card key because the schema has no pair column) exist in every language.
  *    - recognition: near-miss pairs (`recog-nm-<name>-a|b`) complete with different answers; every pattern covered;
  *      a linked problem lists the item's answer pattern.
  * Template compilation and smoke tests live in content/check-templates.ts.
@@ -21,7 +21,8 @@ const DIR = import.meta.dirname;
 const LISTS = new Set(["blind75", "neetcode150"]);
 const EXPECTED_LIST_SIZES: Record<string, number> = { blind75: 75, neetcode150: 150 };
 const MIN_RECOGNITION_PER_PATTERN = 5;
-const PAIRED_KEY = /^syntax\.([a-z0-9]+(?:-[a-z0-9]+)*)\.(cpp|python)$/;
+const LANGUAGES = ["cpp", "python", "python2"] as const;
+const PAIRED_KEY = /^syntax\.([a-z0-9]+(?:-[a-z0-9]+)*)\.(cpp|python2|python)$/;
 const NEAR_MISS_KEY = /^recog-nm-(.+)-(a|b)$/;
 
 function checkContentRules(c: ContentBundle): { errors: string[]; stats: string[] } {
@@ -42,9 +43,11 @@ function checkContentRules(c: ContentBundle): { errors: string[]; stats: string[
     if (!between(p.triggers.length, 4, 8)) err("patterns", p.slug, `needs 4-8 triggers (has ${p.triggers.length})`);
     if (!between(p.pitfallsCommon.length, 3, 6)) err("patterns", p.slug, `needs 3-6 common pitfalls (has ${p.pitfallsCommon.length})`);
     if (!p.pitfallsCpp.length) err("patterns", p.slug, "needs C++ pitfalls");
-    if (!p.pitfallsPython.length) err("patterns", p.slug, "needs Python pitfalls");
+    if (!p.pitfallsPython.length) err("patterns", p.slug, "needs Python 3 pitfalls");
+    if (!p.pitfallsPython2.length) err("patterns", p.slug, "needs Python 2 pitfalls");
     if (!p.templateCpp.trim()) err("patterns", p.slug, "missing templateCpp");
     if (!p.templatePython.trim()) err("patterns", p.slug, "missing templatePython");
+    if (!p.templatePython2.trim()) err("patterns", p.slug, "missing templatePython2");
     if (/#include|using namespace/.test(p.templateCpp)) err("patterns", p.slug, "templateCpp must not contain #include / using namespace (LeetCode style)");
     if (!p.timeComplexity.trim() || !p.spaceComplexity.trim()) err("patterns", p.slug, "missing time/space complexity");
     if (!p.notesMd.trim()) err("patterns", p.slug, "missing notesMd");
@@ -83,7 +86,8 @@ function checkContentRules(c: ContentBundle): { errors: string[]; stats: string[
     if (!f.key.startsWith(expectedPrefix)) err("flashcards", f.key, `key should start with "${expectedPrefix}" (or be syntax.<pair>.<lang>)`);
   }
   for (const [pairKey, langs] of pairs) {
-    if (langs.size !== 2) errors.push(`content/flashcards.json: pair "${pairKey}" is missing ${langs.has("cpp") ? "python" : "cpp"}`);
+    const missing = LANGUAGES.filter((l) => !langs.has(l));
+    if (missing.length) errors.push(`content/flashcards.json: pair "${pairKey}" is missing ${missing.join(", ")}`);
   }
   const decks = countBy(c.flashcards, (f) => (f.deck === "syntax" ? `syntax/${f.language}` : f.deck));
   stats.push(`flashcards: ${c.flashcards.length} (${[...decks].map(([d, n]) => `${d} ${n}`).join(", ")}; ${pairs.size} cross-language pairs)`);

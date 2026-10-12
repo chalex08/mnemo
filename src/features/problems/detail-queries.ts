@@ -8,7 +8,7 @@ import { attempts, patterns, problemPatterns, problems } from "@/db/schema";
 import { LANGUAGE_IDS, type Language } from "@/lib/language";
 import { getReviewItem } from "@/lib/srs";
 import type { AttemptOutcome, Difficulty } from "@/types";
-import { isItemDue, isSolvedOutcome, otherLanguage } from "./attempt-logic";
+import { isItemDue, isSolvedOutcome } from "./attempt-logic";
 
 export type ProblemDetail = {
   id: string;
@@ -186,13 +186,12 @@ export async function getPastInsights(
   return rows.map((r) => ({ ...r, keyInsight: r.keyInsight ?? "" }));
 }
 
-/** My latest clean/hinted (non-mock) solve of the problem in the language other than `language`. */
+/** My latest clean/hinted (non-mock) solve of the problem in any language other than `language`. */
 export async function getOtherLanguageSolution(
   userId: string,
   problemId: string,
   language: Language,
 ): Promise<OtherLanguageSolution | null> {
-  const other = otherLanguage(language);
   const rows = await db
     .select({
       language: attempts.language,
@@ -206,7 +205,7 @@ export async function getOtherLanguageSolution(
       and(
         eq(attempts.userId, userId),
         eq(attempts.problemId, problemId),
-        eq(attempts.language, other),
+        ne(attempts.language, language),
         eq(attempts.isMock, false),
         inArray(attempts.outcome, ["solved_clean", "solved_hints"]),
       ),

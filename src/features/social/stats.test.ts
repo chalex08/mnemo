@@ -22,8 +22,8 @@ describe("getUserStats", () => {
       longestStreak: 0,
       minutesThisWeek: 0,
       minutesAllTime: 0,
-      solvedAllTime: { cpp: 0, python: 0, all: 0 },
-      solvedThisWeek: { cpp: 0, python: 0, all: 0 },
+      solvedAllTime: { cpp: 0, python: 0, python2: 0, all: 0 },
+      solvedThisWeek: { cpp: 0, python: 0, python2: 0, all: 0 },
     });
     expect((await getUserStats([], NOW)).size).toBe(0);
   });
@@ -57,8 +57,8 @@ describe("getUserStats", () => {
       { userId: u.userId, problemId: p3.id, language: "python", outcome: "read_solution", startedAt: at("2026-10-13T10:00:00Z") },
     ]);
     const s = (await getUserStats([u.userId], NOW)).get(u.userId)!;
-    expect(s.solvedThisWeek).toEqual({ cpp: 1, python: 1, all: 1 });
-    expect(s.solvedAllTime).toEqual({ cpp: 1, python: 2, all: 2 });
+    expect(s.solvedThisWeek).toEqual({ cpp: 1, python: 1, python2: 0, all: 1 });
+    expect(s.solvedAllTime).toEqual({ cpp: 1, python: 2, python2: 0, all: 2 });
   });
 
   it("derives streaks from any kind of practice", async () => {

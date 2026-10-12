@@ -5,6 +5,7 @@
  * user id they pass.
  */
 import "server-only";
+import { byLanguage } from "@/lib/language";
 import { computeMasteryByViewForUsers, type MasteryByView } from "@/lib/mastery";
 import type { PatternMastery } from "./mastery-core";
 
@@ -12,20 +13,15 @@ export type { PatternMastery, MasteryView } from "./mastery-core";
 
 /** Maps the shared per-view lists to one row per pattern (scores 0–1). */
 export function toSocialMastery(byView: MasteryByView): PatternMastery[] {
-  return byView.combined.map((c, i) => {
-    const cpp = byView.cpp[i];
-    const python = byView.python[i];
-    return {
-      patternId: c.patternId,
-      slug: c.slug,
-      name: c.name,
-      category: c.category,
-      cpp: cpp.score / 100,
-      python: python.score / 100,
-      combined: c.score / 100,
-      mastered: { cpp: cpp.mastered, python: python.mastered, combined: c.mastered },
-    };
-  });
+  return byView.combined.map((c, i) => ({
+    patternId: c.patternId,
+    slug: c.slug,
+    name: c.name,
+    category: c.category,
+    ...byLanguage((l) => byView[l][i].score / 100),
+    combined: c.score / 100,
+    mastered: { ...byLanguage((l) => byView[l][i].mastered), combined: c.mastered },
+  }));
 }
 
 /** Mastery of every pattern (ordered like the patterns page) for each user id. */

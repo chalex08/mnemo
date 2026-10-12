@@ -13,7 +13,7 @@ export const mistakeInputSchema = z.object({
   category: z.enum(MISTAKE_CATEGORIES),
   note: z.string().trim().max(2000).default(""),
   patternId: z.uuid().nullable().optional(),
-  language: z.enum(LANGUAGE_IDS as [Language, ...Language[]]).nullable().optional(),
+  language: z.enum(LANGUAGE_IDS).nullable().optional(),
 });
 
 export type MistakeInput = z.input<typeof mistakeInputSchema>;

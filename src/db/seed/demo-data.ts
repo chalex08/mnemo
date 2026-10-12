@@ -30,6 +30,7 @@ import { applyRating, drillRatingToFsrs, newCardFields, outcomeToFsrs } from "..
 import { sessionMinutes } from "../../lib/sessions/core";
 import type { ActivityPayloads } from "../../lib/activity";
 import type { AttemptOutcome, DrillRating, Language, ReviewItemType, ReviewRating, StudySessionKind } from "../../types";
+import { TEMPLATE_FIELD } from "../../features/patterns/language-fields";
 import { uuidV5 } from "./content-schema";
 import type { SeedDb } from "./content";
 
@@ -283,7 +284,7 @@ async function seedHistory(
         userId: u.id,
         patternId: pat.id,
         language: u.language,
-        code: u.language === "cpp" ? pat.templateCpp : pat.templatePython,
+        code: pat[TEMPLATE_FIELD[u.language]],
         rating,
         durationSeconds,
         createdAt,

@@ -19,7 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { MASTERY_LABELS } from "@/features/patterns/mastery";
-import { LANGUAGES, type Language } from "@/lib/language";
+import { LANGUAGES, isPythonLanguage, type Language } from "@/lib/language";
 import { endStudySession, startStudySession } from "@/lib/sessions";
 import { cn } from "@/lib/utils";
 import type { DrillRating } from "@/types";
@@ -229,7 +229,7 @@ export function DrillSession({
                 <span className={cn("text-2xl font-semibold tabular-nums", scoreTone(score))}>{score}%</span>{" "}
                 <span className="text-muted-foreground">
                   token match, ignoring whitespace and comments
-                  {language === "python" ? " (indentation structure still counts)" : ""} — a hint, not a grade.
+                  {isPythonLanguage(language) ? " (indentation structure still counts)" : ""} — a hint, not a grade.
                 </span>
               </p>
             ) : null}

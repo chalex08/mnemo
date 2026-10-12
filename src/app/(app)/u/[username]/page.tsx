@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CalendarIcon, ClockIcon, FlameIcon, LockIcon, TrophyIcon } from "lucide-react";
 
 import { EmptyState, LanguageBadge, UserAvatar } from "@/components/shared";
+import { LANGUAGE_IDS } from "@/lib/language";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCurrentUser } from "@/lib/auth";
 import { canViewUserData } from "@/lib/social";
@@ -106,12 +107,11 @@ export default async function UserProfilePage({ params }: Params) {
         <Stat icon={ClockIcon} label="This week" value={formatHours(stats.minutesThisWeek)} />
         <Stat icon={TrophyIcon} label="Problems solved" value={stats.solvedAllTime.all}>
           <div className="flex flex-wrap gap-1">
-            <span className="inline-flex items-center gap-1 text-xs">
-              <LanguageBadge language="cpp" /> {stats.solvedAllTime.cpp}
-            </span>
-            <span className="inline-flex items-center gap-1 text-xs">
-              <LanguageBadge language="python" /> {stats.solvedAllTime.python}
-            </span>
+            {LANGUAGE_IDS.map((l) => (
+              <span key={l} className="inline-flex items-center gap-1 text-xs">
+                <LanguageBadge language={l} /> {stats.solvedAllTime[l]}
+              </span>
+            ))}
           </div>
         </Stat>
         <Stat icon={TrophyIcon} label="Patterns mastered" value={`${countMastered(mastery, "combined")} / ${mastery.length}`} />

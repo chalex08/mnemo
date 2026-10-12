@@ -8,6 +8,7 @@ import { and, eq, gt, gte, sql, type AnyColumn } from "drizzle-orm";
 import { union } from "drizzle-orm/pg-core";
 import { db } from "@/db";
 import { attempts, recognitionAttempts, studySessions, templateDrills } from "@/db/schema";
+import { LANGUAGE_IDS } from "@/lib/language";
 import type { Language } from "@/types";
 import { countMatureTemplates, getDueCountsByLocalDate, reviewLocalDatesQuery } from "@/lib/srs";
 import {
@@ -133,7 +134,7 @@ export async function getLanguageStats(userId: string): Promise<LanguageStats[]>
       .groupBy(attempts.language),
     countMatureTemplates(userId),
   ]);
-  return (["cpp", "python"] as const).map((language) => {
+  return LANGUAGE_IDS.map((language) => {
     const a = attemptRows.find((r) => r.language === language);
     return {
       language,

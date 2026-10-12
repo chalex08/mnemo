@@ -29,7 +29,7 @@ describe("chart data", () => {
   it("builds bar rows with filter links, skipping empty categories", () => {
     const stats = aggregateMistakes([p("a", 2)], NOW);
     expect(categoryBars(stats)).toEqual([
-      { key: "edge_case", label: "Edge case", href: "/mistakes?category=edge_case", values: { cpp: 2, python: 0, unspecified: 0 } },
+      { key: "edge_case", label: "Edge case", href: "/mistakes?category=edge_case", values: { cpp: 2, python: 0, python2: 0, unspecified: 0 } },
     ]);
     expect(patternBars(stats)[0]).toMatchObject({ label: "P-a", href: "/mistakes?pattern=a" });
   });

@@ -16,7 +16,7 @@ import { setPreferredLanguageAction } from "@/lib/settings/actions";
 
 /** Value exposed by {@link useLanguage}. */
 export type LanguageContextValue = {
-  /** The user's current global language (C++ or Python). */
+  /** The user's current global language (C++, Python 3 or Python 2). */
   language: Language;
   /** Static metadata for `language` (display name, Monaco id, tab size…). */
   info: LanguageInfo;

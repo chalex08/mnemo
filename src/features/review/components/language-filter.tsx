@@ -25,11 +25,11 @@ function buildHref(pathname: string, searchParams: LanguageFilterProps["searchPa
   return qs ? `${pathname}?${qs}` : pathname;
 }
 
-/** Segmented link group: "<Global language> only" | "Both languages". Server-safe. */
+/** Segmented link group: "<Global language> only" | "All languages". Server-safe. */
 export function LanguageFilter({ globalLanguage, both, searchParams, pathname = "/today" }: LanguageFilterProps) {
   const options = [
     { label: `${LANGUAGES[globalLanguage].displayName} only`, active: !both, href: buildHref(pathname, searchParams, false) },
-    { label: "Both languages", active: both, href: buildHref(pathname, searchParams, true) },
+    { label: "All languages", active: both, href: buildHref(pathname, searchParams, true) },
   ];
   return (
     <nav aria-label="Language filter" className="inline-flex rounded-lg border bg-muted/40 p-0.5 text-sm">

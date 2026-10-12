@@ -3,7 +3,7 @@
  * Server-only. Scheduling uses FSRS (ts-fsrs) with default parameters.
  *
  * Item types:
- *   - "template"   refId = patterns.id          (language REQUIRED; C++ and Python scheduled independently)
+ *   - "template"   refId = patterns.id          (language REQUIRED; each language scheduled independently)
  *   - "problem"    refId = problems.id          (language REQUIRED)
  *   - "flashcard"  refId = flashcards.id        (language must be OMITTED)
  *   - "recognition" refId = recognition_items.id (language must be OMITTED)
@@ -16,6 +16,7 @@ import "server-only";
 import { and, asc, eq, gte, inArray, isNull, lt, lte, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { flashcards, patterns, problems, recognitionItems, reviewItems, reviewLogs } from "@/db/schema";
+import { byLanguage } from "@/lib/language";
 import type { Language, ReviewItem, ReviewItemType, ReviewLog, ReviewRating } from "@/types";
 import {
   applyRating,
@@ -514,7 +515,7 @@ export async function countMatureTemplates(userId: string): Promise<Record<Langu
     .from(reviewItems)
     .where(and(eq(reviewItems.userId, userId), matureTemplate))
     .groupBy(reviewItems.language);
-  const result: Record<Language, number> = { cpp: 0, python: 0 };
+  const result = byLanguage(() => 0);
   for (const r of rows) if (r.language) result[r.language] = Number(r.count);
   return result;
 }

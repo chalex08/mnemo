@@ -2,12 +2,12 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
-import { LANGUAGE_IDS, type Language } from "@/lib/language";
+import { LANGUAGE_IDS } from "@/lib/language";
 import { MAX_DRILL_SECONDS, saveDrill, type SaveDrillResult } from "./service";
 
 const submitDrillSchema = z.object({
   patternId: z.uuid(),
-  language: z.enum(LANGUAGE_IDS as [Language, ...Language[]]),
+  language: z.enum(LANGUAGE_IDS),
   code: z.string().max(20_000),
   rating: z.enum(["perfect", "minor_slip", "forgot"]),
   durationSeconds: z.number().int().min(0).max(MAX_DRILL_SECONDS * 10),

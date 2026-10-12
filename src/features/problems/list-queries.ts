@@ -20,11 +20,11 @@ export type ProblemListRow = {
   difficulty: Difficulty;
   lists: string[];
   patterns: ProblemListPattern[];
-  /** Status per language (both languages are always present). */
+  /** Status per language (every language is always present). */
   status: Record<Language, ProblemStatusInfo>;
 };
 
-/** All problems with their patterns and the given user's status in both languages. */
+/** All problems with their patterns and the given user's status in every language. */
 export async function getProblemListRows(userId: string): Promise<ProblemListRow[]> {
   const [problemRows, attemptRows, dueItems] = await Promise.all([
     db

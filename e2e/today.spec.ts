@@ -105,9 +105,9 @@ test("language filter switches between the global language and both", async ({ p
   await loginAs(page, "member");
   await page.goto("/today");
   const filter = page.getByRole("navigation", { name: "Language filter" });
-  await filter.getByRole("link", { name: "Both languages" }).click();
+  await filter.getByRole("link", { name: "All languages" }).click();
   await expect(page).toHaveURL(/languages=both/);
-  await expect(filter.getByRole("link", { name: "Both languages" })).toHaveAttribute("aria-current", "page");
+  await expect(filter.getByRole("link", { name: "All languages" })).toHaveAttribute("aria-current", "page");
 });
 
 test("builds a session plan that starts with due reviews", async ({ page }) => {

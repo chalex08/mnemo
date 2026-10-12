@@ -29,10 +29,11 @@ export const SLOT_COLORS = [
 /** Neutral for "Other" / "Unspecified" buckets. */
 export const NEUTRAL_COLOR = "bg-[#a3a29b] dark:bg-[#6b6a64]";
 
-/** C++ blue / Python yellow match the dots on `LanguageBadge` (sky / amber). */
+/** C++ blue / Python 3 yellow / Python 2 violet match the dots on `LanguageBadge` (sky / amber / violet). */
 export const LANGUAGE_COLORS = {
   cpp: SLOT_COLORS[0],
   python: SLOT_COLORS[3],
+  python2: SLOT_COLORS[6],
   unspecified: NEUTRAL_COLOR,
 } as const;
 

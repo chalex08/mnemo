@@ -3,6 +3,7 @@ import { asc } from "drizzle-orm";
 import { db } from "@/db";
 import { patterns } from "@/db/schema";
 import { getDueItems } from "@/lib/srs";
+import { templatesOf } from "@/features/patterns/language-fields";
 import type { Language } from "@/types";
 
 export type DrillPattern = {
@@ -23,17 +24,21 @@ export async function getDrillPatterns(): Promise<DrillPattern[]> {
       category: patterns.category,
       templateCpp: patterns.templateCpp,
       templatePython: patterns.templatePython,
+      templatePython2: patterns.templatePython2,
     })
     .from(patterns)
     .orderBy(asc(patterns.orderIndex), asc(patterns.name));
   return rows
-    .filter((r) => r.templateCpp.trim() || r.templatePython.trim())
-    .map(({ templateCpp, templatePython, ...r }) => ({ ...r, templates: { cpp: templateCpp, python: templatePython } }));
+    .map(({ templateCpp, templatePython, templatePython2, ...r }) => ({
+      ...r,
+      templates: templatesOf({ templateCpp, templatePython, templatePython2 }),
+    }))
+    .filter((r) => Object.values(r.templates).some((t) => t.trim()));
 }
 
 export type DueTemplate = { patternId: string; language: Language; due: Date };
 
-/** The user's due template review items in both languages, oldest due first. */
+/** The user's due template review items in every language, oldest due first. */
 export async function getDueTemplates(userId: string): Promise<DueTemplate[]> {
   const items = await getDueItems(userId, { types: ["template"], limit: 200 });
   return items.flatMap((i) => (i.language ? [{ patternId: i.refId, language: i.language, due: i.due }] : []));

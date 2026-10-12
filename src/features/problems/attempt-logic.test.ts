@@ -6,7 +6,6 @@ import {
   isItemDue,
   isSolvedOutcome,
   needsRecall,
-  otherLanguage,
   sessionKindFor,
   suggestedOtherLanguage,
 } from "./attempt-logic";
@@ -20,11 +19,6 @@ describe("outcome helpers", () => {
     expect(needsRecall("read_solution")).toBe(true);
     expect(needsRecall("failed")).toBe(true);
     expect(needsRecall("solved_clean")).toBe(false);
-  });
-
-  it("flips languages", () => {
-    expect(otherLanguage("cpp")).toBe("python");
-    expect(otherLanguage("python")).toBe("cpp");
   });
 });
 
@@ -75,10 +69,12 @@ describe("activityTypeFor", () => {
 
 describe("suggestedOtherLanguage", () => {
   it("suggests the unsolved language only when exactly one is solved", () => {
-    expect(suggestedOtherLanguage({ cpp: true, python: false })).toBe("python");
-    expect(suggestedOtherLanguage({ cpp: false, python: true })).toBe("cpp");
-    expect(suggestedOtherLanguage({ cpp: true, python: true })).toBeNull();
-    expect(suggestedOtherLanguage({ cpp: false, python: false })).toBeNull();
+    expect(suggestedOtherLanguage({ cpp: true, python: false, python2: false })).toBe("python");
+    expect(suggestedOtherLanguage({ cpp: false, python: true, python2: false })).toBe("cpp");
+    expect(suggestedOtherLanguage({ cpp: true, python: true, python2: false })).toBe("python2");
+    expect(suggestedOtherLanguage({ cpp: false, python: false, python2: true })).toBe("cpp");
+    expect(suggestedOtherLanguage({ cpp: true, python: true, python2: true })).toBeNull();
+    expect(suggestedOtherLanguage({ cpp: false, python: false, python2: false })).toBeNull();
   });
 });
 
