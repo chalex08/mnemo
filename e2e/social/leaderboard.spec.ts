@@ -9,8 +9,10 @@ import { socialDb, uniqueTag, type TempMember } from "./db";
  */
 
 // Projects (desktop + mobile) and workers run this file concurrently, each with its own copy of
-// this data; the sprint copies are identical apart from the unique name, so assertions use the prefix.
+// this data. The member's sprint is a perfect 997-item sprint so it ranks as their best whatever
+// other specs have recorded (accuracy first, then the longer sprint); the copies are identical.
 const SPRINT_PREFIX = "E2E lb sprint";
+const SPRINT_DISPLAY = "997/997 (100%)";
 let db: ReturnType<typeof socialDb>;
 let stranger: TempMember;
 
@@ -18,14 +20,17 @@ test.beforeAll(async () => {
   db = socialDb();
   stranger = await db.createTempMember("lbstranger");
   // Strangers' data must never show up, however good it is.
-  await db.insertEvent(stranger.userId, "sprint_completed", { name: "Stranger sprint", problemsSolved: 999, minutes: 1, language: "cpp" });
-  const memberId = await db.userId("test_member");
-  await db.insertEvent(memberId, "sprint_completed", {
-    name: uniqueTag(SPRINT_PREFIX),
-    problemsSolved: 97,
-    minutes: 42,
-    language: "python",
+  const sprint = (name: string, n: number, minutes: number) => ({
+    name,
+    problemsSolved: n,
+    total: n,
+    minutes,
+    language: null,
+    kind: "recognition",
   });
+  await db.insertEvent(stranger.userId, "sprint_completed", sprint("Stranger sprint", 999, 1));
+  const memberId = await db.userId("test_member");
+  await db.insertEvent(memberId, "sprint_completed", sprint(uniqueTag(SPRINT_PREFIX), 997, 42));
 });
 
 test.afterAll(async () => {
@@ -94,29 +99,24 @@ test("switches metric tabs and toggles via the URL", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 2, name: /Patterns mastered · C\+\+/ })).toBeVisible();
   await expect(row(page, "Test Member")).toBeVisible();
 
-  // Best sprint: the C++ filter carries over (sprint supports it), then back to All
+  // Best sprint: language-neutral, so the C++ filter is dropped and there is no language group.
   await tabs(page).getByRole("link", { name: "Best sprint" }).click();
-  await expect(page).toHaveURL(/metric=sprint&period=all&lang=cpp/);
-  await page.getByRole("group", { name: "Language", exact: true }).getByRole("link", { name: "All" }).click();
-  await expect(page).toHaveURL(/metric=sprint&period=all&lang=all/);
+  await expect(page).toHaveURL(/metric=sprint&period=all$/);
+  await expect(page.getByRole("group", { name: "Language", exact: true })).toHaveCount(0);
   await page.getByRole("group", { name: "Period", exact: true }).getByRole("link", { name: "This week" }).click();
-  await expect(page).toHaveURL(/metric=sprint&period=week&lang=all/);
+  await expect(page).toHaveURL(/metric=sprint&period=week$/);
   await expect(row(page, "Test Member")).toBeVisible();
   await expectNoHorizontalScroll(page);
 });
 
 test("best sprint shows my sprint and ignores strangers", async ({ page }) => {
+  // A language in the URL is ignored: sprints are language-neutral.
   await page.goto("/leaderboard?metric=sprint&period=all&lang=python");
   const me = row(page, "Test Member");
-  await expect(me).toContainText("97 problems · 42 min");
-  await expect(me).toContainText(SPRINT_PREFIX);
+  await expect(me).toContainText(SPRINT_DISPLAY);
+  await expect(me).toContainText("997-item sprint · 42 min");
   await expect(me).toHaveAttribute("data-viewer", "true");
-  await expect(rankings(page)).not.toContainText("Stranger sprint");
-
-  // The C++ filter hides the python sprint.
-  await page.getByRole("group", { name: "Language", exact: true }).getByRole("link", { name: "C++" }).click();
-  await expect(page).toHaveURL(/lang=cpp/);
-  await expect(row(page, "Test Member")).not.toContainText(SPRINT_PREFIX);
+  await expect(rankings(page)).not.toContainText("999/999");
 });
 
 test("invalid params fall back to defaults", async ({ page }) => {

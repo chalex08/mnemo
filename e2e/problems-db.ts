@@ -60,14 +60,13 @@ export async function insertSolvedAttempt(
 
 /**
  * Removes everything tied to the throwaway problem: mistakes of its attempts, attempts,
- * review items/logs, activity events, the given study sessions (by id) and the problem.
- * `fallbackSessions` (pass it only when some session ids couldn't be captured) deletes the test
- * users' review/new_problem sessions started in the test window.
+ * review items/logs, activity events, the given study sessions (by id, see captureStudySessions)
+ * and the problem. Never deletes by time window: other specs start sessions for the same accounts.
  */
 export async function cleanupProblem(
   sql: Sql,
   problemId: string,
-  opts: { sessionIds: string[]; fallbackSessions?: { userIds: string[]; since: Date } },
+  opts: { sessionIds: string[] },
 ) {
   await sql`delete from mistakes where attempt_id in (select id from attempts where problem_id = ${problemId})`;
   await sql`delete from challenges where problem_id = ${problemId}`;
@@ -76,13 +75,6 @@ export async function cleanupProblem(
   await sql`delete from activity_events where payload->>'problemId' = ${problemId}`;
   if (opts.sessionIds.length > 0) {
     await sql`delete from study_sessions where id in ${sql(opts.sessionIds)}`;
-  }
-  if (opts.fallbackSessions && opts.fallbackSessions.userIds.length > 0) {
-    await sql`
-      delete from study_sessions
-      where user_id in ${sql(opts.fallbackSessions.userIds)}
-        and started_at >= ${opts.fallbackSessions.since}
-        and kind in ('review', 'new_problem')`;
   }
   await sql`delete from problems where id = ${problemId}`;
 }

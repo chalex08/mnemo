@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { loginAs } from "../tests/helpers/auth";
+import { captureStudySessions } from "./helpers/study-sessions";
 import {
   cleanupProblem,
   connect,
@@ -20,19 +21,15 @@ test.describe.configure({ mode: "serial" });
 let sql: Sql;
 let problem: ThrowawayProblem;
 let admin: { userId: string; displayName: string };
-let member: { userId: string; displayName: string };
 let adminShares = true;
 const ADMIN_CODE = "int answer = 42;";
 const ADMIN_INSIGHT = `admin insight ${Date.now()}`;
-const startedAt = new Date(Date.now() - 60_000);
-const sessionIds = new Set<string>();
-let saves = 0;
+const sessionIds: string[] = [];
 
 test.beforeAll(async () => {
   sql = connect();
   problem = await createThrowawayProblem(sql);
   admin = await getProfile(sql, "test_admin");
-  member = await getProfile(sql, "test_member");
   adminShares = await sharesSolutions(sql, admin.userId);
   await insertSolvedAttempt(sql, {
     userId: admin.userId,
@@ -47,24 +44,16 @@ test.afterAll(async () => {
   if (!sql) return;
   try {
     if (problem) {
-      await cleanupProblem(sql, problem.id, {
-        sessionIds: [...sessionIds],
-        fallbackSessions:
-          sessionIds.size < saves ? { userIds: [admin.userId, member.userId], since: startedAt } : undefined,
-      });
+      await cleanupProblem(sql, problem.id, { sessionIds });
     }
   } finally {
     await sql.end();
   }
 });
 
-/** Records study-session ids sent with saveAttemptAction so afterAll can delete exactly those. */
+/** Collects the study sessions this page starts so afterAll can delete exactly those. */
 function captureSessionIds(page: Page) {
-  page.on("request", (req) => {
-    if (req.method() !== "POST") return;
-    const body = req.postData() ?? "";
-    for (const m of body.matchAll(/studySessionId\\?"\s*:\s*\\?"([0-9a-f-]{36})/g)) sessionIds.add(m[1]);
-  });
+  captureStudySessions(page, sessionIds);
 }
 
 function itemLanguage(page: Page, name: "C++" | "Python") {
@@ -128,7 +117,6 @@ test("member: read solution → recall → save, then friends' solutions unlock"
   await flow.getByRole("button", { name: "Finish recall" }).click();
 
   await expect(flow.getByText("Reference (left) vs your recall (right).")).toBeVisible();
-  saves += 1;
   await flow.getByRole("button", { name: "Save attempt" }).click();
 
   const results = page.getByTestId("attempt-results");
@@ -182,7 +170,6 @@ test("admin: solve in the other language shows past insights and both solutions 
   await flow.getByRole("button", { name: /^Solved clean/ }).click();
   await typeInEditor(flow.locator(".monaco-editor").first(), page, "answer = 42");
   await flow.getByLabel("Key insight").fill(`admin python ${Date.now()}`);
-  saves += 1;
   await flow.getByRole("button", { name: "Save attempt" }).click();
 
   const results = page.getByTestId("attempt-results");

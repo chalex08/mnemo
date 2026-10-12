@@ -28,6 +28,7 @@ export function socialDb() {
   const tempUserIds: string[] = [];
   const tempProblemIds: string[] = [];
   const eventIds: string[] = [];
+  const sessionIds: string[] = [];
 
   return {
     get sql() {
@@ -85,6 +86,16 @@ export function socialDb() {
       return row.id;
     },
 
+    /** Status of the challenge to `toUserId` on a temp problem. */
+    async challengeStatus(problemId: string, toUserId: string): Promise<string | undefined> {
+      const [row] = await db()<{ status: string }[]>`
+        select status from challenges where problem_id = ${problemId} and to_user_id = ${toUserId}`;
+      return row?.status;
+    },
+
+    /** Study sessions started by pages under test (fill with captureStudySessions); deleted by cleanup(). */
+    sessionIds,
+
     /** Tracks events created by the app during a test (e.g. challenge_sent) so cleanup() removes them. */
     trackEvents(ids: string[]) {
       eventIds.push(...ids);
@@ -95,13 +106,17 @@ export function socialDb() {
       if (tempProblemIds.length) {
         // Events about temp problems (challenge_sent / challenge_completed / problem_solved).
         await sql`delete from activity_events where payload->>'problemId' in ${sql(tempProblemIds)}`;
+        // Review cards the real attempt flow created (no FK to problems; logs cascade).
+        await sql`delete from review_items where item_type = 'problem' and ref_id in ${sql(tempProblemIds)}`;
         await sql`delete from problems where id in ${sql(tempProblemIds)}`;
       }
       if (eventIds.length) await sql`delete from activity_events where id in ${sql(eventIds)}`;
+      if (sessionIds.length) await sql`delete from study_sessions where id in ${sql(sessionIds)}`;
       if (tempUserIds.length) await sql`delete from auth.users where id in ${sql(tempUserIds)}`;
       tempUserIds.length = 0;
       tempProblemIds.length = 0;
       eventIds.length = 0;
+      sessionIds.length = 0;
       await sql.end();
       conn = null;
     },

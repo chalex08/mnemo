@@ -1,10 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { loginAs } from "../../tests/helpers/auth";
+import { captureStudySessions } from "../helpers/study-sessions";
 import { socialDb, uniqueTag } from "./db";
 
 /**
  * Challenge round trip between the seeded friends test_admin and test_member:
- * send (admin) → accept (member) → attempts recorded → /challenges reconciles → both see the result.
+ * send (admin) → accept (member) → the member solves it through the real problem page (which
+ * completes the challenge) → both see the result.
  * Owns a throwaway problem, so parallel runs (desktop + mobile) never collide.
  */
 
@@ -29,6 +31,7 @@ test("challenge a friend, accept, solve and compare", async ({ browser }) => {
   try {
     const admin = await adminContext.newPage();
     const member = await memberContext.newPage();
+    captureStudySessions(member, db.sessionIds);
     await Promise.all([loginAs(admin, "admin"), loginAs(member, "member")]);
 
     // --- Admin sends the challenge from /challenges.
@@ -63,16 +66,33 @@ test("challenge a friend, accept, solve and compare", async ({ browser }) => {
       new RegExp(`/problems/${escapeRegExp(problem.slug)}\\?language=python&challenge=[0-9a-f-]{36}`),
     );
 
-    // --- Both solve (recorded directly, as the problem page belongs to another feature).
-    await db.insertAttempt({ userId: memberId, problemId: problem.id, language: "python", outcome: "solved_clean", durationSeconds: 600 });
+    // --- The admin's own attempt (for the comparison) is recorded directly.
     await db.insertAttempt({ userId: adminId, problemId: problem.id, language: "python", outcome: "solved_hints", durationSeconds: 900 });
 
-    // --- Loading /challenges reconciles the challenge to completed.
+    // --- The member solves through the real problem page, opened from the card: banner, Python preselected.
+    await solve.click();
+    await member.waitForURL(/\/problems\/.+challenge=/);
+    await expect(member.getByTestId("challenge-banner")).toContainText(/Accepted/);
+    const item = member.getByRole("group", { name: "Language", exact: true });
+    await expect(item.getByRole("button", { name: "Python", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await member.getByRole("button", { name: "Start attempt" }).click();
+    const flow = member.getByTestId("attempt-in-progress");
+    await flow.getByRole("button", { name: "I'm done" }).click();
+    await flow.getByRole("button", { name: /^Solved clean/ }).click();
+    const code = flow.locator(".monaco-editor").first().locator(".view-lines");
+    await expect(code).toBeVisible({ timeout: 30_000 });
+    await code.click();
+    await member.keyboard.insertText("return 42");
+    await flow.getByLabel("Key insight").fill("challenge accepted");
+    await flow.getByRole("button", { name: "Save attempt" }).click();
+    await expect(member.getByTestId("attempt-results")).toBeVisible({ timeout: 30_000 });
+    await expect.poll(() => db.challengeStatus(problem.id, memberId)).toBe("completed");
+
+    // --- Both see it as completed.
     await member.goto("/challenges?tab=completed");
     const completed = member.getByRole("listitem").filter({ hasText: message });
     await expect(completed).toBeVisible();
     await expect(completed).toContainText("Solved clean");
-    await expect(completed).toContainText("10:00");
     await expect(completed).toContainText("Solved with hints");
     await expect(completed).toContainText("15:00");
     await expect(completed).toContainText("Test Member");
