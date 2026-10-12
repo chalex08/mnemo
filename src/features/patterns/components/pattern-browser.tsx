@@ -106,7 +106,11 @@ export function PatternBrowser({ patterns, initialCategory }: { patterns: Patter
                   title="Pattern mastery: template, problems and recognition (mastered at 80)"
                   data-testid="pattern-score"
                 >
-                  {p.pattern[language].mastered ? "Mastered" : `${p.pattern[language].score}/100`}
+                  {p.pattern[language].mastered
+                    ? "Mastered"
+                    : p.pattern[language].started
+                      ? `${p.pattern[language].score}/100`
+                      : "—"}
                 </Badge>
                 {LANGUAGE_IDS.map((l) => (
                   <MasteryPill key={l} language={l} level={p.mastery[l]} compact={view === "list"} />

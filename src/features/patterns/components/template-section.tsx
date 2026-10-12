@@ -70,6 +70,12 @@ export function TemplateSection({
 }: TemplateSectionProps) {
   const { language: globalLanguage } = useLanguage();
   const [language, setLanguage] = useState<Language>(globalLanguage);
+  // Follow the global toggle when it changes while the page is open (the per-item switch still overrides).
+  const [prevGlobal, setPrevGlobal] = useState(globalLanguage);
+  if (prevGlobal !== globalLanguage) {
+    setPrevGlobal(globalLanguage);
+    setLanguage(globalLanguage);
+  }
   const [sideBySide, setSideBySide] = useState(false);
   const [hideComments, setHideComments] = useState(false);
   const [mastery, setMastery] = useState(initialMastery);

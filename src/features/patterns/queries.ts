@@ -12,7 +12,7 @@ import { masteryLevel, type MasteryLevel } from "./mastery";
 export type LanguageMastery = Record<Language, MasteryLevel>;
 
 /** Pattern mastery per language from @/lib/mastery (score 0–100, mastered at >= 80). */
-export type PatternScore = Record<Language, { score: number; mastered: boolean }>;
+export type PatternScore = Record<Language, { score: number; mastered: boolean; started: boolean }>;
 
 export type PatternListItem = {
   id: string;
@@ -66,7 +66,7 @@ export async function listPatternsWithProgress(userId: string): Promise<PatternL
   const mastery = masteryByPattern(items);
   const scoreOf = (language: Language, patternId: string) => {
     const m = byView[language].find((x) => x.patternId === patternId);
-    return { score: m?.score ?? 0, mastered: m?.mastered ?? false };
+    return { score: m?.score ?? 0, mastered: m?.mastered ?? false, started: m?.started ?? false };
   };
   return rows.map((r) => ({
     ...r,

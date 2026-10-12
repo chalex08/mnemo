@@ -55,6 +55,12 @@ export function DrillWorkbench({
       ? { queue: [{ pattern: initialPattern, language: lang }], index: 0, key: 0 }
       : null;
   });
+  // Follow the global toggle when it changes, unless a drill is in progress.
+  const [prevGlobal, setPrevGlobal] = useState(globalLanguage);
+  if (prevGlobal !== globalLanguage) {
+    setPrevGlobal(globalLanguage);
+    if (!active) setLanguage(globalLanguage);
+  }
 
   const categories = useMemo(() => {
     const map = new Map<string, DrillPattern[]>();

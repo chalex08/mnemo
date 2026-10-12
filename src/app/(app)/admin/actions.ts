@@ -4,8 +4,8 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
-import { profiles } from "@/db/schema";
-import { requireAdmin } from "@/lib/auth";
+import { authUsers, profiles } from "@/db/schema";
+import { isAdminEmail, requireAdmin } from "@/lib/auth";
 import { createInvite, revokeInvite } from "@/lib/auth/invites";
 import { removeMember } from "@/lib/auth/membership";
 import { getSiteUrl } from "@/lib/auth/site-url";
@@ -68,12 +68,14 @@ export async function removeMemberAction(userId: string): Promise<AdminActionRes
   if (userId === admin.id) return { ok: false, error: "You can't remove yourself." };
 
   const [target] = await db
-    .select({ isAdmin: profiles.isAdmin })
+    .select({ isAdmin: profiles.isAdmin, email: authUsers.email })
     .from(profiles)
+    .leftJoin(authUsers, eq(authUsers.id, profiles.userId))
     .where(eq(profiles.userId, userId))
     .limit(1);
   if (!target) return { ok: false, error: "Member not found." };
-  if (target.isAdmin) return { ok: false, error: "Admins can't be removed here." };
+  // ADMIN_EMAILS is the source of truth; profiles.is_admin only re-syncs on that user's next request.
+  if (target.isAdmin || isAdminEmail(target.email)) return { ok: false, error: "Admins can't be removed here." };
 
   await removeMember(userId);
   revalidatePath("/", "layout");

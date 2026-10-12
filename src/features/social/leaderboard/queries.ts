@@ -34,6 +34,8 @@ export type LeaderboardRow = {
   display: string;
   /** Extra context, e.g. the sprint name. */
   detail?: string;
+  /** False when the member has nothing to rank yet (0 hours, no sprint…): shown without a rank or medal. */
+  scored: boolean;
   isViewer: boolean;
 };
 
@@ -174,6 +176,8 @@ export async function getLeaderboard(
     value: r.value,
     display: r.display,
     ...(r.detail ? { detail: r.detail } : {}),
+    // A 0/10 sprint is still a sprint; for the other metrics zero means nothing done yet.
+    scored: state.metric === "sprint" ? r.value >= 0 : r.value > 0,
     isViewer: r.isViewer,
   }));
 }

@@ -4,7 +4,7 @@ import { UserAvatar } from "@/components/shared";
 import { LANGUAGES } from "@/lib/language";
 import type { FriendMastery } from "../queries";
 
-/** Small avatar row: friends with a mature template card for this pattern. Server-safe. */
+/** Small avatar row: friends who have mastered this pattern (@/lib/mastery). Server-safe. */
 export function FriendsMastered({ friends }: { friends: FriendMastery[] }) {
   if (friends.length === 0) return null;
   const shown = friends.slice(0, 8);

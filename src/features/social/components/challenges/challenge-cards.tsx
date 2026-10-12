@@ -92,7 +92,12 @@ export function IncomingChallengeCard({
       <ChallengeDetails challenge={challenge} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         {challenge.status === "pending" ? (
-          <ChallengeRespondButtons challengeId={challenge.id} fromName={challenge.from.displayName} />
+          <>
+            <ChallengeRespondButtons challengeId={challenge.id} fromName={challenge.from.displayName} />
+            <Button asChild size="sm" variant="ghost">
+              <Link href={solveHref(challenge, preferredLanguage)}>View problem</Link>
+            </Button>
+          </>
         ) : (
           <>
             <Badge variant="secondary">Accepted</Badge>

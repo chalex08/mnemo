@@ -42,7 +42,7 @@ export function ChallengeButton({ problemId, className, size = "sm" }: Challenge
     <ChallengeDialog
       problemId={problemId}
       title="Challenge a friend"
-      description="They'll get it in their challenges. A solve after now counts."
+      description="They'll get it in their challenges. Once they accept, their next solve counts."
       trigger={
         <Button size={size} variant="outline" className={className}>
           <SwordsIcon /> Challenge a friend

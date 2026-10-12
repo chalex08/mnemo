@@ -133,9 +133,15 @@ export function LeaderboardList({ rows, title }: { rows: LeaderboardRow[]; title
           >
             <span
               className="w-8 shrink-0 text-center text-sm font-semibold tabular-nums text-muted-foreground"
-              aria-label={`Rank ${row.rank}`}
+              aria-label={row.scored ? `Rank ${row.rank}` : "Not ranked yet"}
             >
-              {RANK_MEDALS[row.rank] ? <span className="text-lg">{RANK_MEDALS[row.rank]}</span> : row.rank}
+              {!row.scored ? (
+                "–"
+              ) : RANK_MEDALS[row.rank] ? (
+                <span className="text-lg">{RANK_MEDALS[row.rank]}</span>
+              ) : (
+                row.rank
+              )}
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 items-center gap-2">

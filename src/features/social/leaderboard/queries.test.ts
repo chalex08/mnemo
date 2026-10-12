@@ -176,7 +176,8 @@ describe("getLeaderboard", () => {
 
     const week = await getLeaderboard(me.userId, { metric: "sprint", period: "week" }, NOW);
     expect(week.map((r) => r.displayName)).toEqual(["Ann", "Me", "Bob"]);
-    expect(week[2]).toMatchObject({ display: "No sprint", rank: 3 });
+    expect(week[2]).toMatchObject({ display: "No sprint", rank: 3, scored: false });
+    expect(week[0].scored).toBe(true);
     expect(week[2].detail).toBeUndefined();
 
     // Sprints are language-neutral: a language filter changes nothing.
