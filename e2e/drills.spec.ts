@@ -32,7 +32,7 @@ test("drill a template from memory, compare, rate and see it in the pattern hist
     const editor = session.locator(".monaco-editor").first();
     await expect(editor).toBeVisible({ timeout: 30_000 });
     await editor.click();
-    await page.keyboard.type(language === "cpp" ? "int lo = 0;" : "lo = 0");
+    await page.keyboard.insertText(language === "cpp" ? "int lo = 0;" : "lo = 0");
 
     await page.getByRole("button", { name: /submit & compare/i }).click();
     await expect(page.getByTestId("similarity")).toContainText("%");

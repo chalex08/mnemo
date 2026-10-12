@@ -75,7 +75,8 @@ function itemLanguage(page: Page, name: "C++" | "Python") {
 async function typeInEditor(editor: Locator, page: Page, text: string) {
   await expect(editor.locator(".view-lines")).toBeVisible({ timeout: 30_000 });
   await editor.locator(".view-lines").click();
-  await page.keyboard.type(text);
+  // insertText, not type(): Monaco can drop keystrokes typed quickly under load.
+  await page.keyboard.insertText(text);
 }
 
 test("member: read solution → recall → save, then friends' solutions unlock", async ({ browser }) => {

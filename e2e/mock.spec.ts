@@ -65,7 +65,7 @@ test("member runs a mock and reviews it in the debrief", async ({ page }) => {
   const editor = first.locator(".monaco-editor");
   await expect(editor).toBeVisible({ timeout: 30_000 });
   await editor.click();
-  await page.keyboard.type("x = 1");
+  await page.keyboard.insertText("x = 1");
   await first.getByRole("button", { name: "Save problem" }).click();
   await expect(first.getByRole("button", { name: "Edit" })).toBeVisible();
 
