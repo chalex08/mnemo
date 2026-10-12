@@ -148,9 +148,7 @@ export async function unfriendFor(userId: string, otherId: string): Promise<void
 /**
  * Makes a newly joined member friends with whoever invited them (accepted immediately).
  * Idempotent; does nothing without an inviter or if the inviter's profile is gone.
- *
- * HOOK POINT (see docs/CHANGE_REQUESTS.md CR for auto-friend): call from the onboarding action
- * right after the `joined` activity is recorded.
+ * Called by the onboarding action (src/app/onboarding/actions.ts) right after `joined` is recorded.
  */
 export async function autoFriendInviter(userId: string): Promise<boolean> {
   const [me] = await db

@@ -1,73 +1,27 @@
 /**
- * TODO(Stage 2): the Problems & mistakes session owns src/features/mistakes/stats.ts. It doesn't exist
- * yet, so this is a local implementation of the proposed signature (see CHANGE_REQUESTS.md). Once it
- * lands, replace this file's body with `export { getMistakeStats } from "@/features/mistakes/stats";`.
+ * The dashboard's mistake panel summary, adapted from the mistakes feature's getMistakeStats
+ * (src/features/mistakes/stats.ts, the one implementation). Server-only.
  */
 import "server-only";
-import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
-import { db } from "@/db";
-import { mistakeCategoryEnum, mistakes, patterns } from "@/db/schema";
-import type { Language, MistakeCategory } from "@/types";
+import { getMistakeStats as getFullMistakeStats, type MistakeStats as FullMistakeStats } from "@/features/mistakes/stats";
+import type { MistakeCategory } from "@/types";
 import type { MistakeStats } from "./types";
 
 const TOP_PATTERNS = 3;
-const RECENT_DAYS = 30;
 
-/**
- * Mistake totals for `userId`. With `language`, counts mistakes in that language plus
- * language-neutral ones (language is null).
- */
-export async function getMistakeStats(
-  userId: string,
-  opts: { language?: Language; now?: Date } = {},
-): Promise<MistakeStats> {
-  const now = opts.now ?? new Date();
-  const since = new Date(now.getTime() - RECENT_DAYS * 86_400_000);
-  const where = and(
-    eq(mistakes.userId, userId),
-    opts.language ? or(eq(mistakes.language, opts.language), isNull(mistakes.language)) : undefined,
-  );
-
-  const [byCategoryRows, topRows] = await Promise.all([
-    db
-      .select({
-        category: mistakes.category,
-        total: sql<number>`count(*)::int`,
-        recent: sql<number>`(count(*) filter (where ${mistakes.createdAt} >= ${since.toISOString()}::timestamptz))::int`,
-      })
-      .from(mistakes)
-      .where(where)
-      .groupBy(mistakes.category),
-    db
-      .select({
-        patternId: patterns.id,
-        slug: patterns.slug,
-        name: patterns.name,
-        count: sql<number>`count(*)::int`,
-      })
-      .from(mistakes)
-      .innerJoin(patterns, eq(patterns.id, mistakes.patternId))
-      .where(where)
-      .groupBy(patterns.id, patterns.slug, patterns.name)
-      .orderBy(desc(sql`count(*)`), patterns.slug)
-      .limit(TOP_PATTERNS),
-  ]);
-
-  const byCategory = Object.fromEntries(mistakeCategoryEnum.enumValues.map((c) => [c, 0])) as Record<
-    MistakeCategory,
-    number
-  >;
-  let total = 0;
-  let last30Days = 0;
-  for (const r of byCategoryRows) {
-    byCategory[r.category] = Number(r.total);
-    total += Number(r.total);
-    last30Days += Number(r.recent);
-  }
+/** Pure mapping from the mistakes feature's stats to the panel's shape. */
+export function toPanelStats(full: FullMistakeStats): MistakeStats {
   return {
-    total,
-    last30Days,
-    byCategory,
-    topPatterns: topRows.map((r) => ({ ...r, count: Number(r.count) })),
+    total: full.total,
+    last30Days: full.last30Days,
+    byCategory: Object.fromEntries(full.byCategory.map((c) => [c.category, c.total])) as Record<MistakeCategory, number>,
+    topPatterns: full.byPattern
+      .slice(0, TOP_PATTERNS)
+      .map((p) => ({ patternId: p.patternId, slug: p.slug, name: p.name, count: p.total })),
   };
+}
+
+/** Mistake totals for `userId` (all languages), for the dashboard panel. */
+export async function getMistakeStats(userId: string, now: Date = new Date()): Promise<MistakeStats> {
+  return toPanelStats(await getFullMistakeStats(userId, now));
 }

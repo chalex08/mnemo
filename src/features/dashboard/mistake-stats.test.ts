@@ -17,7 +17,7 @@ beforeEach(async () => {
 describe("getMistakeStats", () => {
   it("returns zeros with every category for a user without mistakes", async () => {
     const u = await createTestUser(db);
-    const s = await getMistakeStats(u.userId, { now: NOW });
+    const s = await getMistakeStats(u.userId, NOW);
     expect(s.total).toBe(0);
     expect(s.last30Days).toBe(0);
     expect(s.topPatterns).toEqual([]);
@@ -25,7 +25,7 @@ describe("getMistakeStats", () => {
     expect(Object.values(s.byCategory).every((n) => n === 0)).toBe(true);
   });
 
-  it("groups by category, counts recent ones, ranks patterns and filters by language", async () => {
+  it("groups by category, counts recent ones and ranks patterns (adapted from the mistakes feature)", async () => {
     const u = await createTestUser(db);
     const other = await createTestUser(db);
     const [a, b, c, d] = [
@@ -48,7 +48,7 @@ describe("getMistakeStats", () => {
       { userId: other.userId, category: "wrong_pattern", patternId: d.id, language: "cpp", createdAt: daysAgo(1) },
     ]);
 
-    const all = await getMistakeStats(uid, { now: NOW });
+    const all = await getMistakeStats(uid, NOW);
     expect(all.total).toBe(8);
     expect(all.last30Days).toBe(6);
     expect(all.byCategory).toMatchObject({
@@ -61,26 +61,11 @@ describe("getMistakeStats", () => {
       missed_signal: 0,
       brute_force_tle: 0,
     });
-    // a: 3, b: 2, then c/d tie at 1 -> slug order.
+    // a: 3, b: 2, then c/d tie at 1 -> name order.
     expect(all.topPatterns).toEqual([
       { patternId: a.id, slug: "a", name: "a", count: 3 },
       { patternId: b.id, slug: "b", name: "b", count: 2 },
       { patternId: c.id, slug: "c", name: "c", count: 1 },
     ]);
-
-    const cpp = await getMistakeStats(uid, { language: "cpp", now: NOW });
-    // cpp rows + the language-neutral edge_case row.
-    expect(cpp.total).toBe(5);
-    expect(cpp.last30Days).toBe(4);
-    expect(cpp.byCategory.language_syntax).toBe(0);
-    expect(cpp.byCategory.edge_case).toBe(1);
-    expect(cpp.topPatterns.map((p) => [p.slug, p.count])).toEqual([
-      ["a", 2],
-      ["b", 1],
-      ["d", 1],
-    ]);
-
-    const py = await getMistakeStats(uid, { language: "python" });
-    expect(py.total).toBe(4);
   });
 });

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { profiles } from "@/db/schema";
+import { autoFriendInviter } from "@/features/social/friends";
 import { recordActivity } from "@/lib/activity";
 import { isUniqueViolation } from "@/lib/auth/db-errors";
 import { isUsernameTaken } from "@/lib/auth/membership";
@@ -14,7 +15,7 @@ import { updateUserSettings } from "@/lib/settings";
 
 export type OnboardingState = { errors?: FieldErrors; message?: string };
 
-/** Completes onboarding: saves profile + language, records "joined", → /today. */
+/** Completes onboarding: saves profile + language, records "joined", befriends the inviter, → /today. */
 export async function completeOnboardingAction(
   _prev: OnboardingState,
   formData: FormData,
@@ -56,6 +57,8 @@ export async function completeOnboardingAction(
 
   await updateUserSettings(profile.userId, { preferredLanguage: input.preferredLanguage });
   await recordActivity(profile.userId, "joined", { invitedBy: profile.invitedBy });
+  // New members start out as friends with whoever invited them (idempotent; no-op without an inviter).
+  await autoFriendInviter(profile.userId);
 
   revalidatePath("/", "layout");
   redirect("/today");

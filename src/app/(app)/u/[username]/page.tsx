@@ -18,6 +18,8 @@ import { countMastered } from "@/features/social/mastery-core";
 import { getProfileByUsername, getSolvedProblems, sharesSolutions } from "@/features/social/profile/queries";
 import { getUserStats } from "@/features/social/stats";
 import { formatHours } from "@/features/social/stats-core";
+import { SprintStatsSummary } from "@/features/sprints/components/stats-panels";
+import { getSprintStats } from "@/features/sprints/stats";
 
 type Params = { params: Promise<{ username: string }> };
 
@@ -82,12 +84,14 @@ export default async function UserProfilePage({ params }: Params) {
   }
 
   const masteryIds = isSelf ? [profile.userId] : [profile.userId, user.id];
-  const [statsMap, masteryMap, solved, shares, feed] = await Promise.all([
+  // Everything below is behind the canViewUserData gate above.
+  const [statsMap, masteryMap, solved, shares, feed, sprintStats] = await Promise.all([
     getUserStats([profile.userId]),
     computeMasteryForUsers(masteryIds),
     getSolvedProblems(profile.userId),
     isSelf ? Promise.resolve(true) : sharesSolutions(profile.userId),
     getFeedPage(user.id, { userIds: [profile.userId], limit: 10 }),
+    getSprintStats(profile.userId),
   ]);
   const stats = statsMap.get(profile.userId)!;
   const mastery = masteryMap.get(profile.userId) ?? [];
@@ -119,6 +123,15 @@ export default async function UserProfilePage({ params }: Params) {
         </CardHeader>
         <CardContent>
           <MasteryHeatmap mastery={mastery} ownerName={isSelf ? "You" : profile.displayName} viewerMastery={viewerMastery} />
+        </CardContent>
+      </Card>
+
+      <Card data-testid="profile-sprints">
+        <CardHeader>
+          <CardTitle>Recognition sprints</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <SprintStatsSummary stats={sprintStats} />
         </CardContent>
       </Card>
 
