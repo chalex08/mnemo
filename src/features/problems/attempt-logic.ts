@@ -2,7 +2,7 @@
  * Pure decision logic for the problem attempt flow. Client- and server-safe (no DB imports).
  */
 import type { Language } from "@/lib/language";
-import type { AttemptOutcome, ChallengeStatus, StudySessionKind } from "@/types";
+import type { AttemptOutcome, StudySessionKind } from "@/types";
 
 /** Max length of the one-line key insight. */
 export const KEY_INSIGHT_MAX = 200;
@@ -69,8 +69,8 @@ export function sessionKindFor(opts: { itemDue: boolean; attemptedBeforeInLangua
 /**
  * Which feed event (if any) to post after saving an attempt.
  * - a solve with no earlier solve in this language → problem_solved
- * - otherwise, if there were earlier attempts in this language → problem_redo
- * - a first-ever unsuccessful attempt → nothing
+ * - a solve after earlier attempts in this language (a later solve) → problem_redo
+ * - an unsuccessful attempt (failed / read solution) → nothing
  */
 export function activityTypeFor(opts: {
   outcome: AttemptOutcome;
@@ -78,22 +78,8 @@ export function activityTypeFor(opts: {
   priorOutcomesInLanguage: readonly AttemptOutcome[];
 }): "problem_solved" | "problem_redo" | null {
   const solvedBefore = opts.priorOutcomesInLanguage.some(isSolvedOutcome);
-  if (isSolvedOutcome(opts.outcome) && !solvedBefore) return "problem_solved";
-  if (opts.priorOutcomesInLanguage.length > 0) return "problem_redo";
-  return null;
-}
-
-/**
- * Whether an incoming challenge is completed by this attempt: it must still be open
- * (pending/accepted), allow the attempt's language (null = either) and the attempt must be a solve.
- */
-export function shouldCompleteChallenge(
-  challenge: { status: ChallengeStatus; language: Language | null },
-  attempt: { language: Language; outcome: AttemptOutcome },
-): boolean {
-  if (challenge.status !== "pending" && challenge.status !== "accepted") return false;
-  if (challenge.language !== null && challenge.language !== attempt.language) return false;
-  return isSolvedOutcome(attempt.outcome);
+  if (!isSolvedOutcome(opts.outcome)) return null;
+  return solvedBefore ? "problem_redo" : "problem_solved";
 }
 
 /**

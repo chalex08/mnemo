@@ -8,7 +8,6 @@ import {
   needsRecall,
   otherLanguage,
   sessionKindFor,
-  shouldCompleteChallenge,
   suggestedOtherLanguage,
 } from "./attempt-logic";
 
@@ -58,35 +57,19 @@ describe("activityTypeFor", () => {
       "problem_solved",
     );
   });
-  it("posts problem_redo for later attempts", () => {
+  it("posts problem_redo only for a later solve", () => {
     expect(activityTypeFor({ outcome: "solved_clean", priorOutcomesInLanguage: ["solved_hints"] })).toBe(
       "problem_redo",
     );
-    expect(activityTypeFor({ outcome: "failed", priorOutcomesInLanguage: ["solved_clean"] })).toBe("problem_redo");
-    expect(activityTypeFor({ outcome: "read_solution", priorOutcomesInLanguage: ["failed"] })).toBe("problem_redo");
+    expect(activityTypeFor({ outcome: "solved_hints", priorOutcomesInLanguage: ["failed", "solved_clean"] })).toBe(
+      "problem_redo",
+    );
   });
-  it("posts nothing for a first-ever unsuccessful attempt", () => {
+  it("posts nothing for failed or read-solution attempts, even redos", () => {
+    expect(activityTypeFor({ outcome: "failed", priorOutcomesInLanguage: ["solved_clean"] })).toBeNull();
+    expect(activityTypeFor({ outcome: "read_solution", priorOutcomesInLanguage: ["failed"] })).toBeNull();
     expect(activityTypeFor({ outcome: "failed", priorOutcomesInLanguage: [] })).toBeNull();
     expect(activityTypeFor({ outcome: "read_solution", priorOutcomesInLanguage: [] })).toBeNull();
-  });
-});
-
-describe("shouldCompleteChallenge", () => {
-  const solved = { language: "cpp" as const, outcome: "solved_clean" as const };
-  it("completes open challenges in a matching language with a solve", () => {
-    expect(shouldCompleteChallenge({ status: "pending", language: null }, solved)).toBe(true);
-    expect(shouldCompleteChallenge({ status: "accepted", language: "cpp" }, solved)).toBe(true);
-    expect(
-      shouldCompleteChallenge({ status: "accepted", language: null }, { language: "python", outcome: "solved_hints" }),
-    ).toBe(true);
-  });
-  it("ignores other languages, closed challenges and non-solves", () => {
-    expect(shouldCompleteChallenge({ status: "pending", language: "python" }, solved)).toBe(false);
-    expect(shouldCompleteChallenge({ status: "completed", language: null }, solved)).toBe(false);
-    expect(shouldCompleteChallenge({ status: "declined", language: null }, solved)).toBe(false);
-    expect(
-      shouldCompleteChallenge({ status: "pending", language: null }, { language: "cpp", outcome: "read_solution" }),
-    ).toBe(false);
   });
 });
 

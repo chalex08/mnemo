@@ -12,7 +12,6 @@ import {
   createChallengeFor,
   getChallengeTargets,
   listChallengesFor,
-  reconcileChallengesFor,
   respondToChallengeFor,
   searchProblemsForChallenge,
 } from "./challenges";
@@ -239,34 +238,30 @@ describe("completeChallengesForAttempt", () => {
   });
 });
 
-describe("reconcileChallengesFor", () => {
-  it("completes accepted challenges with the latest qualifying attempt, once", async () => {
-    const { bob, problem, challenge } = await acceptedChallenge("python");
-    const before = await insertAttempt(bob.userId, problem.id, { startedAt: new Date(Date.now() - 86_400_000) });
-    await insertAttempt(bob.userId, problem.id, { language: "cpp" });
-    await insertAttempt(bob.userId, problem.id, { outcome: "failed" });
-    const first = await insertAttempt(bob.userId, problem.id, { startedAt: new Date(Date.now() + 1_000) });
-    const latest = await insertAttempt(bob.userId, problem.id, { startedAt: new Date(Date.now() + 5_000), outcome: "solved_hints" });
+describe("completeChallengesForAttempt: only after accepting", () => {
+  it("records accepted_at and ignores attempts started before acceptance or on pending challenges", async () => {
+    const { alice, bob, problem } = await setup();
+    const { challenge } = await createChallengeFor(alice.userId, { toUserId: bob.userId, problemId: problem.id, language: null });
 
-    expect(await reconcileChallengesFor(bob.userId)).toEqual([challenge.id]);
-    const row = await statusOf(challenge.id);
-    expect(row.status).toBe("completed");
-    expect(row.completedAttemptId).toBe(latest.id);
-    expect([before.id, first.id]).not.toContain(row.completedAttemptId);
+    // Solved while the challenge was still pending: never counts, not even after accepting.
+    const whilePending = await insertAttempt(bob.userId, problem.id, { startedAt: new Date(Date.now() - 60_000) });
+    expect(await completeChallengesForAttempt(whilePending.id)).toEqual([]);
+    await respondToChallengeFor(bob.userId, challenge.id, true);
+    const accepted = await statusOf(challenge.id);
+    expect(accepted.status).toBe("accepted");
+    expect(accepted.acceptedAt).toBeInstanceOf(Date);
+    expect(await completeChallengesForAttempt(whilePending.id)).toEqual([]);
 
-    expect(await reconcileChallengesFor(bob.userId)).toEqual([]);
-    expect(await completeChallengesForAttempt(latest.id)).toEqual([]);
-    const done = await events("challenge_completed");
-    expect(done).toHaveLength(1);
-    expect(done[0].payload).toMatchObject({ attemptId: latest.id, outcome: "solved_hints", language: "python" });
+    // Solved after accepting: completes it.
+    const after = await insertAttempt(bob.userId, problem.id, { startedAt: new Date(Date.now() + 1_000) });
+    expect(await completeChallengesForAttempt(after.id)).toEqual([challenge.id]);
   });
 
-  it("does nothing without a qualifying attempt or for pending challenges", async () => {
-    const { alice, bob, problem } = await setup();
-    await createChallengeFor(alice.userId, { toUserId: bob.userId, problemId: problem.id, language: null });
-    await insertAttempt(bob.userId, problem.id);
-    expect(await reconcileChallengesFor(bob.userId)).toEqual([]);
-    expect(await reconcileChallengesFor(alice.userId)).toEqual([]);
+  it("ignores the sender's own attempts", async () => {
+    const { alice, problem, challenge } = await acceptedChallenge(null);
+    const own = await insertAttempt(alice.userId, problem.id, { startedAt: new Date(Date.now() + 1_000) });
+    expect(await completeChallengesForAttempt(own.id)).toEqual([]);
+    expect((await statusOf(challenge.id)).status).toBe("accepted");
   });
 });
 

@@ -7,20 +7,16 @@
  *
  * A challenge is completed by the recipient's first solved attempt (solved_clean / solved_hints)
  * on the problem, in the challenge language (or any language when it is null), started at or
- * after the challenge was created. Two paths complete challenges, both race-safe through a
- * conditional `status = 'accepted'` update:
- *   - `completeChallengesForAttempt(attemptId)` — called by the problems feature right after it
- *     inserts an attempt;
- *   - `reconcileChallengesFor(userId)` — self-healing fallback when /challenges loads.
- *
- * Known gap: there is no `accepted_at` column, so an attempt made between sending and accepting
- * can complete the challenge (via reconcile). A change request for `accepted_at` is filed.
+ * after the challenge was ACCEPTED (`accepted_at`). Only `completeChallengesForAttempt(attemptId)`
+ * completes challenges, race-safe through a conditional `status = 'accepted'` update. Every
+ * attempt-saving flow calls it: the problem attempt action and the mock finish (once per mock
+ * attempt).
  *
  * Functions take the acting user's id explicitly; the server actions in ./actions/challenges.ts
  * pass `getCurrentUser().id`, never an id from the client.
  */
 import "server-only";
-import { and, asc, desc, eq, gte, ilike, inArray, isNull, lte, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
 import { attempts, challenges, problems, profiles } from "@/db/schema";
@@ -156,7 +152,7 @@ export async function createChallengeFor(
 export async function respondToChallengeFor(userId: string, challengeId: string, accept: boolean): Promise<Challenge> {
   const [row] = await db
     .update(challenges)
-    .set({ status: accept ? "accepted" : "declined" })
+    .set(accept ? { status: "accepted", acceptedAt: new Date() } : { status: "declined" })
     .where(and(eq(challenges.id, challengeId), eq(challenges.toUserId, userId), eq(challenges.status, "pending")))
     .returning();
   if (!row) throw new Error("Challenge not found");
@@ -222,62 +218,15 @@ export async function completeChallengesForAttempt(attemptId: string): Promise<s
         eq(challenges.toUserId, attempt.userId),
         eq(challenges.problemId, attempt.problemId),
         or(isNull(challenges.language), eq(challenges.language, attempt.language)),
-        // Compare in SQL: JS Dates drop the microseconds Postgres keeps.
-        lte(challenges.createdAt, sql`(select ${attempts.startedAt} from ${attempts} where ${attempts.id} = ${attempt.id})`),
+        // Only attempts started after accepting count. Compare in SQL: JS Dates drop the
+        // microseconds Postgres keeps.
+        lte(challenges.acceptedAt, sql`(select ${attempts.startedAt} from ${attempts} where ${attempts.id} = ${attempt.id})`),
       ),
     )
     .returning({ id: challenges.id, fromUserId: challenges.fromUserId, problemId: challenges.problemId });
 
   await announceCompleted(completed, attempt, attempt);
   return completed.map((c) => c.id);
-}
-
-/**
- * Self-healing fallback: completes the user's accepted incoming challenges that already have a
- * qualifying attempt (the latest one wins). One query when nothing matches.
- * Returns the ids of the challenges completed by this call.
- */
-export async function reconcileChallengesFor(userId: string): Promise<string[]> {
-  const candidates = await db
-    .select({
-      challengeId: challenges.id,
-      fromUserId: challenges.fromUserId,
-      problemId: challenges.problemId,
-      slug: problems.slug,
-      title: problems.title,
-      attemptId: attempts.id,
-      language: attempts.language,
-      outcome: attempts.outcome,
-    })
-    .from(challenges)
-    .innerJoin(
-      attempts,
-      and(
-        eq(attempts.userId, challenges.toUserId),
-        eq(attempts.problemId, challenges.problemId),
-        inArray(attempts.outcome, SOLVED_OUTCOMES),
-        gte(attempts.startedAt, challenges.createdAt),
-        or(isNull(challenges.language), eq(attempts.language, challenges.language)),
-      ),
-    )
-    .innerJoin(problems, eq(problems.id, challenges.problemId))
-    .where(and(eq(challenges.toUserId, userId), eq(challenges.status, "accepted")))
-    .orderBy(asc(challenges.id), desc(attempts.startedAt));
-
-  const latest = new Map<string, (typeof candidates)[number]>();
-  for (const c of candidates) if (!latest.has(c.challengeId)) latest.set(c.challengeId, c);
-
-  const done: string[] = [];
-  for (const c of latest.values()) {
-    const rows = await db
-      .update(challenges)
-      .set({ status: "completed", completedAt: new Date(), completedAttemptId: c.attemptId })
-      .where(and(eq(challenges.id, c.challengeId), eq(challenges.status, "accepted")))
-      .returning({ id: challenges.id, fromUserId: challenges.fromUserId, problemId: challenges.problemId });
-    await announceCompleted(rows, { id: c.attemptId, userId, language: c.language, outcome: c.outcome }, c);
-    done.push(...rows.map((r) => r.id));
-  }
-  return done;
 }
 
 const fromProfile = alias(profiles, "challenge_from");

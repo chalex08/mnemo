@@ -5,8 +5,10 @@
  */
 import { z } from "zod";
 
+import { completeChallengesForAttempt } from "@/features/social/challenges";
 import { recordActivity } from "@/lib/activity";
 import { getCurrentUser } from "@/lib/auth";
+import { getPatternIdsForProblems, postPatternMasteredEvents } from "@/lib/mastery";
 import { outcomeToFsrs, recordReview } from "@/lib/srs";
 import type { AttemptOutcome } from "@/types";
 
@@ -145,6 +147,13 @@ export async function finishMockAction(
       solvedCount: solved,
       durationMinutes: mockDurationMinutes(mock.startedAt, now, mock.timeLimitMinutes),
     });
+
+    // Outcomes are final only now (the finish transaction has committed), so challenges and
+    // pattern mastery are settled here rather than per problem.
+    for (const r of mock.results) {
+      if (r.attemptId) await completeChallengesForAttempt(r.attemptId);
+    }
+    if (solved > 0) await postPatternMasteredEvents(user.id, await getPatternIdsForProblems(mock.problemIds));
     return { ok: true, alreadyFinished: false, solved, total: mock.problemIds.length };
   } catch (err) {
     return fail(err);

@@ -10,8 +10,8 @@ vi.mock("@/lib/auth", () => ({
 }));
 
 import { db } from "@/db";
-import { activityEvents, attempts, mockSessions, problemPatterns, problems, reviewItems, reviewLogs } from "@/db/schema";
-import { createTestPattern, createTestProblem, createTestUser, resetDb } from "@/test/db";
+import { activityEvents, attempts, challenges, mockSessions, problemPatterns, problems, reviewItems, reviewLogs } from "@/db/schema";
+import { createTestPattern, createTestProblem, createTestUser, makeFriends, resetDb } from "@/test/db";
 
 import { finishMockAction, saveDebriefAction, saveMockProblemAction, startMockAction } from "./actions";
 
@@ -156,6 +156,41 @@ describe("saving problems and finishing", () => {
     // Saving after the end is rejected.
     const late = await saveMockProblemAction({ mockId: mock.id, problemId: second, outcome: "solved_clean", code: "", durationSeconds: 1 });
     expect(late.ok).toBe(false);
+  });
+
+  it("completes accepted challenges for the mock's solved problems when the mock finishes", async () => {
+    const { me, other } = await setup();
+    await makeFriends(db, me.userId, other.userId);
+    const { mock } = await startMock();
+    const [solvedId, failedId] = mock.problemIds;
+    const acceptedAt = new Date(Date.now() - 3_600_000);
+    const challenge = (problemId: string, language: "cpp" | "python" | null) => ({
+      fromUserId: other.userId,
+      toUserId: me.userId,
+      problemId,
+      language,
+      status: "accepted" as const,
+      acceptedAt,
+    });
+    const [wins, wrongLanguage, unsolved] = await db
+      .insert(challenges)
+      .values([challenge(solvedId, "python"), challenge(solvedId, "cpp"), challenge(failedId, null)])
+      .returning();
+    await saveMockProblemAction({ mockId: mock.id, problemId: solvedId, outcome: "solved_clean", code: "x", durationSeconds: 60 });
+
+    // Nothing completes until the mock is finished (outcomes can still change).
+    expect((await db.select().from(challenges).where(eq(challenges.id, wins.id)))[0].status).toBe("accepted");
+    expect((await finishMockAction(mock.id)).ok).toBe(true);
+
+    const status = async (id: string) => (await db.select().from(challenges).where(eq(challenges.id, id)))[0].status;
+    expect(await status(wins.id)).toBe("completed");
+    expect(await status(wrongLanguage.id)).toBe("accepted");
+    expect(await status(unsolved.id)).toBe("accepted");
+    const events = await db
+      .select()
+      .from(activityEvents)
+      .where(and(eq(activityEvents.userId, me.userId), eq(activityEvents.type, "challenge_completed")));
+    expect(events).toHaveLength(1);
   });
 
   it("caps durationMinutes at the time limit", async () => {

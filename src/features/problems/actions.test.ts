@@ -128,19 +128,24 @@ describe("saveAttemptAction", () => {
     expect(m2).toMatchObject({ language: "cpp", category: "edge_case", patternId: null });
   });
 
-  it("completes matching open challenges on a solve", async () => {
+  it("completes accepted challenges in a matching language on a solve (social's rules)", async () => {
     const me = await createTestUser(db);
     const friend = await createTestUser(db);
     auth.userId = me.userId;
     await makeFriends(db, me.userId, friend.userId);
     const problem = await createTestProblem(db);
+    const acceptedAt = new Date(Date.now() - 3_600_000); // before the attempts below start
     const [anyLang] = await db
       .insert(challenges)
-      .values({ fromUserId: friend.userId, toUserId: me.userId, problemId: problem.id, language: null })
+      .values({ fromUserId: friend.userId, toUserId: me.userId, problemId: problem.id, language: null, status: "accepted", acceptedAt })
       .returning();
     const [cppOnly] = await db
       .insert(challenges)
-      .values({ fromUserId: friend.userId, toUserId: me.userId, problemId: problem.id, language: "cpp", status: "accepted" })
+      .values({ fromUserId: friend.userId, toUserId: me.userId, problemId: problem.id, language: "cpp", status: "accepted", acceptedAt })
+      .returning();
+    const [pending] = await db
+      .insert(challenges)
+      .values({ fromUserId: friend.userId, toUserId: me.userId, problemId: problem.id, language: null })
       .returning();
 
     const failed = await saveAttemptAction(base(problem.id, { outcome: "failed", code: "x" }));
@@ -153,6 +158,8 @@ describe("saveAttemptAction", () => {
     expect(c1).toMatchObject({ status: "completed", completedAttemptId: solved.attemptId });
     expect(c1.completedAt).toBeInstanceOf(Date);
     expect(c2.status).toBe("accepted");
+    const [c3] = await db.select().from(challenges).where(eq(challenges.id, pending.id));
+    expect(c3.status).toBe("pending"); // never completes before it is accepted
 
     const [event] = await db
       .select({ payload: activityEvents.payload })

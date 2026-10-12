@@ -3,16 +3,18 @@
  * Server actions for /problems/[slug]: saving an attempt and opening a friend's solution.
  * Every action authenticates via getCurrentUser() and only ever writes the caller's own rows.
  */
-import { and, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
-import { attempts, challenges, problemPatterns, problems } from "@/db/schema";
+import { attempts, problemPatterns, problems } from "@/db/schema";
 import { MISTAKE_CATEGORIES } from "@/features/mistakes/categories";
 import { insertMistakeFor } from "@/features/mistakes/insert";
+import { completeChallengesForAttempt } from "@/features/social/challenges";
 import { recordActivity } from "@/lib/activity";
 import { getCurrentUser } from "@/lib/auth";
 import { LANGUAGE_IDS, type Language } from "@/lib/language";
+import { getPatternIdsForProblems, postPatternMasteredEvents } from "@/lib/mastery";
 import { endStudySession } from "@/lib/sessions";
 import { ensureReviewItem, getReviewItem, outcomeToFsrs, recordReview } from "@/lib/srs";
 import {
@@ -25,7 +27,6 @@ import {
   MAX_DURATION_SECONDS,
   needsRecall,
   NOTES_MAX,
-  shouldCompleteChallenge,
 } from "./attempt-logic";
 import {
   getMyAttemptDetail,
@@ -153,53 +154,11 @@ export async function saveAttemptAction(raw: unknown): Promise<SaveAttemptResult
     });
   }
 
-  // Challenges to me for this problem that this attempt completes.
-  const completedChallengeIds: string[] = [];
+  // Accepted challenges to me for this problem that this attempt completes (social's strict rules).
+  const completedChallengeIds = await completeChallengesForAttempt(attempt.id);
   if (isSolvedOutcome(input.outcome)) {
-    const open = await db
-      .select({
-        id: challenges.id,
-        fromUserId: challenges.fromUserId,
-        status: challenges.status,
-        language: challenges.language,
-      })
-      .from(challenges)
-      .where(
-        and(
-          eq(challenges.toUserId, user.id),
-          eq(challenges.problemId, problem.id),
-          inArray(challenges.status, ["pending", "accepted"]),
-          or(isNull(challenges.language), eq(challenges.language, input.language)),
-        ),
-      );
-    for (const ch of open) {
-      if (!shouldCompleteChallenge(ch, { language: input.language, outcome: input.outcome })) continue;
-      const updated = await db
-        .update(challenges)
-        .set({ status: "completed", completedAt: now, completedAttemptId: attempt.id })
-        .where(
-          and(
-            eq(challenges.id, ch.id),
-            eq(challenges.toUserId, user.id),
-            inArray(challenges.status, ["pending", "accepted"]),
-          ),
-        )
-        .returning({ id: challenges.id });
-      if (updated.length === 0) continue; // completed concurrently
-      completedChallengeIds.push(ch.id);
-      await recordActivity(user.id, "challenge_completed", {
-        challengeId: ch.id,
-        fromUserId: ch.fromUserId,
-        problemId: problem.id,
-        slug: problem.slug,
-        title: problem.title,
-        language: input.language,
-        outcome: input.outcome,
-        attemptId: attempt.id,
-      });
-    }
+    await postPatternMasteredEvents(user.id, await getPatternIdsForProblems([problem.id]));
   }
-
   if (input.mistake) {
     // Only accept a pattern that actually belongs to this problem.
     let patternId: string | null = null;

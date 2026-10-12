@@ -5,7 +5,7 @@ import { InboxIcon, SendIcon, TrophyIcon } from "lucide-react";
 import { EmptyState, PageHeader } from "@/components/shared";
 import { getCurrentUser } from "@/lib/auth";
 import { getUserSettings } from "@/lib/settings";
-import { listChallengesFor, reconcileChallengesFor } from "@/features/social/challenges";
+import { listChallengesFor } from "@/features/social/challenges";
 import { NewChallengeButton } from "@/features/social/components/challenge-button";
 import {
   ChallengeList,
@@ -26,7 +26,6 @@ export default async function ChallengesPage({
   const user = await getCurrentUser();
   const { tab } = await searchParams;
   // Self-healing: complete accepted challenges whose qualifying attempt was recorded without the hook.
-  await reconcileChallengesFor(user.id);
   const [lists, settings] = await Promise.all([listChallengesFor(user.id), getUserSettings(user.id)]);
 
   const initialTab = isChallengeTab(tab) ? tab : "incoming";
