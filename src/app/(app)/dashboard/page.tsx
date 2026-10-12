@@ -31,7 +31,6 @@ import {
   getStudyTime,
 } from "@/features/dashboard/queries";
 import type { MasteryView, Streak } from "@/features/dashboard/types";
-import { TimeZoneSync } from "@/features/review/components/time-zone-sync";
 import { getRequestTimeZone } from "@/features/review/timezone";
 import { getCurrentUser } from "@/lib/auth";
 import { getUserSettings } from "@/lib/settings";
@@ -106,7 +105,6 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
 
   return (
     <>
-      <TimeZoneSync serverTimeZone={timeZone} />
       <PageHeader
         title="Dashboard"
         description="Your streak, study time and pattern mastery at a glance."

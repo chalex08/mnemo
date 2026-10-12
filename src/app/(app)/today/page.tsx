@@ -12,7 +12,6 @@ import { ChallengesCallout } from "@/features/review/components/challenges-callo
 import { LanguageFilter } from "@/features/review/components/language-filter";
 import { ReviewQueue, ReviewQueueProvider, TodaySummary } from "@/features/review/components/review-queue";
 import { SessionBuilder } from "@/features/review/components/session-builder";
-import { TimeZoneSync } from "@/features/review/components/time-zone-sync";
 import { getPatternOptions, getPendingChallengeCount, getTodayQueue } from "@/features/review/queries";
 import { getRequestTimeZone } from "@/features/review/timezone";
 
@@ -52,7 +51,6 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           <LanguageFilter globalLanguage={settings.preferredLanguage} both={both} searchParams={params} />
         }
       />
-      <TimeZoneSync serverTimeZone={timeZone} />
       <div className="space-y-6">
         <ChallengesCallout count={pendingChallenges} />
         <ReviewQueueProvider key={`${queue.language}:${queue.dayStart}`} queue={queue}>

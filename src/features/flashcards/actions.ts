@@ -6,7 +6,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
-import { recordReview } from "@/lib/srs";
+import { deleteReviewItem, recordReview } from "@/lib/srs";
 import type { CardFields } from "@/lib/srs/core";
 import {
   createOwnFlashcard,
@@ -76,6 +76,8 @@ export async function deleteFlashcardAction(raw: unknown): Promise<ActionResult>
   if (!parsed.success) return invalid(parsed.error);
   const deleted = await deleteOwnFlashcard(user.id, parsed.data.id);
   if (!deleted) return { ok: false, error: "You can only delete your own cards." };
+  // Drop its review item too, so no orphaned card lingers in review_items (CR-503).
+  await deleteReviewItem(user.id, "flashcard", parsed.data.id);
   revalidateFlashcards();
   return { ok: true };
 }

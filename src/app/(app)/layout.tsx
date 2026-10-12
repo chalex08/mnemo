@@ -1,4 +1,5 @@
 import { AppShell } from "@/components/shell/app-shell";
+import { TimeZoneSync } from "@/components/shell/time-zone-sync";
 import type { ShellUser } from "@/components/shell/types";
 import { getCurrentUser } from "@/lib/auth";
 import { getUserSettings } from "@/lib/settings";
@@ -23,6 +24,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <LanguageProvider initialLanguage={settings.preferredLanguage}>
+      <TimeZoneSync serverTimeZone={settings.timeZone} />
       <AppShell user={shellUser}>{children}</AppShell>
     </LanguageProvider>
   );

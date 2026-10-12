@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { LANGUAGE_IDS, type Language } from "@/lib/language";
-import { updateUserSettings } from "./index";
+import { isValidTimeZone, updateUserSettings } from "./index";
 
 const languageSchema = z.enum(LANGUAGE_IDS as [Language, ...Language[]]);
 
@@ -17,4 +17,12 @@ export async function setPreferredLanguageAction(language: Language): Promise<vo
   const user = await getCurrentUser();
   await updateUserSettings(user.id, { preferredLanguage: parsed });
   revalidatePath("/", "layout");
+}
+
+/** Saves the browser's IANA time zone (set by the shell's TimeZoneSync). Returns false if invalid. */
+export async function setTimeZoneAction(timeZone: string): Promise<boolean> {
+  if (typeof timeZone !== "string" || !isValidTimeZone(timeZone)) return false;
+  const user = await getCurrentUser();
+  await updateUserSettings(user.id, { timeZone });
+  return true;
 }

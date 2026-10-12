@@ -95,8 +95,12 @@ describe("flashcard actions", () => {
     expect(await getCard(theirs.id)).toBeDefined();
     expect(await getCard(seeded.id)).toBeDefined();
 
+    expect((await recordFlashcardReviewAction({ cardId: mineId, rating: "good", durationMs: 1000 })).ok).toBe(true);
+    expect(await db.select().from(reviewItems).where(eq(reviewItems.refId, mineId))).toHaveLength(1);
     expect(await deleteFlashcardAction({ id: mineId })).toEqual({ ok: true });
     expect(await getCard(mineId)).toBeUndefined();
+    // Its review item goes with it (no orphan in review_items).
+    expect(await db.select().from(reviewItems).where(eq(reviewItems.refId, mineId))).toHaveLength(0);
     expect((await deleteFlashcardAction({ id: "not-a-uuid" })).ok).toBe(false);
   });
 

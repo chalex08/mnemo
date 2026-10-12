@@ -31,6 +31,7 @@ export default async function FlashcardStudyPage({ searchParams }: { searchParam
     mine: params.mine,
     includeNew: params.includeNew,
     newPerDay: settings.newFlashcardsPerDay,
+    timeZone: settings.timeZone,
   });
 
   const deckName =

@@ -1,13 +1,10 @@
 /**
- * The viewer's IANA time zone, used for "today", streaks and weekly buckets.
- *
- * There is no time-zone column in user_settings, so the browser reports its zone through the
- * `mnemo_tz` cookie (set by <TimeZoneSync />) and the server reads it here. Falls back to UTC.
+ * The viewer's IANA time zone, used for "today", streaks and weekly buckets: user_settings.time_zone,
+ * which the shell's <TimeZoneSync /> keeps in step with the browser. Falls back to UTC.
  */
 import "server-only";
-import { cookies } from "next/headers";
-
-export const TIME_ZONE_COOKIE = "mnemo_tz";
+import { getCurrentUser } from "@/lib/auth";
+import { getUserSettings } from "@/lib/settings";
 
 /** True if `tz` is a time zone this runtime understands. */
 export function isValidTimeZone(tz: string | undefined | null): tz is string {
@@ -20,9 +17,9 @@ export function isValidTimeZone(tz: string | undefined | null): tz is string {
   }
 }
 
-/** The request's time zone from the `mnemo_tz` cookie, or "UTC". */
+/** The signed-in user's saved time zone, or "UTC". */
 export async function getRequestTimeZone(): Promise<string> {
-  const value = (await cookies()).get(TIME_ZONE_COOKIE)?.value;
-  const tz = value ? decodeURIComponent(value) : undefined;
-  return isValidTimeZone(tz) ? tz : "UTC";
+  const user = await getCurrentUser();
+  const { timeZone } = await getUserSettings(user.id);
+  return isValidTimeZone(timeZone) ? timeZone : "UTC";
 }

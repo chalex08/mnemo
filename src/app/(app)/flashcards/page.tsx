@@ -29,10 +29,10 @@ type DeckTile = {
 
 export default async function FlashcardsPage() {
   const user = await getCurrentUser();
-  const [settings, overview, introducedToday] = await Promise.all([
-    getUserSettings(user.id),
+  const settings = await getUserSettings(user.id);
+  const [overview, introducedToday] = await Promise.all([
     getDeckOverview(user.id),
-    countNewIntroducedToday(user.id),
+    countNewIntroducedToday(user.id, new Date(), settings.timeZone),
   ]);
   const newLeft = remainingNewToday(settings.newFlashcardsPerDay, introducedToday);
   const preferred = settings.preferredLanguage;
