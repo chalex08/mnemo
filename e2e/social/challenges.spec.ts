@@ -72,7 +72,7 @@ test("challenge a friend, accept, solve and compare", async ({ browser }) => {
     // --- The member solves through the real problem page, opened from the card: banner, Python preselected.
     await solve.click();
     await member.waitForURL(/\/problems\/.+challenge=/);
-    await expect(member.getByTestId("challenge-banner")).toContainText(/Accepted/);
+    await expect(member.locator("#main").getByTestId("challenge-banner")).toContainText(/Accepted/);
     const item = member.getByRole("group", { name: "Language", exact: true });
     await expect(item.getByRole("button", { name: "Python", exact: true })).toHaveAttribute("aria-pressed", "true");
     await member.getByRole("button", { name: "Start attempt" }).click();

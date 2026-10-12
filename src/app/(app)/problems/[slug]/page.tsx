@@ -92,8 +92,9 @@ export default async function ProblemDetailPage({ params, searchParams }: Props)
       </div>
 
       <AttemptFlow
-        // Remount when the requested language changes (e.g. following another link to this page).
-        key={`${problem.id}:${initialLanguage ?? "global"}`}
+        // Remount only when the URL's ?language changes (following another link to this page). Not on
+        // the challenge's language: saving can complete the challenge, and a remount would drop the results.
+        key={`${problem.id}:${isLanguage(requested) ? requested : "global"}`}
         initialLanguage={initialLanguage}
         problem={{
           id: problem.id,

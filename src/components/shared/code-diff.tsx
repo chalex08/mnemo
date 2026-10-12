@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { DiffEditorProps } from "@monaco-editor/react";
+import { useEffect, useRef } from "react";
+import type { DiffEditorProps, DiffOnMount } from "@monaco-editor/react";
 
 import { LANGUAGES, type Language } from "@/lib/language";
 import { cn } from "@/lib/utils";
@@ -53,6 +54,23 @@ export function CodeDiff({
   const isWide = useMediaQuery("(min-width: 768px)");
   const renderSideBySide = sideBySide ?? isWide;
 
+  // @monaco-editor/react disposes the text models before the diff widget lets go of them, which
+  // throws "TextModel got disposed before DiffEditorWidget model got reset" on unmount. Keep the
+  // models (keepCurrent*Model) and dispose them ourselves once the editor itself is gone.
+  const models = useRef<{ dispose(): void }[]>([]);
+  const onMount: DiffOnMount = (editor) => {
+    const model = editor.getModel();
+    models.current = model ? [model.original, model.modified] : [];
+  };
+  useEffect(
+    () => () => {
+      const toDispose = models.current;
+      models.current = [];
+      setTimeout(() => toDispose.forEach((m) => m.dispose()), 0);
+    },
+    [],
+  );
+
   return (
     <div
       className={cn("overflow-hidden rounded-lg border bg-card", className)}
@@ -65,6 +83,9 @@ export function CodeDiff({
         modified={modified}
         theme={theme}
         beforeMount={defineMonacoThemes}
+        onMount={onMount}
+        keepCurrentOriginalModel
+        keepCurrentModifiedModel
         loading={<CodeEditorSkeleton />}
         options={{
           readOnly: true,

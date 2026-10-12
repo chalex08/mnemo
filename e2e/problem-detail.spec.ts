@@ -80,7 +80,8 @@ test("member: read solution → recall → save, then friends' solutions unlock"
   const leetcode = page.getByRole("link", { name: "Open on LeetCode" });
   await expect(leetcode).toHaveAttribute("href", problem.url);
   await expect(leetcode).toHaveAttribute("target", "_blank");
-  await expect(page.getByTestId("friends-locked")).toBeVisible();
+  // Scoped to #main: while the page streams in, React briefly keeps a hidden copy of it in the DOM.
+  await expect(page.locator("#main").getByTestId("friends-locked")).toBeVisible();
   await expect(page.getByText(ADMIN_INSIGHT)).toHaveCount(0);
 
   // Hide patterns toggle (localStorage only).
@@ -125,7 +126,7 @@ test("member: read solution → recall → save, then friends' solutions unlock"
   await expect(results.getByTestId("side-by-side")).toHaveCount(0);
 
   // Friends panel is now unlocked (re-rendered by the action's revalidation).
-  await expect(page.getByTestId("friends-locked")).toHaveCount(0);
+  await expect(page.locator("#main").getByTestId("friends-locked")).toHaveCount(0);
   if (adminShares) {
     const row = page.getByTestId("friend-solution").filter({ hasText: ADMIN_INSIGHT });
     await expect(row).toBeVisible();
@@ -162,7 +163,7 @@ test("admin: solve in the other language shows past insights and both solutions 
 
   await expect(page.getByRole("heading", { level: 1, name: problem.title })).toBeVisible();
   // The DB-inserted C++ solve unlocks the friends panel and offers Python.
-  await expect(page.getByTestId("friends-locked")).toHaveCount(0);
+  await expect(page.locator("#main").getByTestId("friends-locked")).toHaveCount(0);
   await page.getByRole("button", { name: "Solve in Python" }).click();
 
   const flow = page.getByTestId("attempt-in-progress");
