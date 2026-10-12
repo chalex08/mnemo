@@ -59,14 +59,14 @@ test("browser: create, search and delete a custom card", async ({ page }) => {
   await page.getByRole("searchbox", { name: "Search cards" }).fill(RUN);
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page).toHaveURL(/[?&]q=/);
-  const row = page.getByTestId("flashcard-row").filter({ hasText: front });
+  const row = page.locator("#main").getByTestId("flashcard-row").filter({ hasText: front });
   await expect(row).toHaveCount(1);
   await expect(row.getByText("Mine")).toBeVisible();
 
   await row.getByRole("button", { name: /^Delete card:/ }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
   await expect(page.getByText("Card deleted")).toBeVisible();
-  await expect(page.getByTestId("flashcard-row").filter({ hasText: front })).toHaveCount(0);
+  await expect(page.locator("#main").getByTestId("flashcard-row").filter({ hasText: front })).toHaveCount(0);
 });
 
 test("study mode: flip and rate a card", async ({ page }) => {
@@ -78,9 +78,9 @@ test("study mode: flip and rate a card", async ({ page }) => {
 
   await loginAs(page, "member");
   await page.goto("/flashcards/study?deck=complexity&mine=1");
-  const card = page.getByTestId("flashcard");
+  const card = page.locator("#main").getByTestId("flashcard");
   await expect(card).toBeVisible();
-  await expect(page.getByTestId("study-progress")).toHaveText(/Card 1 of \d+/);
+  await expect(page.locator("#main").getByTestId("study-progress")).toHaveText(/Card 1 of \d+/);
   await expect(page.getByRole("group", { name: "Rate your recall" })).toHaveCount(0);
 
   await page.getByRole("button", { name: "Show answer" }).click();
@@ -90,8 +90,8 @@ test("study mode: flip and rate a card", async ({ page }) => {
   await rating.getByRole("button", { name: /Good/ }).click();
 
   // Either the next card (other cards of this account may be queued) or the summary.
-  const summary = page.getByTestId("study-summary");
-  await expect(summary.or(page.getByTestId("study-progress").filter({ hasText: /Card 2 of/ }))).toBeVisible();
+  const summary = page.locator("#main").getByTestId("study-summary");
+  await expect(summary.or(page.locator("#main").getByTestId("study-progress").filter({ hasText: /Card 2 of/ }))).toBeVisible();
   if (!(await summary.isVisible())) await page.getByRole("button", { name: "End session" }).click();
   await expect(summary).toContainText("1 review");
 });
